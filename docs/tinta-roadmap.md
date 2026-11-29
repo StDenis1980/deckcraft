@@ -1,6 +1,6 @@
 # Tinta Presenta — Tinta Office roadmap
 
-> **Status:** 2026-11-15 · approved by the owner (Denys) · **Revision history:** 2026-10-27 created; 2026-10-27 stage 1 started: upstream sync (88c2cef), unplayable videos say why and open in the system player; 2026-11-03 Flatpak bundle manifest under the Tinta id; 2026-11-03 plan revision 2 (owner-approved): Preview 3 and a closed beta first, stage gates, next steps per stage; 2026-11-03 owner decisions recorded: Preview 3 on 12 November, Certum signing from January, beta sign-up form on tintaoffice.com/beta; 2026-11-12 Preview 4 work: media playback options kept in .pptx (#74); 2026-11-12 a .pptx test set written from the spec; 2026-11-12 MP4 → WebM conversion with the person's own FFmpeg (owner decision of 2026-11-05); 2026-11-12 agent permissions for Vilna OS: risk per command, `--allow-commands`, repeated roots, name snapshots; 2026-11-15 SVG pictures: kept in .pptx, drawn, insertable; #70 and #77 found already fixed.
+> **Status:** 2026-11-15 · approved by the owner (Denys) · **Revision history:** 2026-10-27 created; 2026-11-29 media presenter after the public beta (owner decision); 2026-10-27 stage 1 started: upstream sync (88c2cef), unplayable videos say why and open in the system player; 2026-11-03 Flatpak bundle manifest under the Tinta id; 2026-11-03 plan revision 2 (owner-approved): Preview 3 and a closed beta first, stage gates, next steps per stage; 2026-11-03 owner decisions recorded: Preview 3 on 12 November, Certum signing from January, beta sign-up form on tintaoffice.com/beta; 2026-11-12 Preview 4 work: media playback options kept in .pptx (#74); 2026-11-12 a .pptx test set written from the spec; 2026-11-12 MP4 → WebM conversion with the person's own FFmpeg (owner decision of 2026-11-05); 2026-11-12 agent permissions for Vilna OS: risk per command, `--allow-commands`, repeated roots, name snapshots; 2026-11-15 SVG pictures: kept in .pptx, drawn, insertable; #70 and #77 found already fixed.
 
 Tinta Presenta is the Tinta Office build of DeckCraft and replaces Microsoft PowerPoint. Upstream keeps the
 feature-parity roadmap ([ROADMAP.md](../ROADMAP.md), [roadmap.md](roadmap.md),
@@ -113,7 +113,7 @@ This app's next steps:
 |---|---|
 | 1 — November 2026 | Media playback options kept on .pptx save (#74); a test set of decks written from the spec, like Texto's and Calculo's; round-trip losses #70 and #77, EMF and SVG pictures |
 | 2 — December 2026 – January 2027 | Tinta presentation templates (our design, azulejo motifs); vector PDF and handout printing |
-| 3 — 2027 | Animation Pane, presenter view on the second display; .odp and legacy .ppt |
+| 3 — 2027 | Animation Pane, presenter view on the second display; .odp and legacy .ppt; after the public beta, the media presenter (running order, song, Bible and other text libraries, stage screen; see below) |
 
 Code signing for Windows, decided 2026-11-03: Certum Open Source, registered at the start of January
 2027 once the owner has his new ID card (December); Preview 3 and the closed beta stay unsigned.
@@ -124,6 +124,16 @@ Beta sign-up, decided 2026-11-03: a form on tintaoffice.com
 ([tintaoffice.com/beta](https://tintaoffice.com/beta/), with a testers' guide at `/beta/testers/`).
 
 Preview 3 date, decided 2026-11-03: 12 November 2026.
+
+Media presenter, decided 2026-11-29 by the owner: after the public beta, Presenta grows into a
+general media presenter, not a church-only tool. A show can mix decks, videos, pictures and text
+from libraries the person adds: song lyrics (verses and chorus), Bible translations and any other
+texts (poems, announcements, readings). Planned pieces: a running order of items, a quick
+"text on a background" slide from the active theme, a stage screen for speakers and musicians,
+and the libraries as plain files the person imports. It stays MIT/Apache in this codebase: no
+fork of an existing worship app. Church Presenter (GPL-3.0, Kotlin) was weighed and set aside;
+its public README may serve as a feature reference, its source code is never read (clean-room
+rule). Bible texts ship only in translations whose licence allows it; the rest the person adds.
 
 Owner decisions still open: which apps enter the public beta, time
 for the Ukrainian review, the video channel and playlists.
