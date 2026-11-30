@@ -22,7 +22,7 @@ mod tests {
     #[test]
     fn nightly_and_stable_names_match_the_build_channel() {
         assert_eq!(super::is_nightly(), cfg!(deckcraft_nightly_v1));
-        assert_eq!(super::app_name(), if cfg!(deckcraft_nightly_v1) { "DeckCraft Nightly" } else { "DeckCraft" });
+        assert_eq!(super::app_name(), if cfg!(deckcraft_nightly_v1) { "DeckCraft Nightly" } else { deckcraft_engine::brand::NAME });
         assert!(super::version().starts_with(env!("CARGO_PKG_VERSION").split('-').next().unwrap_or_default()));
     }
 
