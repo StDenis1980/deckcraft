@@ -2,7 +2,7 @@
 
 > **Status:** 2026-11-17 · draft for the Preview 4 release (10 December 2026), version 0.19.0, with
 > the 16 November upstream sync · **Revision history:** 2026-11-16 created (changes from Preview 3,
-> 12 November, to #36); 2026-11-17 added the Tinta Office look (#38); 2026-11-25 the Tinta templates (#40, Spanish and Ukrainian text #43). Updated at each weekly sync until the freeze on 7 December.
+> 12 November, to #36); 2026-11-17 added the Tinta Office look (#38); 2026-11-25 the Tinta templates (#40, Spanish and Ukrainian text #43). Updated at each weekly sync until the freeze on 7 December; 2026-11-30 added the What's new window, Share Tinta Office and the fixes from testing the freeze build.
 
 Release notes for the GitHub release and the site, in Spanish, Ukrainian and English. Changes since
 Preview 3 (v0.15.0, 12 November 2026). Before publishing: build the Windows installers with
@@ -28,6 +28,10 @@ Novedades:
 - **Aspecto de Tinta Office:** los colores y la forma de los controles de Tinta Correo (gris suave
   con un toque ocre, esquinas más redondas), en claro y oscuro; un botón en la pestaña Vista vuelve al aspecto clásico.
 - Del proyecto original (DeckCraft): muchas correcciones de gráficos, imágenes y revisión ortográfica.
+- **Novedades:** una ventana con lo nuevo de esta versión se abre la primera vez que inicia el programa, y
+  después cuando quiera desde Novedades.
+- **Compartir Tinta Office:** copia el enlace del sitio web para enviarlo a quien quiera probarla.
+- **Nombre de archivo en Guardar como:** se escribe en Archivo › Guardar como, junto al tipo, como en PowerPoint.
 
 Limitaciones conocidas: los vídeos H.264 y HEVC no se reproducen dentro de la aplicación (por las
 patentes de esos formatos): conviértalos a WebM o ábralos en el reproductor del sistema; la conversión
@@ -53,6 +57,10 @@ necesita FFmpeg instalado.
 - **Вигляд Tinta Office:** кольори й форма елементів як у Tinta Correo (м'який сірий з вохристим
   відтінком, заокругленіші кути), у світлій і темній темі; кнопка на вкладці «Вигляд» повертає класичний вигляд.
 - З основного проєкту (DeckCraft): багато виправлень діаграм, зображень і перевірки правопису.
+- **«Що нового»:** вікно з новим у цій версії відкривається під час першого запуску, а далі — коли
+  захочете, командою «Що нового».
+- **Поділитися Tinta Office:** копіює посилання на сайт, щоб надіслати його тим, хто хоче спробувати.
+- **Ім'я файлу в «Зберегти як»:** вводиться на сторінці «Файл › Зберегти як», поруч із типом, як у PowerPoint.
 
 Відомі обмеження: відео H.264 і HEVC не відтворюються в самій програмі (через патенти на ці
 формати): перетворіть їх на WebM або відкрийте в системному програвачі; для перетворення потрібен
@@ -78,6 +86,10 @@ What's new:
 - **Tinta Office look:** Tinta Correo's colours and control shapes (soft grey with a touch of ochre,
   rounder corners), light and dark; a button on the View tab switches back to the classic look.
 - From the original project (DeckCraft): many chart, picture and spelling fixes.
+- **What's new:** a window with what is new in this version opens the first time the app starts, and
+  any time after from What's new.
+- **Share Tinta Office** copies the website's link, to send to anyone who would like to try it.
+- **File name on Save As:** type it on File › Save As, beside the type, as in PowerPoint.
 
 Known limits: H.264 and HEVC videos don't play inside the app (those formats are patented): convert
 them to WebM or open them in the system's player; conversion needs FFmpeg installed.
