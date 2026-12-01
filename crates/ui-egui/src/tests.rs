@@ -1945,6 +1945,8 @@ fn app_language_switches_the_interface_to_ukrainian_and_back() {
         ("ro", "Inserare"),
         ("cs", "Vložení"),
         ("lt", "Įterpti"),
+        ("ca-valencia", "Inserix"),
+        ("pt-pt", "Inserir"),
     ] {
         harness.state_mut().run("app.language", json!({"language": code})).unwrap();
         harness.run_steps(2);

@@ -187,7 +187,9 @@ fn every_translation_keeps_the_placeholders() {
         }
     }
     assert_eq!(super::tr("uk", super::CONVERT), "Перетворити");
-    assert_eq!(super::tr("ca-valencia", super::CONVERT), "Converteix");
+    assert_eq!(super::tr("ca-ES", super::CONVERT), "Converteix");
+    assert_eq!(super::tr("ca-valencia", super::CONVERT), "Convertix", "Valencian's own form");
+    assert_eq!(super::tr("pt-pt", super::CONVERT), "Converter");
     assert_eq!(super::tr("ja", super::CONVERT), "Convert");
 }
 

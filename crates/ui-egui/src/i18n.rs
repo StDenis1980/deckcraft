@@ -31,6 +31,8 @@ pub enum Language {
     Uk,
     Es,
     Ca,
+    /// Tinta Office: Valencian (`ca-valencia`), AI-made from the Catalan catalog.
+    Va,
     Gl,
     Eu,
     It,
@@ -40,15 +42,18 @@ pub enum Language {
     Ro,
     Cs,
     Lt,
+    /// Tinta Office: European Portuguese (`pt-pt`), AI-made.
+    Pt,
 }
 
 impl Language {
     /// Every language, English first: it is the source and the fallback.
-    pub const ALL: [Language; 13] = [
+    pub const ALL: [Language; 15] = [
         Language::En,
         Language::Uk,
         Language::Es,
         Language::Ca,
+        Language::Va,
         Language::Gl,
         Language::Eu,
         Language::It,
@@ -58,6 +63,7 @@ impl Language {
         Language::Ro,
         Language::Cs,
         Language::Lt,
+        Language::Pt,
     ];
 
     /// BCP 47 code, lowercase; also the `language` setting's value.
@@ -67,6 +73,7 @@ impl Language {
             Language::Uk => "uk",
             Language::Es => "es",
             Language::Ca => "ca",
+            Language::Va => "ca-valencia",
             Language::Gl => "gl",
             Language::Eu => "eu",
             Language::It => "it",
@@ -76,6 +83,7 @@ impl Language {
             Language::Ro => "ro",
             Language::Cs => "cs",
             Language::Lt => "lt",
+            Language::Pt => "pt-pt",
         }
     }
 
@@ -86,6 +94,7 @@ impl Language {
             Language::Uk => "Українська",
             Language::Es => "Español",
             Language::Ca => "Català",
+            Language::Va => "Valencià",
             Language::Gl => "Galego",
             Language::Eu => "Euskara",
             Language::It => "Italiano",
@@ -95,6 +104,7 @@ impl Language {
             Language::Ro => "Română",
             Language::Cs => "Čeština",
             Language::Lt => "Lietuvių",
+            Language::Pt => "Português (Portugal)",
         }
     }
 
@@ -105,6 +115,7 @@ impl Language {
             Language::Uk => Some(include_str!("i18n/uk.tsv")),
             Language::Es => Some(include_str!("i18n/es.tsv")),
             Language::Ca => Some(include_str!("i18n/ca.tsv")),
+            Language::Va => Some(include_str!("i18n/ca-valencia.tsv")),
             Language::Gl => Some(include_str!("i18n/gl.tsv")),
             Language::Eu => Some(include_str!("i18n/eu.tsv")),
             Language::It => Some(include_str!("i18n/it.tsv")),
@@ -114,6 +125,7 @@ impl Language {
             Language::Ro => Some(include_str!("i18n/ro.tsv")),
             Language::Cs => Some(include_str!("i18n/cs.tsv")),
             Language::Lt => Some(include_str!("i18n/lt.tsv")),
+            Language::Pt => Some(include_str!("i18n/pt-pt.tsv")),
         }
     }
 
@@ -121,6 +133,16 @@ impl Language {
     /// asks for, when there is one.
     pub fn from_tag(tag: &str) -> Option<Language> {
         let primary = tag.split(['-', '_', '.', '@']).next()?.trim().to_ascii_lowercase();
+        // Tinta Office: Valencian as glibc (`ca_ES.UTF-8@valencia`), BCP 47 (`ca-ES-valencia`) or this
+        // setting (`ca-valencia`) writes it; any Portuguese (`pt`, `pt-PT`, `pt_BR`) takes the
+        // European catalog, the only one.
+        let lower = tag.trim().to_ascii_lowercase();
+        if primary == "ca" && lower.split(['-', '_', '.', '@']).any(|p| p == "valencia") {
+            return Some(Language::Va);
+        }
+        if primary == "pt" {
+            return Some(Language::Pt);
+        }
         Language::ALL.into_iter().find(|l| l.code() == primary)
     }
 
@@ -128,6 +150,7 @@ impl Language {
         static UK: LazyLock<Catalog> = LazyLock::new(|| Catalog::parse(Language::Uk.source().unwrap_or_default()));
         static ES: LazyLock<Catalog> = LazyLock::new(|| Catalog::parse(Language::Es.source().unwrap_or_default()));
         static CA: LazyLock<Catalog> = LazyLock::new(|| Catalog::parse(Language::Ca.source().unwrap_or_default()));
+        static VA: LazyLock<Catalog> = LazyLock::new(|| Catalog::parse(Language::Va.source().unwrap_or_default()));
         static GL: LazyLock<Catalog> = LazyLock::new(|| Catalog::parse(Language::Gl.source().unwrap_or_default()));
         static EU: LazyLock<Catalog> = LazyLock::new(|| Catalog::parse(Language::Eu.source().unwrap_or_default()));
         static IT: LazyLock<Catalog> = LazyLock::new(|| Catalog::parse(Language::It.source().unwrap_or_default()));
@@ -137,11 +160,13 @@ impl Language {
         static RO: LazyLock<Catalog> = LazyLock::new(|| Catalog::parse(Language::Ro.source().unwrap_or_default()));
         static CS: LazyLock<Catalog> = LazyLock::new(|| Catalog::parse(Language::Cs.source().unwrap_or_default()));
         static LT: LazyLock<Catalog> = LazyLock::new(|| Catalog::parse(Language::Lt.source().unwrap_or_default()));
+        static PT: LazyLock<Catalog> = LazyLock::new(|| Catalog::parse(Language::Pt.source().unwrap_or_default()));
         match self {
             Language::En => None,
             Language::Uk => Some(&UK),
             Language::Es => Some(&ES),
             Language::Ca => Some(&CA),
+            Language::Va => Some(&VA),
             Language::Gl => Some(&GL),
             Language::Eu => Some(&EU),
             Language::It => Some(&IT),
@@ -151,6 +176,7 @@ impl Language {
             Language::Ro => Some(&RO),
             Language::Cs => Some(&CS),
             Language::Lt => Some(&LT),
+            Language::Pt => Some(&PT),
         }
     }
 }
@@ -307,7 +333,15 @@ mod tests {
         }
         assert_eq!(Language::from_tag("en-GB"), Some(Language::En));
         assert_eq!(Language::from_tag("es_ES.UTF-8"), Some(Language::Es));
-        assert_eq!(Language::from_tag("ca-ES-valencia"), Some(Language::Ca));
+        assert_eq!(Language::from_tag("ca-ES"), Some(Language::Ca));
+        for tag in ["ca-ES-valencia", "ca_ES.UTF-8@valencia", "ca_ES@valencia", "ca-valencia"] {
+            assert_eq!(Language::from_tag(tag), Some(Language::Va), "{tag}");
+        }
+        for tag in ["pt", "pt-PT", "pt_PT.UTF-8", "pt-BR"] {
+            assert_eq!(Language::from_tag(tag), Some(Language::Pt), "{tag}");
+        }
+        assert_eq!(normalize_pref("ca-valencia"), Some("ca-valencia"));
+        assert_eq!(normalize_pref("pt_PT"), Some("pt-pt"));
         assert_eq!(Language::from_tag("gl_ES.UTF-8"), Some(Language::Gl));
         assert_eq!(Language::from_tag("eu-ES"), Some(Language::Eu));
         assert_eq!(Language::from_tag("it_IT.UTF-8"), Some(Language::It));
@@ -344,6 +378,8 @@ mod tests {
         assert_eq!(tr(Language::Cs, "Slide {n} of {total}"), "Snímek {n} z {total}");
         assert_eq!(tr(Language::Lt, "Slide {n} of {total}"), "Skaidrė {n} iš {total}");
         assert_eq!(tr(Language::Ca, "Slide {n} of {total}"), "Diapositiva {n} de {total}");
+        assert_ne!(tr(Language::Va, "Insert"), tr(Language::Ca, "Insert"), "Valencian's own wording");
+        assert_eq!(tr(Language::Pt, "Slide {n} of {total}"), "Diapositivo {n} de {total}");
         assert_eq!(tr(Language::Es, "Slide {n} of {total}"), "Diapositiva {n} de {total}");
         assert_eq!(tr(Language::Uk, "no such string anywhere"), "no such string anywhere");
         set_current(Language::Uk);
