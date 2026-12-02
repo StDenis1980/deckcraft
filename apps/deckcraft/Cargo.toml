@@ -11,6 +11,7 @@ default-run = "deckcraft"
 workspace = true
 
 [dependencies]
+craft-nightly = { workspace = true }
 deckcraft-engine = { workspace = true }
 deckcraft-ui-egui = { workspace = true }
 deckcraft-media = { workspace = true }
@@ -23,6 +24,7 @@ serde_json = { workspace = true }
 log = { workspace = true }
 chrono = { workspace = true }
 getrandom = "0.4"
+thiserror = { workspace = true }
 
 [build-dependencies]
 # Icon + VERSIONINFO for deckcraft.exe; build.rs only uses it when the target is Windows.
@@ -38,6 +40,10 @@ cpal = "0.16"
 # new enters the tree.
 ureq = { version = "3", default-features = false, features = ["rustls-no-provider", "_ring", "gzip", "platform-verifier"] }
 getrandom = "0.4"
+
+[target.'cfg(windows)'.dependencies]
+# An explicit AppUserModelID for DeckCraft Nightly, so its taskbar group and toasts are not stable's.
+winsafe = { version = "0.0.29", features = ["user", "shell"] }
 
 [target.'cfg(target_os = "macos")'.dependencies]
 # Finder double-click, Open With, Dock drops and `open -a DeckCraft deck.pptx` arrive as a

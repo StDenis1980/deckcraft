@@ -1,0 +1,819 @@
+# Português (Portugal) (pt-pt) interface catalog for DeckCraft (Tinta Presenta), European Portuguese; AI-made, not yet reviewed by a native speaker.
+# craft-i18n catalog format, so it can move to storytold/craft-i18n as locales/pt-pt/deckcraft.tsv.
+# Columns, separated by a TAB:  context <TAB> English source text <TAB> translation
+
+	  Fixed date (empty = update automatically):	  Data fixa (vazia = atualizar automaticamente):
+	  Footer text:	  Texto do rodapé:
+	  Format:	  Formato:
+	  Present  	  Apresentar  
+	 (not checked)	 (não verificado)
+	(no spelling suggestions)	(sem sugestões ortográficas)
+	(none)	(nenhum)
+	+ Add	+ Adicionar
+	+ New Comment	+ Novo comentário
+	+ Row	+ Linha
+	+ Series	+ Série
+	3-D	3D
+	3-D Format	Formato 3D
+	3-D Rotation	Rotação 3D
+	[No Sound]	[Sem som]
+	[Stop Previous Sound]	[Parar o som anterior]
+	About DeckCraft	Acerca do DeckCraft
+	Accept\nAll	Aceitar\ntudo
+	Accessibility Checker	Verificador de acessibilidade
+	Action	Ação
+	Action Settings	Definições de ação
+	Action Settings…	Definições de ação…
+	Add	Adicionar
+	Add a title with a picture or some text to get layout ideas.	Adicione um título com uma imagem ou algum texto para obter ideias de esquema.
+	Add Pictures…	Adicionar imagens…
+	Add Point	Adicionar ponto
+	Add Section	Adicionar secção
+	Add Shape	Adicionar forma
+	Add to Dictionary	Adicionar ao dicionário
+	Add\nAnimation	Adicionar\nanimação
+	Address:	Endereço:
+	After:	Depois:
+	Album theme	Tema do álbum
+	Align	Alinhar
+	Align Left	Alinhar à esquerda
+	Align Right	Alinhar à direita
+	Align Text	Alinhar texto
+	Alignment	Alinhamento
+	Alignment:	Alinhamento:
+	ALL pictures black and white	TODAS as imagens a preto e branco
+	All slides	Todos os diapositivos
+	Alt Text	Texto alternativo
+	Alt text	Texto alternativo
+	Alt\nText	Texto\nalternativo
+	An open-source, clean-room project. Not affiliated with Microsoft.	Um projeto de código aberto e clean-room. Sem ligação à Microsoft.
+	Angle	Ângulo
+	Animation Painter (double-click to keep it on)	Pincel de animação (duplo clique para o manter ativo)
+	Animation\nPainter	Pincel de\nanimação
+	Animation\nPane	Painel de\nanimação
+	Animations	Animações
+	Applies to this presentation's theme colours.	Aplica-se às cores do tema desta apresentação.
+	Apply	Aplicar
+	Apply to All	Aplicar a todos
+	Apply to:	Aplicar a:
+	Apply\nTo All	Aplicar\na todos
+	Arrange	Organizar
+	Arrows	Setas
+	Artistic\nEffects	Efeitos\nartísticos
+	As:	Como:
+	Audio	Áudio
+	AutoCorrect	Autocorreção
+	AutoCorrect as you type	Correção automática ao escrever
+	AutoCorrect Options…	Opções de AutoCorreção…
+	Automatic	Automático
+	Automatic (system language)	Automático (idioma do sistema)
+	Automatic bulleted and numbered lists	Listas com marcas e numeradas automáticas
+	Available formats:	Formatos disponíveis:
+	Back (Esc)	Voltar (Esc)
+	Background\nStyles	Estilos de\nfundo
+	Banded Columns	Colunas listradas
+	Banded Rows	Linhas listradas
+	Based on DeckCraft by the ArtCraft team.	Baseado no DeckCraft da equipa ArtCraft.
+	Baseline	Linha de base
+	Bevel	Bisel
+	Body:	Corpo:
+	Bold	Negrito
+	Borders	Bordas
+	Bring Forward	Trazer para Frente
+	Bring to Front	Trazer para a frente
+	Bring\nForward	Trazer\npara a frente
+	Browse for Themes…	Procurar temas…
+	Bullets	Marcadores
+	Bullets and Numbering	Marcas e numeração
+	Bullets and Numbering…	Marcas e numeração…
+	Cameo	Camafeu
+	Camera capture is not available yet	A captura da câmara ainda não está disponível
+	Cancel	Cancelar
+	Capitalize first letter of sentences	Primeira letra das frases em maiúscula
+	Capitalize names of days	Nomes dos dias em maiúscula
+	Caps	Extremidades
+	Captions under pictures	Legendas por baixo das imagens
+	Cell Margins	Margens das células
+	Center	Centro
+	Centimeters	Centímetros
+	Change Case	Alterar Maiúsculas/Minúsculas
+	Change Colors	Alterar cores
+	Change File Type	Alterar tipo de ficheiro
+	Change Picture	Alterar imagem
+	Change Picture…	Alterar imagem…
+	Change Shape	Alterar forma
+	Change to:	Alterar para:
+	Change\nChart Type	Alterar tipo\nde gráfico
+	Character Spacing	Espaçamento entre caracteres
+	Chart	Gráfico
+	Chart cell	Célula do gráfico
+	Chart Data	Dados do gráfico
+	Chart Design	Design do gráfico
+	Check\nAccessibility	Verificar\nacessibilidade
+	Choose a SmartArt Graphic	Escolher um gráfico SmartArt
+	Choosing a presentation to reuse needs the desktop app	Escolher uma apresentação para reutilizar requer a aplicação para computador
+	Choosing a sound file needs the desktop app	Escolher um ficheiro de som requer a aplicação para computador
+	Clear All	Limpar tudo
+	Clear All Formatting	Limpar toda a formatação
+	Click a colour in the picture to make it transparent	Clique numa cor da imagem para a tornar transparente
+	Click a symbol to insert it at the insertion point.	Clique num símbolo para o inserir no ponto de inserção.
+	Click icon to add chart	Clique no ícone para adicionar um gráfico
+	Click icon to add media	Clique no ícone para adicionar multimédia
+	Click icon to add picture	Clique no ícone para adicionar uma imagem
+	Click icon to add SmartArt graphic	Clique no ícone para adicionar um gráfico SmartArt
+	Click icon to add table	Clique no ícone para adicionar uma tabela
+	Click the slide to take the colour under the pointer	Clique no diapositivo para obter a cor sob o ponteiro
+	Click to add notes	Clique para adicionar notas
+	Click to add subtitle	Clique para adicionar um subtítulo
+	Click to add text	Clique para adicionar texto
+	Click to add title	Clique para adicionar um título
+	Click to change this one; Shift-click to change all	Clique para alterar este; Shift+clique para alterar todos
+	Close	Fechar
+	Close\nMaster View	Fechar vista\nde modelo global
+	Color	Cor
+	Color:	Cor:
+	Colors	Cores
+	Columns	Colunas
+	Comment	Comentário
+	Comments	Comentários
+	Compare	Comparar
+	Compare this presentation with a revised copy from Review › Compare.	Compare esta apresentação com uma cópia revista em Rever › Comparar.
+	Compress Pictures	Compactar imagens
+	Convert	Converter
+	Convert to Shapes	Converter em formas
+	Convert to SmartArt	Converter em SmartArt
+	Convert to Text	Converter em texto
+	Copy	Copiar
+	Copy path	Copiar o caminho
+	Correct accidental use of cAPS LOCK key	Corrigir o uso acidental da tecla cAPS LOCK
+	Correct TWo INitial CApitals	Corrigir DUas INiciais MAiúsculas
+	Corrections	Correções
+	Create	Criar
+	Create a PDF Document	Criar um documento PDF
+	Create Handouts	Criar folhetos
+	Create New Theme Colors	Criar novas cores do tema
+	Create New Theme Fonts	Criar novos tipos de letra do tema
+	Crop	Cortar
+	Crop to Shape	Recortar para forma
+	Custom character:	Carácter personalizado:
+	Custom Shows	Apresentações personalizadas
+	Custom\nShow	Apresentação\npersonalizada
+	Customize Colors…	Personalizar cores…
+	Customize Fonts…	Personalizar tipos de letra…
+	Customize Quick Access Toolbar	Personalizar barra de acesso rápido
+	Cut	Recortar
+	Dark appearance	Aspeto escuro
+	Dark\nMode	Modo\nescuro
+	Dash	Traço
+	Dashes	Tracejados
+	Date	Data
+	Date &\nTime	Data e\nhora
+	Date and Time	Data e hora
+	Date and time	Data e hora
+	Decrease Font Size	Diminuir Tamanho da Fonte
+	Decrease List Level	Diminuir nível da lista
+	Default tab stops (in):	Tabulações predefinidas (pol.):
+	Delay:	Atraso:
+	Delete	Eliminar
+	Delete Columns	Eliminar colunas
+	Delete Point	Eliminar ponto
+	Delete Repeated Word	Eliminar palavra repetida
+	Delete Rows	Eliminar linhas
+	Delete Segment	Eliminar segmento
+	Delete Slide	Eliminar diapositivo
+	Delete Table	Eliminar tabela
+	Demote	Rebaixar
+	Design	Design
+	Design\nIdeas	Ideias de\nestrutura
+	Direction	Direção
+	Display	Exibição
+	Display drawing guides on screen	Mostrar guias de desenho no ecrã
+	Display grid on screen	Mostrar grelha no ecrã
+	Distribute Columns	Distribuir colunas uniformemente
+	Distribute Horizontally	Distribuir horizontalmente
+	Distribute Rows	Distribuir linhas uniformemente
+	Distribute Vertically	Distribuir verticalmente
+	Do not check spelling or grammar	Não verificar ortografia nem gramática
+	Don't Save	Não Guardar
+	Don't show on title slide	Não mostrar no diapositivo de título
+	Done	Concluído
+	Draw	Desenhar
+	Draw Table	Desenhar tabela
+	Duplicate Selected Slides	Duplicar diapositivos selecionados
+	Duplicate Slide	Duplicar diapositivo
+	Duration:	Duração:
+	e.g. 1-3, 5	p. ex. 1-3, 5
+	Edit Alt Text…	Editar texto alternativo…
+	Edit Photo Album…	Editar álbum de fotografias…
+	Edit Points	Editar pontos
+	Edit Text	Editar Texto
+	Edit the data: first row = series names, first column = categories.	Edite os dados: primeira linha = nomes das séries, primeira coluna = categorias.
+	Edit\nData	Editar\ndados
+	Edit\nShape	Editar\nforma
+	Editing	Edição
+	Effect\nOptions	Opções de\nefeito
+	Effects	Efeitos
+	Email Address	Endereço de e-mail
+	Email address:	Endereço de e-mail:
+	End Review	Terminar revisão
+	End trim (s):	Fim do corte (s):
+	End\nReview	Terminar\nrevisão
+	Equation	Equação
+	Eraser	Borracha
+	Exit Edit Points	Sair da edição de pontos
+	Export	Exportar
+	Export the presentation as:	Exportar a apresentação como:
+	Eyedropper	Conta-gotas
+	Fade in (s):	Aparecimento gradual (s):
+	Fade out (s):	Desaparecimento gradual (s):
+	File	Ficheiro
+	Fill	Preenchimento
+	Find	Localizar
+	Find and Replace	Localizar e substituir
+	Find Next	Localizar Próximo
+	Find what:	Localizar:
+	Find whole words only	Localizar apenas palavras inteiras
+	First Column	Primeira coluna
+	Fit	Ajustar
+	Fit slide to current window	Ajustar o diapositivo à janela atual
+	Fit to\nWindow	Ajustar à\njanela
+	Flip Horizontal	Inverter horizontalmente
+	Flip Vertical	Inverter verticalmente
+	Follow Path	Seguir caminho
+	Font	Fonte
+	Font Color	Cor da fonte
+	Font name	Nome do tipo de letra
+	Fonts	Fontes
+	Font…	Fonte…
+	Footer	Rodapé
+	Footers	Rodapés
+	Format	Formato
+	Format Background…	Formatar fundo…
+	Format Painter (double-click to keep it on)	Pincel de Formatação (clique duas vezes para mantê-lo ativo)
+	Format Shape…	Formatar Forma…
+	Format\nBackground	Formatar\nfundo
+	Format\nPane	Painel de\nFormatação
+	Frame shape	Forma da moldura
+	Frame Slides	Emoldurar diapositivos
+	From slide:	Do diapositivo:
+	From the top-left corner of the slide	A partir do canto superior esquerdo do diapositivo
+	From\nBeginning	Do\ninício
+	From\nCurrent Slide	Do diapositivo\natual
+	General	Geral
+	Glow	Brilho
+	Grab bag	Diversos
+	Gradient stops	Pontos de gradiente
+	Gradient…	Gradação…
+	Grayscale	Tons de cinzento
+	Grid and Guides	Grelha e guias
+	Grid Options	Opções da grelha
+	Grid\nOptions	Opções da\ngrelha
+	Gridlines	Linhas de grelha
+	Group	Agrupar
+	Group Objects	Agrupar objetos
+	Guides	Guias
+	Handout Master	Modelo global de folhetos
+	Handout\nMaster	Modelo global\nde folhetos
+	Header	Cabeçalho
+	Header &\nFooter	Cabeçalho e\nRodapé
+	Header and Footer	Cabeçalho e rodapé
+	Header Row	Linha de cabeçalho
+	Heading and body fonts for this presentation.	Tipos de letra dos títulos e do corpo desta apresentação.
+	Heading:	Título:
+	Height:	Altura:
+	Hide All	Ocultar tudo
+	Hide background graphics	Ocultar gráficos de fundo
+	Hide During Show	Ocultar durante a apresentação
+	Hide\nSlide	Ocultar\ndiapositivo
+	Highlight click	Realçar ao clicar
+	Home	Início
+	How would you describe this object and its context to someone who is blind or has low vision?	Como descreveria este objeto e o seu contexto a uma pessoa cega ou com baixa visão?
+	Hyperlink to:	Hiperligação para:
+	Icons	Ícones
+	Ignore All	Ignorar tudo
+	Inches	Polegadas
+	Include hidden slides	Incluir diapositivos ocultos
+	Increase Font Size	Aumentar Tamanho da Fonte
+	Increase List Level	Aumentar nível da lista
+	Indentation	Avanço
+	Ink to Math (coming soon)	Tinta para matemática (em breve)
+	Ink to Shape: turn drawn lines, rectangles, ovals and triangles into shapes	Tinta para forma: transforma linhas, retângulos, ovais e triângulos desenhados em formas
+	Ink to Text (coming soon)	Tinta para texto (em breve)
+	Ink to\nMath	Tinta para\nequação
+	Ink to\nShape	Tinta para\nforma
+	Ink to\nText	Tinta para\ntexto
+	Insert	Inserir
+	Insert Hyperlink	Inserir hiperlink
+	Insert Picture	Inserir imagem
+	Insert picture from file…	Inserir imagem a partir de ficheiro…
+	Insert Table	Inserir tabela
+	Insert Table…	Inserir tabela…
+	Insert\nAbove	Inserir\nacima
+	Insert\nBelow	Inserir\nabaixo
+	Insert\nLayout	Inserir\nesquema
+	Insert\nLeft	Inserir à\nesquerda
+	Insert\nPlaceholder	Inserir\nmarcador de posição
+	Insert\nRight	Inserir à\ndireita
+	Insert…	Inserir…
+	Interface Language	Idioma da interface
+	Interface language:	Idioma da interface:
+	Italic	Itálico
+	Justify	Justificar
+	Keep source formatting	Manter a formatação de origem
+	Landscape	Paisagem
+	Language	Idioma
+	Language:	Idioma:
+	Last Column	Última coluna
+	Layout	Layout
+	Layouts	Layouts
+	Learn\nMore	Saber\nmais
+	Leave the slide background out: only what is on the slide is drawn	Deixar de fora o fundo do diapositivo: só é desenhado o que está no diapositivo
+	Less Brightness	Menos brilho
+	Less Contrast	Menos contraste
+	Light/Dark appearance	Aspeto claro/escuro
+	Line	Linha
+	Line Spacing	Espaçamento entre linhas
+	Line spacing	Espaçamento entre linhas
+	Line Spacing Options…	Opções de espaçamento…
+	Link	Link
+	Link…	Link…
+	Lock aspect ratio	Bloquear proporção
+	Loop continuously until 'Esc'	Repetir continuamente até 'Esc'
+	Loop forever	Repetir sempre
+	Loop Until Next Sound	Repetir até ao próximo som
+	Loop until Stopped	Repetir até parar
+	Margins (pt)	Margens (pt)
+	Mark as decorative	Marcar como decorativo
+	Match case	Diferenciar maiúsculas de minúsculas
+	Maximize content (else ensure fit)	Maximizar o conteúdo (caso contrário, garantir que cabe)
+	Measurement units:	Unidades de medida:
+	Merge Shapes	Unir formas
+	Merge\nCells	Unir\ncélulas
+	Merge\nShapes	Unir\nformas
+	Mirror	Espelhar
+	Month names and AM/PM are listed for English. Other languages list the numeric date and 24-hour time.	Os nomes dos meses e AM/PM são listados para inglês. Os outros idiomas listam a data numérica e a hora em 24 horas.
+	More Brightness	Mais brilho
+	More Colors… #	Mais cores… #
+	More Columns…	Mais colunas…
+	More Contrast	Mais contraste
+	Move Down	Mover para Baixo
+	Move Section Down	Mover secção para baixo
+	Move Section Up	Mover secção para cima
+	Move Up	Mover para Cima
+	Name	Nome
+	Name:	Nome:
+	New	Novo
+	New Comment	Novo comentário
+	New Photo Album…	Novo álbum de fotografias…
+	New show name:	Nome da nova apresentação:
+	New Slide	Novo diapositivo
+	New Slide (⇧⌘N)	Novo diapositivo (⇧⌘N)
+	New Text Box	Nova caixa de texto
+	New\nComment	Novo\ncomentário
+	New\nSlide	Novo\ndiapositivo
+	New\nWindow	Nova\njanela
+	Next	Próximo
+	No accessibility issues found. People with disabilities should not have difficulty reading this document.	Não foram encontrados problemas de acessibilidade. As pessoas com deficiência não deverão ter dificuldade em ler este documento.
+	No comments.	Sem comentários.
+	No contributor data was built into this copy.	Nenhum dado de colaboradores foi compilado nesta cópia.
+	No differences left.	Não restam diferenças.
+	No Glow	Sem brilho
+	No icons match.	Nenhum ícone corresponde.
+	No line	Sem linha
+	No model credits were built into this copy.	Nenhum crédito de modelos foi compilado nesta cópia.
+	No notes.	Sem notas.
+	No pictures yet	Ainda não há imagens
+	None	Nenhum
+	Normal	Normal
+	Not a copy of this presentation: slides are matched by position.	Não é uma cópia desta apresentação: os diapositivos são emparelhados pela posição.
+	Notes	Notas
+	Notes Master	Modelo global de notas
+	Notes\nMaster	Modelo global\nde notas
+	Number of columns:	Número de colunas:
+	Number of rows:	Número de linhas:
+	Number:	Número:
+	Numbering	Numeração
+	OK	OK
+	On Click of… (none)	Ao clicar em… (nenhum)
+	On Mouse Click	Ao clicar com o rato
+	Open a presentation from a folder (Ctrl+O)	Abrir uma apresentação de uma pasta (Ctrl+O)
+	Open another window on this presentation	Abrir outra janela desta apresentação
+	Open file location	Abrir a localização do ficheiro
+	Options	Opções
+	Order Objects	Ordenar objetos
+	Ordinals (1st) with superscript	Ordinais (1.º) em sobrescrito
+	Orientation:	Orientação:
+	Other Sound…	Outro som…
+	Outline	Contorno
+	Page Setup…	Configurar página…
+	Paragraph	Parágrafo
+	Paragraph…	Parágrafo…
+	Paste	Colar
+	Paste (⌘V)	Colar (⌘V)
+	Paste and Match Formatting	Colar e corresponder à formatação
+	Paste Formatting	Colar formatação
+	Paste or type an outline. Unindented lines become slide titles; tab-indented lines become bullets.	Cole ou escreva um esquema de tópicos. As linhas sem avanço tornam-se títulos de diapositivos; as linhas com avanço de tabulação tornam-se marcas.
+	Paste Special	Colar especial
+	Paste Special…	Colar especial…
+	Pattern	Padrão
+	Pen Color	Cor da caneta
+	Pen Style	Estilo da caneta
+	Pen Weight	Espessura da caneta
+	Percent:	Percentagem:
+	Photo Album	Álbum de fotografias
+	Photo Album options	Opções do álbum de fotografias
+	Photo Album…	Álbum de fotografias…
+	Photo\nAlbum	Álbum de\nfotografias
+	Pick a design for this slide. Ideas are generated on your device.	Escolha um design para este diapositivo. As ideias são geradas no seu dispositivo.
+	Pick a graphic; type one item per line.	Escolha um gráfico; escreva um item por linha.
+	Picture	Imagem
+	Picture Border	Borda da imagem
+	Picture Format	Formato da imagem
+	Picture layout	Esquema das imagens
+	Picture source	Origem da imagem
+	Pictures	Imagens
+	Pictures in album	Imagens no álbum
+	Play Across Slides	Reproduzir em todos os diapositivos
+	Play from\nCurrent Slide	Reproduzir a partir\ndo diapositivo atual
+	Play from\nStart	Reproduzir\ndo início
+	Play Full Screen	Reproduzir em ecrã inteiro
+	Play Narrations	Reproduzir narrações
+	Play this slide's animations on the canvas	Reproduzir as animações deste diapositivo na tela
+	Playback	Reprodução
+	Portrait	Retrato
+	Position	Posição
+	Position Objects	Posicionar objetos
+	Post	Publicar
+	Preferences	Preferências
+	Presentations and slide shows, rebuilt from scratch in pure Rust.	Apresentações e apresentações de diapositivos, reconstruídas de raiz em Rust puro.
+	Presenter\nView	Vista do\napresentador
+	Preserve	Preservar
+	Preset gradients	Gradientes predefinidos
+	Preview	Pré-visualizar
+	Previous	Anterior
+	Print Hidden Slides	Imprimir diapositivos ocultos
+	Print layout:	Esquema de impressão:
+	Program:	Programa:
+	Promote	Promover
+	pt	pt
+	Put a picture in the selected node's picture placeholder	Colocar uma imagem no marcador de posição de imagem do nó selecionado
+	Quick\nStyles	Estilos\nrápidos
+	Reading View	Vista de leitura
+	Recent	Recentes
+	Recolor	Recolorir
+	Record	Gravar
+	Recording narration needs audio capture (coming soon)	Gravar a narração requer a captura de áudio (em breve)
+	Recover Unsaved Presentations	Recuperar apresentações não guardadas
+	Reflection	Reflexo
+	Regroup	Reagrupar
+	Rehearse\nTimings	Ensaiar\ntempos
+	Remove	Remover
+	Remove All Sections	Remover todas as secções
+	Remove bullets and numbering	Remover marcas e numeração
+	Remove from Quick Access Toolbar	Remover da Barra de Ferramentas de Acesso Rápido
+	Remove from Recent	Remover dos recentes
+	Remove Section	Remover secção
+	Remove Section & Slides	Remover secção e diapositivos
+	Remove stop	Remover paragem
+	Remove the picture style	Remover o estilo da imagem
+	Remove\nBackground	Remover\nfundo
+	Rename	Renomear
+	Rename Layout	Mudar o nome do esquema
+	Rename Section	Mudar o nome da secção
+	Rename Section…	Mudar o nome da secção…
+	Repeated word	Palavra repetida
+	Replace	Substituir
+	Replace All	Substituir tudo
+	Replace Font	Substituir tipo de letra
+	Replace Fonts…	Substituir tipos de letra…
+	Replace fractions (1/2) with fraction characters (½)	Substituir frações (1/2) por carateres de fração (½)
+	Replace straight quotes with smart quotes	Substituir aspas retas por aspas inteligentes
+	Replace text as you type	Substituir texto ao introduzir
+	Replace with:	Substituir por:
+	Replace:	Substituir:
+	Replace…	Substituir…
+	Reply…	Responder…
+	Rescan Installed Fonts	Voltar a procurar tipos de letra instalados
+	Reset	Redefinir
+	Reset 3-D	Repor 3D
+	Reset Background	Repor fundo
+	Reset Effects	Repor efeitos
+	Reset Picture	Redefinir imagem
+	Reset Slide	Repor diapositivo
+	Reset Slide Background	Repor o fundo do diapositivo
+	Reset to Defaults	Repor predefinições
+	Reuse Slides	Reutilizar diapositivos
+	Reverse the order	Inverter a ordem
+	Review	Revisão
+	Rewind after Playing	Rebobinar após a reprodução
+	Right-click any ribbon button to add it.	Clique com o botão direito em qualquer botão do friso para o adicionar.
+	Rotate	Girar
+	Rotate Left	Rodar para a esquerda
+	Rotate Left 90°	Girar 90° para a esquerda
+	Rotate Right	Rodar para a direita
+	Rotate Right 90°	Girar 90° para a direita
+	Rotate with shape	Girar com a forma
+	Ruler	Régua
+	Save	Guardar
+	Screenshot	Captura de ecrã
+	Screenshot (not available yet)	Captura de ecrã (ainda não disponível)
+	ScreenTip:	Dica de ecrã:
+	Scroll ribbon left	Deslocar a faixa de opções para a esquerda
+	Scroll ribbon right	Deslocar a faixa de opções para a direita
+	Search commands (⇧⌘P)	Procurar comandos (⇧⌘P)
+	Search commands…	Procurar comandos…
+	Search icons	Pesquisar ícones
+	Seconds per slide:	Segundos por diapositivo:
+	Section	Secção
+	Select	Selecionar
+	Select a chart first.	Selecione um gráfico primeiro.
+	Select a shape to format it.	Selecione uma forma para a formatar.
+	Select a SmartArt graphic to edit its text.	Selecione um gráfico SmartArt para editar o texto.
+	Select an object on the slide and add an animation from the Animations tab.	Selecione um objeto no diapositivo e adicione uma animação no separador Animações.
+	Selection Pane…	Painel de seleção…
+	Selection\nPane	Painel de\nseleção
+	Send Backward	Enviar para trás
+	Send to Back	Enviar para trás
+	Send\nBackward	Enviar\npara trás
+	Set	Definir
+	Set as Default Shape	Definir como forma predefinida
+	Set Transparent Color	Definir cor transparente
+	Set Up Slide Show	Configurar apresentação de diapositivos
+	Set Up\nSlide Show	Configurar apresentação\nde diapositivos
+	Shading	Sombreamento
+	Shadow	Sombra
+	Shape Effects	Efeitos de Forma
+	Shape Fill	Preenchimento da forma
+	Shape Format	Formato da forma
+	Shape Outline	Contorno da forma
+	Shape\nStyles	Estilos de\nforma
+	Shapes	Formas
+	Show	Mostrar
+	Show All	Mostrar tudo
+	Show Media Controls	Mostrar controlos de multimédia
+	Show smart guides	Mostrar guias inteligentes
+	Show type	Tipo de apresentação
+	Show without animation	Apresentar sem animação
+	Show without narration	Apresentar sem narração
+	Show\nComments	Mostrar\ncomentários
+	Size	Tamanho
+	Size (% of text):	Tamanho (% do texto):
+	Size and Position	Tamanho e posição
+	Size and Position…	Tamanho e posição…
+	Size:	Tamanho:
+	Slide Master	Modelo global de diapositivos
+	Slide number	Número do diapositivo
+	Slide Show	Apresentação de diapositivos
+	Slide Size	Tamanho do diapositivo
+	Slide Sorter	Organização de diapositivos
+	Slide text	Texto do diapositivo
+	Slide title	Título do diapositivo
+	Slide {n} of {total}	Diapositivo {n} de {total}
+	Slide\nMaster	Modelo global\nde diapositivos
+	Slide\nNumber	Número do\ndiapositivo
+	Slide\nSize	Tamanho do\ndiapositivo
+	Slides	Diapositivos
+	Slides (e.g. 1,3,5):	Diapositivos (p. ex. 1,3,5):
+	Slides from Outline	Diapositivos a partir de esquema de tópicos
+	Slides from Outline…	Diapositivos a partir de esquema de tópicos…
+	Slides sized for:	Diapositivos dimensionados para:
+	Slides:	Diapositivos:
+	SmartArt	SmartArt
+	SmartArt Design	Design do SmartArt
+	SmartArt items	Itens SmartArt
+	SmartArt Styles	Estilos de SmartArt
+	SmartArt text	Texto SmartArt
+	Snap	Ajustar
+	Snap objects to grid	Ajustar objetos à grelha
+	Snap objects to other objects	Ajustar objetos a outros objetos
+	Soft Edges	Bordas suaves
+	Solid line	Linha sólida
+	Sort	Classificar
+	Sound:	Som:
+	Spacing	Espaçamento
+	Spacing (in):	Espaçamento (pol.):
+	Spacing (pt):	Espaçamento (pt):
+	Special	Especial
+	Spelling	Ortografia
+	Spelling is checked for languages marked (dictionary).	A ortografia é verificada nos idiomas marcados (dicionário).
+	Split\nCells	Dividir\ncélulas
+	Standard (4:3)	Padrão (4:3)
+	Standard Colors	Cores padrão
+	Start at:	Começar em:
+	Start Automatically	Iniciar automaticamente
+	Start time (s):	Início (s):
+	Start:	Início:
+	Strikethrough	Tachado
+	Subscript	Subscrito
+	Superscript	Sobrescrito
+	Symbol	Símbolo
+	Tab stop position (in):	Posição da tabulação (pol.):
+	Tab stops:	Tabulações:
+	Table	Tabela
+	Table Design	Design da tabela
+	Tabs	Guias
+	Tabs…	Tabulações…
+	Templates	Modelos
+	Text Box	Caixa de texto
+	Text box:	Caixa de texto:
+	Text Direction	Direção do texto
+	Text Effects	Efeitos de texto
+	Text Fill	Preenchimento do texto
+	Text Highlight Color	Cor de realce do texto
+	Text Outline	Contorno do texto
+	Text\nBox	Caixa de\ntexto
+	Text\nPane	Painel de\ntexto
+	The spelling check is complete. No issues found.	A verificação ortográfica está concluída. Não foram encontrados problemas.
+	Theme Colors	Cores do tema
+	Themes	Temas
+	Themes (whole presentation)	Temas (toda a apresentação)
+	Thesaurus	Dicionário de sinónimos
+	This Document	Este documento
+	This presentation has no custom shows (Slide Show ▸ Custom Slide Show).	Esta apresentação não tem apresentações personalizadas (Apresentação de diapositivos ▸ Apresentação personalizada).
+	Tile picture as texture	Colocar a imagem em mosaico como textura
+	Title	Título
+	To slide:	Até ao diapositivo:
+	Total Row	Linha de totais
+	Transform	Transformar
+	Transitions	Transições
+	Translate	Traduzir
+	Translation needs a language model (not bundled)	A tradução requer um modelo de linguagem (não incluído)
+	Transparency	Transparência
+	Transparent background	Fundo transparente
+	Trigger	Acionador
+	Trim	Cortar
+	Trim Media	Cortar multimédia
+	Type	Tipo
+	Type an equation in linear form (e.g. a^2+b^2=c^2, x=(-b±√(b^2-4ac))/2a).	Escreva uma equação em formato linear (p. ex. a^2+b^2=c^2, x=(-b±√(b^2-4ac))/2a).
+	Type and organise the diagram's text	Escreva e organize o texto do diagrama
+	Type your text here	Escreva o seu texto aqui
+	Underline	Sublinhado
+	Ungroup	Desagrupar
+	Update automatically	Atualizar automaticamente
+	Use Timings	Usar tempos
+	Use timings, if present	Usar tempos, se existirem
+	Vertical alignment	Alinhamento vertical
+	Video	Vídeo
+	View	Exibir
+	Volume	Volume
+	Warp	Distorcer
+	Web Page or File	Página Web ou ficheiro
+	Weight	Espessura
+	Whole presentation	Toda a apresentação
+	Widescreen (16:9)	Ecrã panorâmico (16:9)
+	Width	Largura
+	Width (pixels):	Largura (píxeis):
+	Width:	Largura:
+	Width: 	Largura: 
+	With	Com
+	With:	Por:
+	WordArt	Texto artístico
+	Wrap text in shape	Moldar o texto na forma
+	Your changes will be lost if you don't save them.	As suas alterações serão perdidas se você não as guardar.
+	Your name (comments):	O seu nome (comentários):
+	Zoom	Zoom
+	Zoom In	Ampliar
+	Zoom Out	Reduzir
+	Zoom to	Ampliar para
+	Open	Abrir
+	Info	Informações
+	Save As	Guardar como
+	Print	Imprimir
+	Account	Conta
+	PowerPoint Presentation (*.pptx)	Apresentação do PowerPoint (*.pptx)
+	Opens in PowerPoint and other presentation apps	Abre no PowerPoint e noutras aplicações de apresentações
+	DeckCraft Presentation (*.deckcraft)	Apresentação do DeckCraft (*.deckcraft)
+	DeckCraft's own format: everything is kept	O formato próprio do DeckCraft: mantém-se tudo
+	PDF (*.pdf)	Ficheiro PDF (*.pdf)
+	A fixed copy that keeps its layout on any device	Uma cópia fixa que mantém o esquema em qualquer dispositivo
+	Outline (*.txt)	Esquema de tópicos (*.txt)
+	The slide titles and bullet text as plain text	Os títulos dos diapositivos e o texto das marcas como texto simples
+	Outline/RTF (*.rtf)	Esquema de tópicos/RTF (*.rtf)
+	The slide titles and bullet text for word processors	Os títulos dos diapositivos e o texto das marcas para processadores de texto
+	PNG Picture (*.png)	Imagem PNG (*.png)
+	The current slide as a picture	O diapositivo atual como imagem
+	JPEG Picture (*.jpg)	Imagem JPEG (*.jpg)
+	The current slide as a compressed picture	O diapositivo atual como imagem comprimida
+	Add a title	Adicionar um título
+	Subject	Assunto
+	Specify the subject	Especificar o assunto
+	Tags	Tags
+	Add a tag	Adicionar uma etiqueta
+	Categories	Categorias
+	Add a category	Adicionar uma categoria
+	Company	Empresa
+	Specify the company	Especificar a empresa
+	Add comments	Adicionar comentários
+	Author	Autor
+	Add an author	Adicionar um autor
+	Back	Voltar
+	Blank Presentation	Apresentação em branco
+	Sample deck: Northern Lights	Apresentação de exemplo: Auroras boreais
+	Presentations you open show up here. Use Open to browse for one.	As apresentações que abrir aparecem aqui. Use Abrir para procurar uma.
+	More themes	Mais temas
+	More templates	Mais modelos
+	Search for a file	Procurar um ficheiro
+	More presentations	Mais apresentações
+	Get help and support	Obter ajuda e suporte
+	Join the ArtCraft community on Discord	Junte-se à comunidade ArtCraft no Discord
+	Search for themes and templates	Procurar temas e modelos
+	Browse	Procurar
+	There are no unsaved presentations to recover	Não há apresentações não guardadas para recuperar
+	Presentations	Apresentações
+	No presentation is open.	Não há nenhuma apresentação aberta.
+	Not saved yet	Ainda não guardado
+	Copied the path	Caminho copiado
+	Check for Issues	Verificar problemas
+	Inspect Presentation	Inspecionar apresentação
+	Before you share it, check the presentation for things people with disabilities might find hard to read.	Antes de a partilhar, verifique se a apresentação tem elementos que as pessoas com deficiência possam ter dificuldade em ler.
+	There are no unsaved changes.	Não há alterações por guardar.
+	This presentation has unsaved changes. Revert goes back to the saved file.	Esta apresentação tem alterações por guardar. Reverter volta ao ficheiro guardado.
+	This presentation has never been saved.	Esta apresentação nunca foi guardada.
+	Revert	Reverter
+	Manage Presentation	Gerir apresentação
+	Properties	Propriedades
+	Hidden slides	Diapositivos ocultos
+	Location	Local
+	Save as type	Tipo
+	Download	Transferir
+	Download the file	Transferir o ficheiro
+	Choose where to save	Escolher onde guardar
+	Full Page Slides	Diapositivos de página inteira
+	Notes Pages	Páginas de notas
+	Handouts (1 slide per page)	Folhetos (1 diapositivo por página)
+	Handouts (2 slides per page)	Folhetos (2 diapositivos por página)
+	Handouts (3 slides per page)	Folhetos (3 diapositivos por página)
+	Handouts (4 slides per page)	Folhetos (4 diapositivos por página)
+	Handouts (6 slides per page)	Folhetos (6 diapositivos por página)
+	Handouts (9 slides per page)	Folhetos (9 diapositivos por página)
+	DeckCraft prints through a PDF: it opens in your PDF viewer, where you choose the printer.	O DeckCraft imprime através de um PDF: abre-se no seu visualizador de PDF, onde escolhe a impressora.
+	DeckCraft prints through a PDF: it downloads, ready to print from your browser or PDF viewer.	O DeckCraft imprime através de um PDF: é transferido, pronto a imprimir a partir do navegador ou do visualizador de PDF.
+	Settings	Definições
+	Print All Slides	Imprimir todos os diapositivos
+	Print Current Slide	Imprimir diapositivo atual
+	Custom Range	Intervalo personalizado
+	Print range	Intervalo de impressão
+	Print layout	Esquema de impressão
+	Paper size	Tamanho do papel
+	Landscape Orientation	Orientação horizontal
+	Portrait Orientation	Orientação vertical
+	Orientation	Orientação
+	Edit Header & Footer	Editar cabeçalho e rodapé
+	Nothing to print: every slide in the range is hidden.	Nada para imprimir: todos os diapositivos do intervalo estão ocultos.
+	Previous Page	Página Anterior
+	{n} of {total}	{n} de {total}
+	Next Page	Próxima Página
+	Create PDF Document	Criar documento PDF
+	Keeps the layout, fonts and pictures	Mantém o esquema, os tipos de letra e as imagens
+	Opens on any device with a PDF viewer	Abre em qualquer dispositivo com um visualizador de PDF
+	The presentation keeps its own file	A apresentação mantém o seu próprio ficheiro
+	Create PDF	Criar PDF
+	Several slides on each page of a PDF	Vários diapositivos em cada página de um PDF
+	Three a page leaves lines for notes	Três por página deixa linhas para notas
+	Print them for your audience	Imprima-os para o seu público
+	{n} slides per page	{n} diapositivos por página
+	Slides per page	Diapositivos por página
+	Appearance	Aparência
+	Dark	Escuro
+	Light	Claro
+	User Information	Informações do utilizador
+	DeckCraft has no accounts: there is nothing to sign in to, and your presentations stay on your device.	O DeckCraft não tem contas: não há onde iniciar sessão e as suas apresentações ficam no seu dispositivo.
+	Product Information	Informações do produto
+	Open source under MIT OR Apache-2.0. Not affiliated with Microsoft.	Código aberto sob MIT OR Apache-2.0. Sem ligação à Microsoft.
+	The version, the people and models who built it, and where to find us.	A versão, as pessoas e os modelos que o criaram e onde nos encontrar.
+	Join our community on Discord	Junte-se à nossa comunidade no Discord
+	Source on GitHub	Código-fonte no GitHub
+	Undo	Desfazer
+	Redo	Refazer
+	Start from Beginning	Começar do início
+	Add to Quick Access Toolbar	Adicionar à Barra de Ferramentas de Acesso Rápido
+	Window title bar	Barra de título da janela
+	Can't play {codec} video here.	Não é possível reproduzir vídeo {codec} aqui.
+	Open in the system player	Abrir no leitor do sistema
+	Couldn't open the media: {error}	Não foi possível abrir a multimédia: {error}
+	This build can't open media in another app.	Esta versão não consegue abrir multimédia noutra aplicação.
+	Send error reports automatically?	Enviar relatórios de erros automaticamente?
+	When the app crashes or stops responding, it can send a report so the problem gets fixed without you writing to us. A report holds the app version, the system, the language, where in the code the error happened and the last lines of the technical log. Never the text of your documents, file names, folders, e-mail addresses or passwords.	Quando a aplicação falha ou deixa de responder, pode enviar um relatório para que o problema seja corrigido sem que precise de nos escrever. O relatório contém a versão da aplicação, o sistema, o idioma, o ponto do código onde ocorreu o erro e as últimas linhas do registo técnico. Nunca o texto dos seus documentos, nomes de ficheiros, pastas, endereços de e-mail nem palavras-passe.
+	Reports go to Tinta Office (report.tintaoffice.com, stored in the EU) and are deleted after 90 days. You can change this at any time in File › Options › General and delete your reports from the server there. Details: tintaoffice.com/aviso-legal	Os relatórios vão para a Tinta Office (report.tintaoffice.com, armazenados na UE) e são eliminados após 90 dias. Pode alterar isto a qualquer momento em Ficheiro › Opções › Geral e eliminar aí os seus relatórios do servidor. Detalhes: tintaoffice.com/aviso-legal
+	Yes, send reports	Sim, enviar relatórios
+	No	Não
+	Error reports	Relatórios de erros
+	Send error reports automatically	Enviar relatórios de erros automaticamente
+	Installation id: {id}	ID da instalação: {id}
+	Delete my reports from the server	Eliminar os meus relatórios do servidor
+	Deletion requested: it completes the next time the app is online.	Eliminação pedida: fica concluída da próxima vez que a aplicação estiver ligada à Internet.
+	Open the reports folder	Abrir a pasta de relatórios
+	About	Sobre
+	Credits	Créditos
+	The people and models who built DeckCraft.	As pessoas e os modelos que criaram o DeckCraft.
+	Save to the page	Guardar na página
+	Choose a Diagram Graphic	Escolher um gráfico de diagrama
+	Convert to Diagram	Converter em diagrama
+	Select a Diagram graphic to edit its text.	Selecione um gráfico de diagrama para editar o texto.
+	Diagram	Diagrama
+	Diagram Design	Design do diagrama
+	Diagram items	Itens do diagrama
+	Diagram Styles	Estilos de diagrama
+	Diagram text	Texto do diagrama
+	Tinta\nlook	Aspeto\nTinta
+	File name	Nome do ficheiro

@@ -1,11 +1,11 @@
-//! Tinta Office: the "What's new in Preview 4" window. The desktop app turns it on with its
+//! Tinta Office: the "What's new in Preview 5" window. The desktop app turns it on with its
 //! settings folder ([`enable`]); it then opens by itself once, the first time this release starts
 //! (a small file in that folder remembers it, [`SEEN_FILE`]), and again whenever the What's new
 //! command asks ([`request`]). Close, Esc or a click outside closes it. Without [`enable`]
 //! (upstream's builds, tests, the web, the command line) it never opens, and the command says so.
 //!
 //! The same file lives in all five Tinta apps, each with its own list, written from that app's
-//! release notes (`docs/tinta-releases/preview-4.md`). Its strings are translated here, not in the
+//! release notes (`docs/tinta-releases/`). Its strings are translated here, not in the
 //! shared catalogues, so syncing with upstream never conflicts: the list in Spanish and Ukrainian,
 //! as the notes are (Catalan, Galician and Basque read the Spanish list), the title and buttons in
 //! every interface language Tinta ships; anything else reads English.
@@ -17,7 +17,7 @@ use std::sync::atomic::{AtomicBool, Ordering};
 use egui::{Align, Color32, CornerRadius, FontId, Frame, Id, Layout, Margin, RichText, Sense, Stroke, pos2, vec2};
 
 /// The release this list describes. A later release's list opens by itself once again.
-pub const RELEASE: &str = "preview-4";
+pub const RELEASE: &str = "preview-5";
 /// In the settings folder: the release whose list already opened by itself.
 pub const SEEN_FILE: &str = "tinta-whats-new.txt";
 /// The app the list is about.
@@ -329,21 +329,11 @@ fn base(lang: &str) -> String {
 const EN: List = List {
     intro: "A test version: work on copies of your presentations.",
     items: &[
-        (
-            "Tinta templates",
-            "Four starter decks with azulejo tiles (talk, report, client proposal and workshop) on Tinta's own themes, in File ▸ New.",
-        ),
-        ("SVG pictures", "SVG icons and drawings show and are kept when you save, and you can insert .svg files."),
-        ("Video and audio", "Playback options (volume, loop, full screen, start automatically…) are kept in .pptx files."),
-        ("Videos this version can't play", "Convert H.264 or HEVC videos to WebM with your own FFmpeg, without leaving the presentation."),
-        (
-            "Closer to the original",
-            "Diagram text and chart legends are kept; copying, duplicating and ungrouping shapes inside groups works as expected.",
-        ),
-        (
-            "Tinta Office look",
-            "Tinta Correo's colours and control shapes, light and dark; a button on the View tab switches back to the classic look.",
-        ),
+        ("Charts", "Legends show each pie slice's own colour, and a line for line charts."),
+        ("Text", "Hanging indents and tab stops past the right margin line up correctly."),
+        ("Slide show", "An audio icon set to hide during the show stays hidden while it plays."),
+        (".pptx files", "Presentations are read and saved through the original project's shared library, with notes and handout masters kept."),
+        ("Pictures", "Old WMF pictures made of several parts are placed correctly."),
     ],
 };
 
@@ -351,24 +341,14 @@ const EN: List = List {
 const ES: List = List {
     intro: "Versión de prueba: úsela con copias de sus presentaciones.",
     items: &[
+        ("Gráficos", "Las leyendas muestran el color propio de cada sector circular, y una línea en los gráficos de líneas."),
+        ("Texto", "Las sangrías francesas y las tabulaciones más allá del margen derecho se alinean bien."),
+        ("Presentación", "Un icono de audio que se oculta durante la presentación sigue oculto mientras suena."),
         (
-            "Plantillas de Tinta",
-            "Cuatro presentaciones de inicio con azulejos (charla, informe, propuesta para un cliente y taller), con temas propios de Tinta, en Archivo ▸ Nuevo.",
+            "Archivos .pptx",
+            "Las presentaciones se leen y se guardan con la biblioteca compartida del proyecto original, y se conservan los patrones de notas y de documentos.",
         ),
-        ("Imágenes SVG", "Los iconos y dibujos SVG se ven y se conservan al guardar, y puede insertar archivos .svg."),
-        (
-            "Vídeo y audio",
-            "Las opciones de reproducción (volumen, repetir, pantalla completa, inicio automático…) se conservan en los archivos .pptx.",
-        ),
-        ("Vídeos que esta versión no reproduce", "Convierta los vídeos H.264 o HEVC a WebM con su propio FFmpeg, sin salir de la presentación."),
-        (
-            "Más fiel al original",
-            "El texto de los diagramas y las leyendas de los gráficos se conservan; copiar, duplicar y desagrupar formas dentro de grupos funciona como se espera.",
-        ),
-        (
-            "Aspecto de Tinta Office",
-            "Los colores y la forma de los controles de Tinta Correo, en claro y oscuro; un botón en la pestaña Vista vuelve al aspecto clásico.",
-        ),
+        ("Imágenes", "Las imágenes WMF antiguas formadas por varias partes se colocan bien."),
     ],
 };
 
@@ -376,22 +356,18 @@ const ES: List = List {
 const UK: List = List {
     intro: "Тестова версія: працюйте з копіями презентацій.",
     items: &[
+        ("Діаграми", "Легенди показують власний колір кожного сектора кругової діаграми й лінію для лінійних діаграм."),
+        ("Текст", "Виступи й позиції табуляції за правим полем вирівнюються правильно."),
+        ("Показ слайдів", "Значок звуку, прихований під час показу, лишається прихованим, поки звук грає."),
         (
-            "Шаблони Tinta",
-            "Чотири готові презентації з азулежу (виступ, звіт, пропозиція клієнтові й майстер-клас) з власними темами Tinta, у «Файл ▸ Створити».",
+            "Файли .pptx",
+            "Презентації читаються й зберігаються спільною бібліотекою оригінального проєкту, зі зразками нотаток і роздаткових матеріалів.",
         ),
-        ("Зображення SVG", "SVG-піктограми й малюнки показуються і зберігаються, а файли .svg можна вставляти."),
-        ("Відео й аудіо", "Параметри відтворення (гучність, повтор, на весь екран, автозапуск…) зберігаються у файлах .pptx."),
-        ("Відео, яке ця версія не відтворює", "Перетворіть відео H.264 чи HEVC на WebM власним FFmpeg, не виходячи з презентації."),
-        ("Ближче до оригіналу", "Текст схем і легенди діаграм зберігаються; копіювання, дублювання й розгрупування фігур у групах працюють як слід."),
-        (
-            "Вигляд Tinta Office",
-            "Кольори й форма елементів як у Tinta Correo, у світлій і темній темі; кнопка на вкладці «Вигляд» повертає класичний вигляд.",
-        ),
+        ("Малюнки", "Старі малюнки WMF із кількох частин розташовуються правильно."),
     ],
 };
 
-pub const TITLE: &str = "What's new in Preview 4";
+pub const TITLE: &str = "What's new in Preview 5";
 pub const CLOSE: &str = "Close";
 /// The command's name in menus and on buttons.
 pub const MENU: &str = "What's new";
@@ -402,27 +378,34 @@ const STRINGS: [&str; 3] = [TITLE, CLOSE, MENU];
 /// `text` (one of the constants above) in the language `lang` (`es`, `ca-valencia`, `pt_BR`…),
 /// English when that language has no translation.
 pub fn tr(lang: &str, text: &'static str) -> &'static str {
+    let full = lang.replace('_', "-").to_ascii_lowercase();
     let lang = base(lang);
     let Some(i) = STRINGS.iter().position(|s| *s == text) else {
         return text;
     };
-    TRANSLATIONS.iter().find(|(code, _)| *code == lang).and_then(|(_, t)| t.get(i).copied()).unwrap_or(text)
+    TRANSLATIONS
+        .iter()
+        .find(|(code, _)| *code == full)
+        .or_else(|| TRANSLATIONS.iter().find(|(code, _)| *code == lang))
+        .and_then(|(_, t)| t.get(i).copied())
+        .unwrap_or(text)
 }
 
 /// Each language's translations, in the order of [`STRINGS`].
 const TRANSLATIONS: &[(&str, [&str; 3])] = &[
-    ("es", ["Novedades de la vista previa 4", "Cerrar", "Novedades"]),
-    ("ca", ["Novetats de la vista prèvia 4", "Tanca", "Novetats"]),
-    ("gl", ["Novidades da vista previa 4", "Pechar", "Novidades"]),
-    ("eu", ["4. aurrebistako berrikuntzak", "Itxi", "Berrikuntzak"]),
-    ("uk", ["Що нового в попередній версії 4", "Закрити", "Що нового"]),
-    ("it", ["Novità dell'anteprima 4", "Chiudi", "Novità"]),
-    ("fr", ["Nouveautés de la préversion 4", "Fermer", "Nouveautés"]),
-    ("de", ["Neu in Vorschau 4", "Schließen", "Neuigkeiten"]),
-    ("pl", ["Co nowego w wersji zapoznawczej 4", "Zamknij", "Co nowego"]),
-    ("ro", ["Noutăți în versiunea de previzualizare 4", "Închide", "Noutăți"]),
-    ("cs", ["Novinky v náhledové verzi 4", "Zavřít", "Novinky"]),
-    ("lt", ["Kas naujo 4-ojoje peržiūros versijoje", "Uždaryti", "Kas naujo"]),
+    ("es", ["Novedades de la vista previa 5", "Cerrar", "Novedades"]),
+    ("ca", ["Novetats de la vista prèvia 5", "Tanca", "Novetats"]),
+    ("gl", ["Novidades da vista previa 5", "Pechar", "Novidades"]),
+    ("eu", ["5. aurrebistako berrikuntzak", "Itxi", "Berrikuntzak"]),
+    ("uk", ["Що нового в попередній версії 5", "Закрити", "Що нового"]),
+    ("it", ["Novità dell'anteprima 5", "Chiudi", "Novità"]),
+    ("fr", ["Nouveautés de la préversion 5", "Fermer", "Nouveautés"]),
+    ("de", ["Neu in Vorschau 5", "Schließen", "Neuigkeiten"]),
+    ("pl", ["Co nowego w wersji zapoznawczej 5", "Zamknij", "Co nowego"]),
+    ("ro", ["Noutăți în versiunea de previzualizare 5", "Închide", "Noutăți"]),
+    ("cs", ["Novinky v náhledové verzi 5", "Zavřít", "Novinky"]),
+    ("lt", ["Kas naujo 5-ojoje peržiūros versijoje", "Uždaryti", "Kas naujo"]),
+    ("pt-pt", ["Novidades da versão de antevisão 5", "Fechar", "Novidades"]),
 ];
 
 #[cfg(test)]
@@ -456,7 +439,7 @@ mod tests {
         assert!(remember(&dir));
         assert!(seen(&dir));
         // An older release's mark: the new list is due again.
-        assert!(std::fs::write(dir.join(SEEN_FILE), "preview-3").is_ok());
+        assert!(std::fs::write(dir.join(SEEN_FILE), "preview-4").is_ok());
         assert!(!seen(&dir));
         let _ = std::fs::remove_dir_all(&dir);
     }
@@ -476,7 +459,7 @@ mod tests {
 
     #[test]
     fn the_window_draws_in_every_language() {
-        for lang in ["en", "es", "ca-valencia", "gl", "eu", "uk", "it", "fr", "de", "pl", "ro", "cs", "lt", "pt_BR"] {
+        for lang in ["en", "es", "ca-valencia", "gl", "eu", "uk", "it", "fr", "de", "pl", "ro", "cs", "lt", "pt-PT", "pt_BR", "ja"] {
             let ctx = egui::Context::default();
             open(&ctx);
             frame(&ctx, vec![], lang);

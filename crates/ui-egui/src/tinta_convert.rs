@@ -526,9 +526,16 @@ const STRINGS: [&str; 25] = [
 /// `text` (one of the constants above) in the language `lang` (`es`, `ca-valencia`, `pt_BR`…),
 /// English when that language has no translation.
 pub fn tr(lang: &str, text: &'static str) -> &'static str {
-    let lang = lang.split(['-', '_']).next().unwrap_or(lang).to_ascii_lowercase();
     let Some(i) = STRINGS.iter().position(|s| *s == text) else { return text };
-    TRANSLATIONS.iter().find(|(code, _)| *code == lang).and_then(|(_, t)| t.get(i).copied()).filter(|t| !t.is_empty()).unwrap_or(text)
+    let full = lang.replace('_', "-").to_ascii_lowercase();
+    let primary = full.split('-').next().unwrap_or("").to_owned();
+    // The whole code first (`ca-valencia`), then its language (`es-ES` → `es`).
+    [full, primary]
+        .iter()
+        .find_map(|l| TRANSLATIONS.iter().find(|(code, _)| code == l))
+        .and_then(|(_, t)| t.get(i).copied())
+        .filter(|t| !t.is_empty())
+        .unwrap_or(text)
 }
 
 include!("tinta_convert_i18n.rs");
