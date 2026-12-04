@@ -1,5 +1,5 @@
 //! What each command may do beyond the open document, for agents' permission layers
-//! (tintaoffice-web#26, Vilna OS's Herkos): `list_commands`, `engine.commands` and
+//! (tintaoffice-web#26, Vilna OS's Sandro): `list_commands`, `engine.commands` and
 //! `deckcraft-cli commands --json` give every command a `risk` object.
 //!
 //! - `reads_document` / `changes_document`: the open presentation (`changes_document` is an
