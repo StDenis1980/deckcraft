@@ -105,6 +105,8 @@ pub struct Converter {
     always: bool,
     /// The FFmpeg last found, with the setting it was found for.
     found: Option<(String, Ffmpeg)>,
+    /// "Choose FFmpeg…" waiting for the file picker's answer, with the clip to convert.
+    ffmpeg_pick: Option<(craft::host::PickId, Clip)>,
 }
 
 impl std::fmt::Debug for Converter {
@@ -147,7 +149,7 @@ fn clip_at(app: &SlideApp, shape: ShapeId) -> Option<Clip> {
 
 /// The engine asked to offer converting `shape` (a clip just inserted that doesn't play).
 pub(crate) fn offer(app: &mut SlideApp, shape: ShapeId) {
-    if !app.services.convert_media {
+    if !app.tinta.convert_media {
         return;
     }
     let Some(clip) = clip_at(app, shape) else { return };
@@ -167,7 +169,7 @@ pub(crate) fn convert_now(app: &mut SlideApp, shape: ShapeId) {
 
 /// Whether the app can convert clips (shows the link under the media bar).
 pub(crate) fn available(app: &SlideApp) -> bool {
-    app.services.convert_media
+    app.tinta.convert_media
 }
 
 /// The FFmpeg to use, found once per setting.
@@ -235,10 +237,11 @@ fn apply(app: &mut SlideApp, clip: &Clip, path: &std::path::Path) -> bool {
 pub fn show(app: &mut SlideApp, ctx: &egui::Context) {
     let lang = crate::i18n::current().code();
     poll(app);
+    poll_ffmpeg_pick(app);
     progress_window(app, ctx, lang);
     // Never on top of another question (the first-start error-report one, a dialog, feedback):
     // the offer waits until that one is answered.
-    if another_modal(app) {
+    if another_modal(app, ctx) {
         return;
     }
     if app.tinta_convert.dialog.is_none()
@@ -267,9 +270,9 @@ pub fn show(app: &mut SlideApp, ctx: &egui::Context) {
 }
 
 /// Whether another modal question is showing.
-fn another_modal(app: &SlideApp) -> bool {
+fn another_modal(app: &SlideApp, ctx: &egui::Context) -> bool {
     let first_start = crate::tinta_reports_ui::available(app) && app.session.prefs.tinta_reports.consent.is_none();
-    first_start || app.dialog.is_some() || app.tinta_feedback.is_open()
+    first_start || crate::dialogs::modal_open(ctx) || app.tinta_feedback.is_open() || app.tinta_convert.ffmpeg_pick.is_some()
 }
 
 fn poll(app: &mut SlideApp) {
@@ -386,7 +389,7 @@ fn dialog_contents(app: &mut SlideApp, ui: &mut Ui, dialog: &Dialog, lang: &str)
                 if ui.button(RichText::new(tr(lang, TRY_AGAIN)).strong()).clicked() {
                     action = Some(Action::Convert);
                 }
-                if app.services.pick_open.is_some() && ui.button(tr(lang, CHOOSE)).clicked() {
+                if !app.host.files().browser_saves() && ui.button(tr(lang, CHOOSE)).clicked() {
                     action = Some(Action::Choose);
                 }
                 if ui.button(tr(lang, OPEN_PLAYER)).clicked() {
@@ -450,8 +453,27 @@ fn act(app: &mut SlideApp, dialog: Dialog, action: Action) {
 /// "Choose FFmpeg…": the picked program becomes the setting once it proves to be an FFmpeg that
 /// writes WebM; then the clip is converted with it.
 fn choose_ffmpeg(app: &mut SlideApp, clip: Clip) {
-    let Some(pick) = app.services.pick_open.as_mut() else { return };
-    let Some(path) = pick("ffmpeg") else {
+    let mut request = craft::host::PickRequest::open("ffmpeg");
+    if cfg!(windows) {
+        request = request.filter("FFmpeg", &["exe"]);
+    }
+    let ticket = app.host.files().pick(request);
+    app.tinta_convert.ffmpeg_pick = Some((ticket, clip));
+    poll_ffmpeg_pick(app);
+}
+
+/// The picked program becomes the setting once it proves to be an FFmpeg that writes WebM.
+fn poll_ffmpeg_pick(app: &mut SlideApp) {
+    let Some((ticket, clip)) = app.tinta_convert.ffmpeg_pick.take() else { return };
+    let Some(answer) = app.host.files().take_answer(ticket) else {
+        app.tinta_convert.ffmpeg_pick = Some((ticket, clip));
+        return;
+    };
+    let path = match answer {
+        craft::host::Picked::Paths(paths) => paths.into_iter().next().map(|p| p.to_string_lossy().to_string()),
+        _ => None,
+    };
+    let Some(path) = path else {
         app.tinta_convert.dialog = Some(Dialog::Missing { clip, error: None });
         return;
     };

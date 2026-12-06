@@ -329,6 +329,7 @@ fn base(lang: &str) -> String {
 const EN: List = List {
     intro: "A test version: work on copies of your presentations.",
     items: &[
+        ("New interface", "The ribbon, dialogs, panes and File tab now run on the original project's new shared interface framework."),
         ("Charts", "Legends show each pie slice's own colour, and a line for line charts."),
         ("Text", "Hanging indents and tab stops past the right margin line up correctly."),
         ("Slide show", "An audio icon set to hide during the show stays hidden while it plays."),
@@ -341,6 +342,10 @@ const EN: List = List {
 const ES: List = List {
     intro: "Versión de prueba: úsela con copias de sus presentaciones.",
     items: &[
+        (
+            "Nueva interfaz",
+            "La cinta de opciones, los cuadros de diálogo, los paneles y la pestaña Archivo funcionan ahora sobre el nuevo marco de interfaz compartido del proyecto original.",
+        ),
         ("Gráficos", "Las leyendas muestran el color propio de cada sector circular, y una línea en los gráficos de líneas."),
         ("Texto", "Las sangrías francesas y las tabulaciones más allá del margen derecho se alinean bien."),
         ("Presentación", "Un icono de audio que se oculta durante la presentación sigue oculto mientras suena."),
@@ -356,6 +361,10 @@ const ES: List = List {
 const UK: List = List {
     intro: "Тестова версія: працюйте з копіями презентацій.",
     items: &[
+        (
+            "Новий інтерфейс",
+            "Стрічка, діалоги, панелі й вкладка «Файл» тепер працюють на новому спільному інтерфейсному каркасі оригінального проєкту.",
+        ),
         ("Діаграми", "Легенди показують власний колір кожного сектора кругової діаграми й лінію для лінійних діаграм."),
         ("Текст", "Виступи й позиції табуляції за правим полем вирівнюються правильно."),
         ("Показ слайдів", "Значок звуку, прихований під час показу, лишається прихованим, поки звук грає."),

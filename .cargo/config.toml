@@ -2,6 +2,9 @@
 # (build.rs warns and continues without it). CI and releases set CRAFT_FONTS_DIR explicitly.
 [env]
 CRAFT_FONTS_DIR = { value = "../craft-fonts", relative = true }
+# Tinta Office: the shared words (common.tsv, with Valencian and pt-PT) from the StDenis1980/craft-i18n
+# checkout beside this repo, at the commit in `craft-i18n.rev`; without it they show in English.
+CRAFT_I18N_DIR = { value = "../craft-i18n", relative = true }
 # Tinta Office: this fork's builds are "Tinta Presenta" (see crates/brand). The ArtCraft
 # marks may not be used by redistributed builds (docs/brand/LICENSE-brand.txt).
 DECKCRAFT_BRAND_NAME = "Tinta Presenta"

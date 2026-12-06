@@ -1,4 +1,5 @@
-//! Bake the contributor credits into the binary as static Rust tables. Nothing is read at run time.
+//! Bake the contributor credits into the binary as static Rust tables, and embed the craft-i18n
+//! interface catalogs. Nothing is read at run time.
 //!
 //! - contributors/contributors.json: commit stats per GitHub username, with a mark for whose
 //!   people.toml entry is verified.
@@ -6,6 +7,12 @@
 //!   JSON says the entry was verified (`people_entry`).
 //!
 //! A missing or malformed file gives empty tables (or no names) and a warning.
+//!
+//! - `CRAFT_I18N_DIR`, a craft-i18n checkout (storytold/craft-i18n, at the SHA in
+//!   `craft-i18n.rev`): `craft_i18n.rs` holds `CRAFT_I18N`, one (locale, shared catalog, DeckCraft
+//!   catalog) entry per locale that has a `deckcraft.tsv`. Unset, or not a checkout (a warning),
+//!   it is empty and the interface is English only; with `CRAFT_I18N_REQUIRED=1` (releases) that
+//!   is an error instead. Recipe: craft-i18n's `docs/integration.md`.
 
 use std::fmt::Write as _;
 
@@ -53,6 +60,145 @@ fn main() {
     if let Err(e) = std::fs::write(&out, generate(&json, &people)) {
         println!("cargo::warning=writing {}: {e}", out.display());
     }
+    let out = out.with_file_name("craft_i18n.rs");
+    if let Err(e) = std::fs::write(&out, craft_i18n()) {
+        println!("cargo::error=writing {}: {e}", out.display());
+    }
+}
+
+/// The catalog this app reads in each locale: `locales/<locale>/deckcraft.tsv`.
+const APP_CATALOG: &str = "deckcraft.tsv";
+
+/// `CRAFT_I18N` from `CRAFT_I18N_DIR` and the fork's own catalogs: the `Embedded` list the
+/// craft-i18n crate reads.
+///
+/// Tinta Office: each `src/i18n/<code>.tsv` is that locale's DeckCraft catalog, with the rows of
+/// craft-i18n's own `deckcraft.tsv` it lacks appended, so the fork's languages need no catalogs in
+/// craft-i18n; `common.tsv` (the framework's words) still comes from `CRAFT_I18N_DIR` when it is set.
+fn craft_i18n() -> String {
+    println!("cargo::rerun-if-env-changed=CRAFT_I18N_DIR");
+    println!("cargo::rerun-if-env-changed=CRAFT_I18N_REQUIRED");
+    let required = std::env::var("CRAFT_I18N_REQUIRED").is_ok_and(|v| v.trim() == "1");
+    let upstream = match std::env::var_os("CRAFT_I18N_DIR").filter(|d| !d.is_empty()) {
+        // Not canonicalized: on Windows that gives `\\?\C:\…`, which `include_str!` can't read.
+        Some(dir) => match locales(&std::path::PathBuf::from(dir).join("locales")) {
+            Ok(entries) => entries,
+            Err(e) => {
+                let level = if required { "error" } else { "warning" };
+                println!("cargo::{level}=CRAFT_I18N_DIR: {e}; the framework's words are English only");
+                Vec::new()
+            }
+        },
+        None => {
+            if required {
+                println!("cargo::error=CRAFT_I18N_REQUIRED=1 but CRAFT_I18N_DIR is unset: a release must embed the translations");
+            }
+            Vec::new()
+        }
+    };
+    let out_dir = std::path::PathBuf::from(std::env::var_os("OUT_DIR").unwrap_or_default());
+    let own = tinta_catalogs();
+    let mut codes: Vec<String> = own.iter().map(|(c, _)| c.clone()).chain(upstream.iter().filter(|l| l.2.is_some()).map(|l| l.0.clone())).collect();
+    codes.sort();
+    codes.dedup();
+    let mut o = String::from("/// (locale, shared catalog, DeckCraft's catalog), one entry per locale; `\"\"` for a missing file.\n");
+    o.push_str("pub static CRAFT_I18N: &craft_i18n::Embedded = &[\n");
+    for code in codes {
+        let theirs = upstream.iter().find(|l| l.0 == code);
+        let shared = theirs.and_then(|l| l.1.clone());
+        let their_app = theirs.and_then(|l| l.2.as_ref()).and_then(|p| std::fs::read_to_string(p).ok()).unwrap_or_default();
+        let app = match own.iter().find(|(c, _)| *c == code) {
+            Some((_, path)) => {
+                let mine = std::fs::read_to_string(path).unwrap_or_default();
+                let merged = out_dir.join(format!("{code}.deckcraft.tsv"));
+                if let Err(e) = std::fs::write(&merged, merge_catalogs(&mine, &their_app)) {
+                    println!("cargo::error=writing {}: {e}", merged.display());
+                }
+                merged
+            }
+            None => match theirs.and_then(|l| l.2.clone()) {
+                Some(p) => p,
+                None => continue,
+            },
+        };
+        // `{:?}` escapes the path (Windows backslashes) as a Rust string literal.
+        let shared = shared.map_or_else(|| "\"\"".to_string(), |p| format!("include_str!({p:?})"));
+        let _ = writeln!(o, "    ({code:?}, {shared}, include_str!({app:?})),");
+    }
+    o.push_str("];\n");
+    o
+}
+
+/// Tinta Office: the fork's catalogs, `src/i18n/<code>.tsv`, by code.
+fn tinta_catalogs() -> Vec<(String, std::path::PathBuf)> {
+    let dir = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("src/i18n");
+    println!("cargo::rerun-if-changed={}", dir.display());
+    let mut out = Vec::new();
+    for entry in std::fs::read_dir(&dir).into_iter().flatten().flatten() {
+        let path = entry.path();
+        let Some(code) = path.file_name().and_then(std::ffi::OsStr::to_str).and_then(|n| n.strip_suffix(".tsv")).map(str::to_string) else {
+            continue;
+        };
+        println!("cargo::rerun-if-changed={}", path.display());
+        out.push((code, path));
+    }
+    out.sort();
+    out
+}
+
+/// `mine` followed by the rows of `theirs` whose (context, English) it doesn't have.
+fn merge_catalogs(mine: &str, theirs: &str) -> String {
+    let key = |line: &str| {
+        let mut cols = line.splitn(3, '\t');
+        let context = cols.next().unwrap_or("").to_string();
+        let english = cols.next().unwrap_or("").to_string();
+        (context, english)
+    };
+    let row = |line: &&str| !line.trim().is_empty() && !line.starts_with('#');
+    let have: std::collections::HashSet<(String, String)> = mine.lines().filter(row).map(key).collect();
+    let mut out = mine.trim_end_matches('\n').to_string();
+    out.push('\n');
+    for line in theirs.lines().filter(row) {
+        if !have.contains(&key(line)) {
+            out.push_str(line);
+            out.push('\n');
+        }
+    }
+    out
+}
+
+/// A locale's code, its `common.tsv` if any, and its app catalog if any.
+type Locale = (String, Option<std::path::PathBuf>, Option<std::path::PathBuf>);
+
+/// Every locale under `dir` with this app's catalog or the shared one, by code. An error when `dir`
+/// isn't a craft-i18n `locales/` directory.
+fn locales(dir: &std::path::Path) -> Result<Vec<Locale>, String> {
+    // Build scripts run in the crate's directory and `include_str!` resolves against `OUT_DIR`, so
+    // a relative path would mean two different places.
+    if !dir.is_absolute() {
+        return Err(format!("{} is not an absolute path", dir.display()));
+    }
+    // Track even a missing directory: a later checkout must replace the English-only output.
+    println!("cargo::rerun-if-changed={}", dir.display());
+    let list = std::fs::read_dir(dir).map_err(|e| format!("{} is not a craft-i18n checkout ({e})", dir.display()))?;
+    let mut out = Vec::new();
+    for entry in list.flatten() {
+        let path = entry.path();
+        let Some(code) = path.file_name().and_then(std::ffi::OsStr::to_str).map(str::to_string) else { continue };
+        let app = Some(path.join(APP_CATALOG)).filter(|p| p.is_file());
+        let shared = Some(path.join("common.tsv")).filter(|p| p.is_file());
+        for p in app.iter().chain(shared.iter()) {
+            println!("cargo::rerun-if-changed={}", p.display());
+        }
+        if app.is_some() || shared.is_some() {
+            out.push((code, shared, app));
+        }
+    }
+    if out.is_empty() {
+        return Err(format!("{} has no locale with a {APP_CATALOG} or common.tsv", dir.display()));
+    }
+    out.sort();
+    Ok(out)
 }
 
 fn read<T>(path: &std::path::Path, fallback: &str, parse: impl Fn(&str) -> Result<T, String>) -> Option<T> {
