@@ -405,6 +405,13 @@ fn drawing(app: &mut SlideApp, ui: &mut Ui) {
         .enabled(commands::resolve(ui.ctx(), "shape.fill").enabled)
         .show(ui);
     Menu::new(Word::plain(tl!("Quick Styles"))).opened_by(&styles.response, Trigger::Click).show(ui, |ui, cx| quick_styles(app, ui, cx));
+}
+
+/// Shape Fill, Outline and Effects.
+///
+/// Tinta Office: a group of its own. A scrolling ribbon draws whole groups only, so with these inside
+/// Drawing the whole of Drawing was left out at 1440 points, leaving the row blank after Picture.
+fn shape_styles(app: &mut SlideApp, ui: &mut Ui) {
     Stack::new().gap(Gap::None).show(ui, |ui, _| {
         let last = app.last_fill.clone();
         SplitButton::<()>::command(
@@ -463,6 +470,7 @@ pub(crate) fn home(app: &mut SlideApp, row: &mut RibbonRow<'_>) {
     }
     galleries::apply_line_answer(app, SHAPE_OUTLINE_KEY);
     row.group(RibbonGroup::new("home.drawing", Word::plain(tl!("Drawing")), Icon::Shapes.id().into()), |ui| drawing(app, ui));
+    row.group(RibbonGroup::new("home.shapeStyles", Word::plain(tl!("Shape Styles")), Icon::ShapeFill.id().into()), |ui| shape_styles(app, ui));
     row.group(RibbonGroup::new("home.editing", Word::plain(tl!("Editing")), Icon::Search.id().into()), |ui| {
         Stack::new().gap(Gap::None).show(ui, |ui, _| {
             Button::command("app.find").label(Word::plain(tl!("Find"))).icon(Icon::Search.id()).show(ui);

@@ -17,6 +17,9 @@ pub fn title_bar(app: &mut SlideApp, ui: &mut egui::Ui, _cx: &mut BodyCx<'_>) {
     let title = if dirty { Title::unsaved(text).mark(UnsavedMark::Edited) } else { Title::new(text) };
     let dark = app.ui.brightness == crate::state::Brightness::Dark;
     let mut switch_appearance = false;
+    // Tinta Office: read before the bar's two sides, one of which holds the app.
+    let can_send = app.tinta_feedback.available;
+    let mut send_feedback = false;
     // The bar under the OS frame still carries the document's title, centred.
     TitleBar::new().title_when_native().show_titled(
         ui,
@@ -32,10 +35,18 @@ pub fn title_bar(app: &mut SlideApp, ui: &mut egui::Ui, _cx: &mut BodyCx<'_>) {
                 .icon_only()
                 .show(ui);
             Button::command(CommandRef::new("show.fromCurrent")).label(tl!("  Present  ").trim()).variant(Variant::PRIMARY).show(ui);
+            // Tinta Office: Send feedback, in builds that can send.
+            if can_send {
+                let label = crate::tinta_feedback::tr(crate::i18n::current().code(), crate::tinta_feedback::BUTTON);
+                send_feedback = IconButton::new(Icon::Smile.id()).label(label).show(ui).clicked();
+            }
             IconButton::command(Icon::Search.id(), "app.palette").label(tl!("Search commands")).show(ui);
         },
     );
     if switch_appearance {
         let _ = app.run("view.dark", json!({}));
+    }
+    if send_feedback {
+        app.tinta_feedback.request();
     }
 }

@@ -149,7 +149,13 @@ impl PaneContent<Pane> for Content<'_, '_> {
     fn body(&mut self, pane: &Pane, ui: &mut Ui, cx: &mut BodyCx<'_>) {
         let mut app = self.app.borrow_mut();
         match pane {
-            Pane::Thumbs => thumbs::body(&mut app, ui, cx),
+            Pane::Thumbs => {
+                // Tinta Office: the slides stand on the window's wash.
+                if let Some(wash) = crate::tinta_theme::pane_wash(app.ui.brightness == crate::state::Brightness::Dark) {
+                    ui.painter().rect_filled(ui.clip_rect(), 0.0, wash);
+                }
+                thumbs::body(&mut app, ui, cx);
+            }
             Pane::Outline => crate::sorter::outline_body(&mut app, ui, cx),
             // PLAN: plan error: notes::pane_body remains a panels-w7 stub despite its pn.A2 id.
             Pane::Notes => notes::pane_body(&mut app, ui, cx),

@@ -6,7 +6,7 @@
 //!
 //! Since the move to the craft framework most of the interface is drawn by craft widgets: for
 //! them the look is a craft theme ([`tinta_def`]: the suite's default theme with the Tinta seeds,
-//! neutral and accent), which `SlideApp` hands the frame's root while the look is on. The
+//! neutral and accent, and the warm surfaces pinned), which `SlideApp` hands the frame's root while the look is on. The
 //! framework derives every colour from the seeds and runs its contrast pass. The app's remaining
 //! egui-drawn parts still read [`crate::theme::Tokens`], which [`skin`] maps as before.
 //!
@@ -156,6 +156,34 @@ const ACCENT: craft::theme::Rgba = craft::theme::Rgba::rgb(0x9A, 0x58, 0x0C);
 /// A warm grey, the neutral seed: the window, panes and text greys derive from it.
 const NEUTRAL: craft::theme::Rgba = craft::theme::Rgba::rgb(0x6B, 0x64, 0x5A);
 
+/// The window's warm wash for `p`.
+fn wash_of(p: &Palette) -> Color32 {
+    mix(p.window, p.band, 0.45)
+}
+
+/// The wash under the thumbnail pane, which craft draws as a card like the task panes; `None`
+/// while the look is off.
+pub(crate) fn pane_wash(dark: bool) -> Option<Color32> {
+    on().then(|| wash_of(if dark { &DARK } else { &LIGHT }))
+}
+
+/// The warm surfaces of the look. The framework derives near-neutral greys from any seed, so the
+/// window's wash, the canvas and the cards are pinned to the palette [`skin`] uses.
+fn pin_surfaces(pins: &mut craft::theme::Pins, p: &Palette, canvas: Color32) {
+    use craft::theme::ColorToken;
+    let wash = wash_of(p);
+    for (token, c) in [
+        (ColorToken::SurfaceBackground, wash),
+        (ColorToken::SurfaceChrome, wash),
+        (ColorToken::SurfacePanel, p.card),
+        (ColorToken::SurfaceCanvas, canvas),
+        (ColorToken::SurfaceRaised, p.card),
+    ] {
+        pins.refs.remove(&token);
+        pins.colors.insert(token, craft::theme::Rgba::rgb(c.r(), c.g(), c.b()));
+    }
+}
+
 /// The Tinta theme for craft widgets: the suite's default theme with the Tinta seeds. `None` when
 /// the framework has no default theme to start from (a build defect its own tests catch).
 pub fn tinta_def() -> Option<std::sync::Arc<craft::theme::ThemeDef>> {
@@ -169,6 +197,11 @@ pub fn tinta_def() -> Option<std::sync::Arc<craft::theme::ThemeDef>> {
         def.seeds.neutral = NEUTRAL;
         def.mode_seeds.light.neutral = None;
         def.mode_seeds.dark.neutral = None;
+        // The default theme pins surfaces for each app too, and those apply over the theme's own.
+        for pins in std::iter::once(&mut def.pins).chain(def.apps.values_mut().map(|app| &mut app.pins)) {
+            pin_surfaces(&mut pins.light, &LIGHT, mix(LIGHT.window, LIGHT.text_weak, 0.06));
+            pin_surfaces(&mut pins.dark, &DARK, mix(DARK.window, Color32::BLACK, 0.25));
+        }
         Some(std::sync::Arc::new(def))
     })
     .clone()

@@ -52,7 +52,8 @@ pub(crate) fn show_controls(app: &mut SlideApp, ui: &mut Ui, space: &CanvasSpace
     let name = shape.name.clone();
     let (uid, doc) = (d.uid, d.doc.clone());
     let r = screen_rect(space, &x);
-    let width = r.width().max(230.0);
+    // Tinta Office: room for the time readout under a small audio icon.
+    let width = r.width().max(340.0);
     let top = r.max.y + 6.0;
     let room = Rect::from_min_size(pos2(r.center().x - width / 2.0, top), vec2(width, (space.view.rect.max.y - top).max(0.0)));
     let status = app.media.status(id);

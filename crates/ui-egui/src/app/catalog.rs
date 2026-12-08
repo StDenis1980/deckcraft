@@ -276,8 +276,10 @@ pub(crate) fn command_states(app: &mut SlideApp) -> CommandStates {
         };
         states.set(def.command.clone(), CommandState::new().enabled(enabled));
     }
-    crate::ribbon::states::publish(app, &mut states);
+    // Tinta Office: before the ribbon publisher, whose rows with parameters start from their bare
+    // command's state and so take its translated label too (the View tab's master toggles).
     translate_labels(app, &mut states);
+    crate::ribbon::states::publish(app, &mut states);
     states
 }
 

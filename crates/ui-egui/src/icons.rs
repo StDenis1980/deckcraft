@@ -294,6 +294,8 @@ icons! {
     Search => "search",
     Share => "share",
     CommentsBubble => "comments-bubble",
+    // Tinta Office: Send feedback in the title bar.
+    Smile => "smile",
     File => "file",
     Folder => "folder",
     Export => "export",

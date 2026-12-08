@@ -198,9 +198,12 @@ pub fn show(app: &mut SlideApp, ui: &mut Ui) {
     let qat_items = app.ui.qat.clone();
     let mut pick = None;
     let mut menu = |ui: &mut Ui, request: &RibbonMenuRequest, cx: &mut BodyCx<'_>| qat_menu(ui, request, cx, &qat_items, &mut pick);
+    // Tinta Office: Home gives up labels, then folds groups, to show every group at 1440 points; a
+    // scrolling row leaves out any group that does not wholly fit, which left it blank after Picture.
+    let fit = if current == TabKey::Tab("Home") { RibbonFit::Reduce } else { RibbonFit::Scroll };
     let output = Ribbon::new("Ribbon", &tabs, Bind::given(current))
         .id(ribbon_id())
-        .look(RibbonLook::new(30, 17).tabs(3).row(22).arrow(10).one_line(8).body(RibbonBody::Card).untitled().fit(RibbonFit::Scroll))
+        .look(RibbonLook::new(30, 17).tabs(3).row(22).arrow(10).one_line(8).body(RibbonBody::Card).untitled().fit(fit))
         .minimised(Bind::bound(&mut collapsed))
         .context_menu(&mut menu)
         .show(ui, |row, key| match key {

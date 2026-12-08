@@ -71,7 +71,8 @@ pub(crate) fn publish(app: &mut SlideApp, states: &mut CommandStates) {
 
     let has_doc = app.session.active().is_some();
     for id in ["app.find", "show.start"] {
-        states.set(id, CommandState::new().enabled(has_doc));
+        let state = states.get(&CommandRef::new(id)).cloned().unwrap_or_default();
+        states.set(id, state.enabled(has_doc));
     }
     states.set(
         CommandRef::with_params("view.pane", json!({"pane": "comments", "toggle": true})),
