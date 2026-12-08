@@ -19,14 +19,9 @@ fn harness(convert: bool, ffmpeg: &str, ask: bool, clip: (&str, &[u8])) -> (Harn
     s.execute("slide.new", &json!({"layout": "blank"})).unwrap();
     s.prefs.tinta_convert.ffmpeg_path = ffmpeg.into();
     s.prefs.tinta_convert.ask = ask;
-    let app = SlideApp::new(s, Services { convert_media: convert, ..Default::default() });
-    let mut h = Harness::builder().with_size(vec2(1400.0, 900.0)).with_step_dt(1.0 / 60.0).build_ui_state(
-        |ui, app: &mut SlideApp| {
-            app.logic(ui.ctx());
-            app.ui(ui);
-        },
-        app,
-    );
+    let builder = Harness::builder().with_size(vec2(1400.0, 900.0)).with_step_dt(1.0 / 60.0);
+    let mut h = crate::test_harness::harness_with(s, Services::default(), builder, |_| {});
+    h.state_mut().tinta.convert_media = convert;
     h.run_steps(2);
     let r = h.state_mut().run("insert.video", json!({"name": clip.0, "data": deckcraft_engine::cmd::base64_encode(clip.1)})).unwrap();
     let id = ShapeId(r["id"].as_u64().unwrap() as u32);
@@ -226,21 +221,18 @@ fn the_offer_waits_for_another_dialog_to_close() {
     let mut s = Session::with_new();
     s.execute("slide.new", &json!({"layout": "blank"})).unwrap();
     s.prefs.tinta_convert.ffmpeg_path = "/nonexistent/ffmpeg".into();
-    let app = SlideApp::new(s, Services { convert_media: true, ..Default::default() });
-    let mut h = Harness::builder().with_size(vec2(1400.0, 900.0)).build_ui_state(
-        |ui, app: &mut SlideApp| {
-            app.logic(ui.ctx());
-            app.ui(ui);
-        },
-        app,
-    );
+    let builder = Harness::builder().with_size(vec2(1400.0, 900.0));
+    let mut h = crate::test_harness::harness_with(s, Services::default(), builder, |_| {});
+    h.state_mut().tinta.convert_media = true;
     h.run_steps(2);
-    h.state_mut().dialog = Some(crate::dialogs::Dialog::new("about"));
+    h.state_mut().open_dialog("about", serde_json::Value::Null);
+    h.run_steps(2);
     h.state_mut().run("insert.video", json!({"name": "clip.mp4", "data": deckcraft_engine::cmd::base64_encode(H264)})).unwrap();
     h.run_steps(3);
     assert!(h.state().tinta_convert.dialog.is_none(), "not on top of the other dialog");
     assert_eq!(h.state().tinta_convert.queue.len(), 1);
-    h.state_mut().dialog = None;
+    let ctx = h.ctx.clone();
+    crate::dialogs::control(h.state_mut(), &ctx, "ui.dialog.cancel", &json!({"dialog": "top"})).unwrap().unwrap();
     h.run_steps(3);
     assert!(matches!(&h.state().tinta_convert.dialog, Some(Dialog::Offer(_))));
 }

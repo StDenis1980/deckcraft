@@ -25,7 +25,7 @@ pub(crate) const FOLDER: &str = "Open the reports folder";
 pub(crate) const STRINGS: [&str; 11] = [TITLE, WHAT, RIGHTS, YES, NO, SECTION, CHECKBOX, ID, FORGET, PENDING, FOLDER];
 
 pub(crate) fn available(app: &SlideApp) -> bool {
-    app.services.error_reports_dir.is_some()
+    app.tinta.error_reports_dir.is_some()
 }
 
 fn set(app: &mut SlideApp, params: serde_json::Value) {
@@ -58,36 +58,73 @@ pub(crate) fn first_start(app: &mut SlideApp, ctx: &egui::Context) {
     });
 }
 
-/// The section in the Preferences (File › Options) dialog.
-pub(crate) fn preferences(app: &mut SlideApp, ui: &mut Ui) {
+/// What the Preferences (File › Options) section shows: a copy of the settings, refreshed each
+/// pass, because the dialog doesn't hold the app.
+#[derive(Clone, Debug, Default)]
+pub(crate) struct PrefsRow {
+    on: bool,
+    install_id: String,
+    pending: bool,
+    folder: bool,
+}
+
+/// The section's copy of the settings, or `None` in builds that can't send reports.
+pub(crate) fn prefs_row(app: &SlideApp) -> Option<PrefsRow> {
     if !available(app) {
-        return;
+        return None;
     }
-    ui.label(RichText::new(tl(SECTION)).font(crate::theme::bold(13.0)));
-    let mut on = app.session.prefs.tinta_reports.consent == Some(true);
-    if ui.checkbox(&mut on, tl(CHECKBOX)).changed() {
-        set(app, json!({"value": on}));
+    let p = &app.session.prefs.tinta_reports;
+    Some(PrefsRow { on: p.consent == Some(true), install_id: p.install_id.clone(), pending: p.forget_pending.is_some(), folder: true })
+}
+
+/// The section in File › Options, in craft widgets (the page measures rows twice a pass, so raw
+/// egui widgets would clash). Changes become `actions` that [`prefs_action`] runs.
+pub(crate) fn prefs_ui(row: &PrefsRow, ui: &mut Ui, actions: &mut Vec<serde_json::Value>) {
+    use craft::ui::buttons::Button;
+    use craft::ui::choice::Checkbox;
+    use craft::ui::contract::{Bind, Props as _, Show as _, ShowContainer as _};
+    use craft::ui::display::{Shade, Text};
+    use craft::ui::layout_components::Row;
+    use craft::ui::style::TypeRole;
+    let faint = |ui: &mut Ui, text: &str| {
+        Text::new(text.to_string()).role(TypeRole::Caption).shade(Shade::Faint).show(ui);
+    };
+    let out = Checkbox::new(Bind::given(row.on)).label(tl(CHECKBOX)).show(ui);
+    if let Some(v) = out.value() {
+        actions.push(json!({"tintaReports": {"value": *v}}));
     }
-    ui.label(RichText::new(tl(WHAT)).small().weak());
-    ui.label(RichText::new(tl(RIGHTS)).small().weak());
-    let p = app.session.prefs.tinta_reports.clone();
-    if !p.install_id.is_empty() {
-        ui.label(RichText::new(crate::i18n::tf(ID, &[("id", &p.install_id)])).small().monospace());
+    faint(ui, tl(WHAT));
+    faint(ui, tl(RIGHTS));
+    if !row.install_id.is_empty() {
+        faint(ui, &crate::i18n::tf(ID, &[("id", &row.install_id)]));
     }
-    ui.horizontal(|ui| {
-        if ui.add_enabled(!p.install_id.is_empty(), egui::Button::new(tl(FORGET))).clicked() {
-            set(app, json!({"forget": true}));
+    Row::new().id_salt("tinta_reports_buttons").show(ui, |ui, _| {
+        if Button::new(tl(FORGET)).enabled(!row.install_id.is_empty()).show(ui).clicked() {
+            actions.push(json!({"tintaReports": {"forget": true}}));
         }
-        if let Some(dir) = app.services.error_reports_dir.clone()
-            && ui.button(tl(FOLDER)).clicked()
-        {
-            let _ = std::fs::create_dir_all(&dir);
-            app.pending_urls.push(format!("file://{}", dir.display()));
+        if row.folder && Button::new(tl(FOLDER)).show(ui).clicked() {
+            actions.push(json!({"tintaReportsFolder": true}));
         }
     });
-    if p.forget_pending.is_some() {
-        ui.label(RichText::new(tl(PENDING)).small().weak());
+    if row.pending {
+        faint(ui, tl(PENDING));
     }
+}
+
+/// Runs an action [`prefs_ui`] left; `false` when the action isn't one of the section's.
+pub(crate) fn prefs_action(app: &mut SlideApp, action: &serde_json::Value) -> bool {
+    if let Some(params) = action.get("tintaReports") {
+        set(app, params.clone());
+        return true;
+    }
+    if action.get("tintaReportsFolder").is_some() {
+        if let Some(dir) = app.tinta.error_reports_dir.clone() {
+            let _ = std::fs::create_dir_all(&dir);
+            app.open_url(&format!("file://{}", dir.display()));
+        }
+        return true;
+    }
+    false
 }
 
 #[cfg(test)]
@@ -99,14 +136,9 @@ mod tests {
     use crate::{Services, SlideApp};
 
     fn harness(dir: Option<std::path::PathBuf>) -> egui_kittest::Harness<'static, SlideApp> {
-        let services = Services { error_reports_dir: dir, ..Default::default() };
-        let mut h = egui_kittest::Harness::builder().with_size(egui::vec2(1400.0, 900.0)).build_ui_state(
-            |ui, app: &mut SlideApp| {
-                app.logic(ui.ctx());
-                app.ui(ui);
-            },
-            SlideApp::new(Session::with_new(), services),
-        );
+        let builder = egui_kittest::Harness::builder().with_size(egui::vec2(1400.0, 900.0));
+        let mut h = crate::test_harness::harness_with(Session::with_new(), Services::default(), builder, |_| {});
+        h.state_mut().tinta.error_reports_dir = dir;
         h.run_steps(3);
         h
     }
@@ -150,8 +182,8 @@ mod tests {
     /// Every string is translated in every language the app offers.
     #[test]
     fn every_string_is_translated() {
-        for lang in crate::i18n::Language::ALL {
-            if lang == crate::i18n::Language::En {
+        for lang in crate::i18n::Lang::all() {
+            if lang.code() == "en" {
                 continue;
             }
             for s in STRINGS {

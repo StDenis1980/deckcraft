@@ -818,3 +818,323 @@
 	Diagram text	Texto del diagrama
 	Tinta\nlook	Aspecto\nTinta
 	File name	Nombre de archivo
+# Strings new with the craft interface.
+	 — Edited	 — Editado
+	Accept	Aceptar
+	Accept Revision	Aceptar revisión
+	Action Buttons	Botones de acción
+	Add Animation	Agregar animación
+	Adjust Shape	Ajustar forma
+	After	Después
+	Align Cell Text	Alinear texto de celda
+	All caps	Todo en mayúsculas
+	Animation Styles	Estilos de animación
+	Apply Animation	Aplicar animación
+	Apply Design Idea	Aplicar idea de diseño
+	Apply only to this picture	Aplicar solo a esta imagen
+	Apply To All	Aplicar a todo
+	Artistic Effects	Efectos artísticos
+	Audio from File…	Audio desde archivo…
+	Autofit	Autoajuste
+	Change Chart Type	Cambiar tipo de gráfico
+	Change Layout	Cambiar diseño
+	Change Spelling	Cambiar ortografía
+	Chart Elements	Elementos de gráfico
+	Chart…	Gráfico…
+	Check for Updates…	Buscar actualizaciones…
+	Close Path	Cerrar trazado
+	Collapse the Ribbon	Contraer la cinta de opciones
+	Columns…	Columnas…
+	Command Palette	Paleta de comandos
+	Community Links	Enlaces de la comunidad
+	Compare…	Comparar…
+	Compress	Comprimir
+	Compression options	Opciones de compresión
+	Connect Shapes	Conectar formas
+	Custom Show 1	Presentación personalizada 1
+	Custom Slide Show	Presentación personalizada
+	Dark Mode	Modo oscuro
+	Date & Time	Fecha y hora
+	Decrease {label}	Disminuir {label}
+	Delay	Retraso
+	Delete Comment	Eliminar comentario
+	Delete cropped areas of pictures	Eliminar las áreas recortadas de las imágenes
+	Delete Guide	Eliminar guía
+	Delete Layout	Eliminar diseño
+	Delete Text	Eliminar texto
+	Distributed	Distribuido
+	Double	Doble
+	Edit Data	Modificar datos
+	Edit SmartArt Text	Modificar texto de SmartArt
+	Effect Options	Opciones de efectos
+	End Show	Finalizar presentación
+	First line	Primera línea
+	Fit to Window	Ajustar a la ventana
+	For rectangles and rounded rectangles	Para rectángulos y rectángulos redondeados
+	Format Background	Formato del fondo
+	Freeform	Forma libre
+	Go to	Ir a
+	Gradient bar	Barra de degradado
+	Grid Options…	Opciones de cuadrícula…
+	Handout Placeholders	Marcadores de posición de documentos
+	Hanging	Francesa
+	Header and Footer…	Encabezado y pie de página…
+	Heavy	Grueso
+	Height ({abbr}):	Alto ({abbr}):
+	Hide Background Graphics	Ocultar gráficos del fondo
+	Hide Slide	Ocultar diapositiva
+	Increase {label}	Aumentar {label}
+	Ink to Shape	Entrada de lápiz a forma
+	Insert Above	Insertar arriba
+	Insert Below	Insertar debajo
+	Insert Layout	Insertar diseño
+	Insert Left	Insertar a la izquierda
+	Insert Picture in SmartArt	Insertar imagen en SmartArt
+	Insert Picture in SmartArt…	Insertar imagen en SmartArt…
+	Insert Placeholder	Insertar marcador de posición
+	Insert Right	Insertar a la derecha
+	Insert Synonym	Insertar sinónimo
+	Interface size	Tamaño de la interfaz
+	Language for All Text	Idioma de todo el texto
+	Layout Placeholders	Marcadores de posición del diseño
+	Media position	Posición del clip
+	Move Guide	Mover guía
+	Move Handle	Mover controlador
+	Move Point	Mover punto
+	Move Section	Mover sección
+	Move Slide	Mover diapositiva
+	Notes Page	Página de notas
+	Notes Placeholders	Marcadores de posición de notas
+	Nudge	Desplazar
+	Open Dialog	Abrir cuadro de diálogo
+	Open Path	Abrir trazado
+	Outline View	Vista Esquema
+	Pause animated GIF	Pausar GIF animado
+	Picture from File…	Imagen desde archivo…
+	Picture Styles	Estilos de imagen
+	Play animated GIF	Reproducir GIF animado
+	Point Type	Tipo de punto
+	Position and Size	Posición y tamaño
+	Poster Frame	Marco de póster
+	Presenter View	Vista del moderador
+	Preview Animations	Vista previa de animaciones
+	Quick Access Toolbar	Barra de herramientas de acceso rápido
+	Quick Styles	Estilos rápidos
+	Reject	Rechazar
+	Remove All Animations	Quitar todas las animaciones
+	Remove Animation	Quitar animación
+	Remove Shape	Quitar forma
+	Rename Slide	Cambiar nombre de diapositiva
+	Reopen	Volver a abrir
+	Reorder Animation	Reordenar animación
+	Reorder Objects	Reordenar objetos
+	Replace Fonts	Reemplazar fuentes
+	Reset Style	Restablecer estilo
+	Resolve	Resolver
+	Resolve Thread	Resolver conversación
+	Reuse Slides…	Volver a usar diapositivas…
+	Ribbon Tab	Pestaña de la cinta
+	Right-to-Left Text Direction	Dirección del texto de derecha a izquierda
+	Scheme name	Nombre de la combinación
+	Search for a word	Buscar una palabra
+	Segment Type	Tipo de segmento
+	Select a word on the slide, or type one above.	Seleccione una palabra en la diapositiva o escriba una arriba.
+	Select None	Anular selección
+	Set Text	Establecer texto
+	Set Up Slide Show…	Configurar presentación…
+	Set Zoom	Establecer zoom
+	Show/Hide	Mostrar u ocultar
+	Single	Sencillo
+	Slide Number	Número de diapositiva
+	Small caps	Versalitas
+	Smooth Corners	Suavizar esquinas
+	Split Cells	Dividir celdas
+	System language	Idioma del sistema
+	Table Eraser	Borrador de tabla
+	Table Style Options	Opciones de estilo de tabla
+	Table Styles	Estilos de tabla
+	Table…	Tabla…
+	Task Pane	Panel de tareas
+	Text Box Margins	Márgenes del cuadro de texto
+	Text ruler	Regla de texto
+	Text Shadow	Sombra del texto
+	Text Transform	Transformar texto
+	Text Transparency	Transparencia del texto
+	Timing	Intervalos
+	Transition	Transición
+	Type Text	Escribir texto
+	Variants	Variantes
+	Video from File…	Vídeo desde archivo…
+	Wavy	Ondulado
+	Width ({abbr}):	Ancho ({abbr}):
+	Wrap Text in Shape	Ajustar texto en forma
+	Zoom level	Nivel de zoom
+	{label} value	Valor de {label}
+	{name} options	Opciones de {name}
+	Duration	Duración
+	Justify low	Justificado bajo
+	Hyperlink…	Hipervínculo…
+	Insert Picture in Diagram…	Insertar imagen en diagrama…
+	Keep Mouse Cursor Visible	Mantener visible el puntero
+	Send Feedback…	Enviar comentarios…
+	Share Tinta Office	Compartir Tinta Office
+	Slides per Handout Page	Diapositivas por página de documento
+	Tinta Office Look	Aspecto Tinta Office
+	What's New	Novedades
+	Zoom…	Zoom…
+	(missing)	(no se encuentra)
+	No recent presentations match “{query}”.	Ninguna presentación reciente coincide con «{query}».
+	No themes or templates match “{query}”.	Ningún tema o plantilla coincide con «{query}».
+	Open from	Abrir desde
+	Animation Gallery	Galería de animaciones
+	Animations on Slide	Animaciones de la diapositiva
+	Set Guides	Establecer guías
+	Theme Gallery	Galería de temas
+	Variant Gallery	Galería de variantes
+	Color At	Color en un punto
+	Discard Recovered Presentations	Descartar presentaciones recuperadas
+	New Presentation	Nueva presentación
+	Next Window	Ventana siguiente
+	Open Data	Abrir datos
+	Open Recovered Presentations	Abrir presentaciones recuperadas
+	Recovered Presentations	Presentaciones recuperadas
+	Render Slide	Representar diapositiva
+	Save AutoRecover Information	Guardar información de autorrecuperación
+	Save to Data	Guardar como datos
+	Starter Templates	Plantillas de inicio
+	Add Font	Agregar fuente
+	Format Painter	Copiar formato
+	Formatting State	Estado del formato
+	Icon Gallery	Galería de iconos
+	Shape Gallery	Galería de formas
+	Inspect Shape	Inspeccionar forma
+	Inspect Slide	Inspeccionar diapositiva
+	Inspect Slide Actions	Inspeccionar acciones de la diapositiva
+	List Commands	Lista de comandos
+	Media Info	Información del clip
+	Open in System Player	Abrir en el reproductor del sistema
+	Play/Pause	Reproducir o pausar
+	Play/Pause GIF	Reproducir o pausar GIF
+	Seek	Ir a una posición
+	Picture Style Gallery	Galería de estilos de imagen
+	Recolor Gallery	Galería de colores nuevos
+	List Slides to Reuse	Lista de diapositivas reutilizables
+	Next Comment	Comentario siguiente
+	Previous Comment	Comentario anterior
+	Reject Revision	Rechazar revisión
+	Spelling Dictionary	Diccionario ortográfico
+	Connection Sites	Puntos de conexión
+	First Slide	Primera diapositiva
+	Go to Slide	Ir a la diapositiva
+	Last Slide	Última diapositiva
+	Next Slide	Diapositiva siguiente
+	Previous Slide	Diapositiva anterior
+	Select Slide Range	Seleccionar intervalo de diapositivas
+	Select Slides	Seleccionar diapositivas
+	Edit Diagram Text	Modificar texto del diagrama
+	Insert Picture in Diagram	Insertar imagen en diagrama
+	Select Cells	Seleccionar celdas
+	AutoCorrect Options	Opciones de Autocorrección
+	Commit Composition	Confirmar composición
+	Fonts in Presentation	Fuentes de la presentación
+	Get Text	Obtener texto
+	Move Insertion Point	Mover punto de inserción
+	Select All Text	Seleccionar todo el texto
+	Select Paragraph	Seleccionar párrafo
+	Select Text	Seleccionar texto
+	Select Word	Seleccionar palabra
+	Stop Editing Text	Terminar de editar texto
+	Transition Gallery	Galería de transiciones
+	Action on click	Acción al hacer clic
+	Action on mouse over	Acción al pasar el puntero
+	Custom show	Presentación personalizada
+	Mouse Click	Clic del mouse
+	Mouse Over	Pasar el puntero
+	Slide	Diapositiva
+	This presentation has no custom shows.	Esta presentación no tiene presentaciones personalizadas.
+	Custom character	Carácter personalizado
+	Size (% of text)	Tamaño (% del texto)
+	Start at	Empezar en
+	Browsed at a kiosk (full screen)	Examinada en exposición (pantalla completa)
+	Browsed by an individual (window)	Examinada de forma individual (ventana)
+	Copy shapes to keep their source formatting.	Copie formas para conservar su formato de origen.
+	Copy shapes to paste them as a picture.	Copie formas para pegarlas como imagen.
+	Keep Source Formatting	Mantener formato de origen
+	Keep Text Only	Mantener solo texto
+	Keep mouse cursor visible	Mantener visible el puntero
+	Picture (PNG)	Imagen (PNG)
+	Presented by a speaker (full screen)	Realizada por un orador (pantalla completa)
+	Use Destination Theme	Usar tema de destino
+	Apply to	Aplicar a
+	Rotation {rot}°, brightness {brightness}, contrast {contrast}	Giro {rot}°, brillo {brightness}, contraste {contrast}
+	Select a picture to rotate it or change brightness and contrast	Seleccione una imagen para girarla o cambiar el brillo y el contraste
+	Text boxes have no picture options	Los cuadros de texto no tienen opciones de imagen
+	Agents use DeckCraft without a window. The ArtCraft Launcher's Settings › AI agents switch lets them into the open window once the suite's AI-MCP flag is on.	Los agentes usan DeckCraft sin ventana. El interruptor Settings › AI agents de ArtCraft Launcher les permite acceder a la ventana abierta cuando la opción AI-MCP de la suite está activada.
+	Measurement units	Unidades de medida
+	Replacements	Reemplazos
+	Your name (comments)	Su nombre (comentarios)
+	Editor	Editor
+	Format Shape	Formato de forma
+	Pane	Panel
+	Revisions	Revisiones
+	{label} color	Color de {label}
+	No glow	Sin iluminado
+	No soft edges	Sin bordes suaves
+	{radius} pt glow	Iluminado de {radius} pt
+	{radius} pt soft edges	Bordes suaves de {radius} pt
+	Top Left Corner	Esquina superior izquierda
+	Slide inserted after {slide}	Diapositiva insertada después de la {slide}
+	Slide {slide} changed	Diapositiva {slide} modificada
+	Slide {slide} deleted	Diapositiva {slide} eliminada
+	No synonyms for "{word}".	No hay sinónimos para «{word}».
+	+ New Slide	+ Nueva diapositiva
+	Has animation or transition	Tiene animación o transición
+	Masters	Patrones
+	Show Slide	Mostrar diapositiva
+	{name} Slide Master	Patrón de diapositivas {name}
+	End of slide show	Fin de la presentación
+	After Previous	Después de la anterior
+	On Click	Al hacer clic
+	On Click Of	Al hacer clic en
+	Start	Inicio
+	With Previous	Con la anterior
+	Style {n}	Estilo {n}
+	Pens	Plumas
+	No Outline	Sin contorno
+	No Soft Edges	Sin bordes suaves
+	Drawing	Dibujo
+	No Fill	Sin relleno
+	Reuse Slides (Keep Source Formatting)…	Volver a usar diapositivas (mantener formato de origen)…
+	Action Button: {kind}	Botón de acción: {kind}
+	Decorative Text	Texto decorativo
+	Decorative Text style {n}	Estilo de texto decorativo {n}
+	Media	Multimedia
+	Search commands	Buscar comandos
+	Play this slide's transition	Reproducir la transición de esta diapositiva
+	Sound	Sonido
+	Click the slide to zoom in. Esc cancels.	Haga clic en la diapositiva para ampliar. Esc cancela.
+	Go to slide	Ir a la diapositiva
+	Slide show	Presentación con diapositivas
+	Slide {slide}   Total {total}	Diapositiva {slide}   Total {total}
+	Remove Section && Slides	Quitar sección y diapositivas
+	Slide {number}	Diapositiva {number}
+	This slide has no title placeholder.	Esta diapositiva no tiene marcador de título.
+	★ {kind}	★ {kind}
+	Presentation Views	Vistas de presentación
+	Slide {slide} of {count}	Diapositiva {slide} de {count}
+	{language} (not checked)	{language} (sin revisar)
+	Scale Height	Ajustar alto
+	Scale Width	Ajustar ancho
+	Tinta look	Aspecto Tinta
+	Shape Styles	Estilos de forma
+	Accept All	Aceptar todo
+	Check Accessibility	Comprobar accesibilidad
+	Close Master View	Cerrar vista patrón
+	Custom Show	Presentación personalizada
+	Edit Shape	Editar forma
+	Header & Footer	Encabezado y pie de página
+	Play from Start	Reproducir desde el inicio
+	Animation Pane	Panel de animación
+	Design Ideas	Ideas de diseño
+	Text Pane	Panel de texto
+	AI Integrations	Integraciones de IA

@@ -4,6 +4,12 @@
 //! deepens under the pointer; corners are rounder. The accent is the ochre of the Tinta Presenta
 //! icon, a shade deeper so white text reads on it.
 //!
+//! Since the move to the craft framework most of the interface is drawn by craft widgets: for
+//! them the look is a craft theme ([`tinta_def`]: the suite's default theme with the Tinta seeds,
+//! neutral and accent, and the warm surfaces pinned), which `SlideApp` hands the frame's root while the look is on. The
+//! framework derives every colour from the seeds and runs its contrast pass. The app's remaining
+//! egui-drawn parts still read [`crate::theme::Tokens`], which [`skin`] maps as before.
+//!
 //! Only the chrome changes, never the layout or what is drawn on the slide (selection, handles,
 //! guides, caret). Off (View › Tinta look, `view.tintaLook`), the interface is upstream's classic
 //! palette. The setting is read through [`on`], which the app sets each frame from its
@@ -142,6 +148,71 @@ pub fn visuals(v: &mut Visuals, t: &Tokens) {
 /// The View tab's button.
 pub(crate) const BUTTON: &str = "Tinta\nlook";
 
+/// The Options row.
+pub(crate) const LABEL: &str = "Tinta look";
+
+/// The Tinta Presenta ochre (its icon's), the accent seed of the craft theme.
+const ACCENT: craft::theme::Rgba = craft::theme::Rgba::rgb(0x9A, 0x58, 0x0C);
+/// A warm grey, the neutral seed: the window, panes and text greys derive from it.
+const NEUTRAL: craft::theme::Rgba = craft::theme::Rgba::rgb(0x6B, 0x64, 0x5A);
+
+/// The window's warm wash for `p`.
+fn wash_of(p: &Palette) -> Color32 {
+    mix(p.window, p.band, 0.45)
+}
+
+/// The wash under the thumbnail pane, which craft draws as a card like the task panes; `None`
+/// while the look is off.
+pub(crate) fn pane_wash(dark: bool) -> Option<Color32> {
+    on().then(|| wash_of(if dark { &DARK } else { &LIGHT }))
+}
+
+/// The warm surfaces of the look. The framework derives near-neutral greys from any seed, so the
+/// window's wash, the canvas and the cards are pinned to the palette [`skin`] uses.
+fn pin_surfaces(pins: &mut craft::theme::Pins, p: &Palette, canvas: Color32) {
+    use craft::theme::ColorToken;
+    let wash = wash_of(p);
+    for (token, c) in [
+        (ColorToken::SurfaceBackground, wash),
+        (ColorToken::SurfaceChrome, wash),
+        (ColorToken::SurfacePanel, p.card),
+        (ColorToken::SurfaceCanvas, canvas),
+        (ColorToken::SurfaceRaised, p.card),
+    ] {
+        pins.refs.remove(&token);
+        pins.colors.insert(token, craft::theme::Rgba::rgb(c.r(), c.g(), c.b()));
+    }
+}
+
+/// The Tinta theme for craft widgets: the suite's default theme with the Tinta seeds. `None` when
+/// the framework has no default theme to start from (a build defect its own tests catch).
+pub fn tinta_def() -> Option<std::sync::Arc<craft::theme::ThemeDef>> {
+    use craft::theme::ThemeId;
+    static DEF: std::sync::OnceLock<Option<std::sync::Arc<craft::theme::ThemeDef>>> = std::sync::OnceLock::new();
+    DEF.get_or_init(|| {
+        let base = craft::theme::builtins().iter().find(|t| t.id == ThemeId::suite_default())?;
+        let mut def = base.with_accent(ACCENT);
+        def.id = ThemeId::parse("tinta-office.presenta").ok()?;
+        def.name = "Tinta Office".to_string();
+        def.seeds.neutral = NEUTRAL;
+        def.mode_seeds.light.neutral = None;
+        def.mode_seeds.dark.neutral = None;
+        // The default theme pins surfaces for each app too, and those apply over the theme's own.
+        for pins in std::iter::once(&mut def.pins).chain(def.apps.values_mut().map(|app| &mut app.pins)) {
+            pin_surfaces(&mut pins.light, &LIGHT, mix(LIGHT.window, LIGHT.text_weak, 0.06));
+            pin_surfaces(&mut pins.dark, &DARK, mix(DARK.window, Color32::BLACK, 0.25));
+        }
+        Some(std::sync::Arc::new(def))
+    })
+    .clone()
+}
+
+/// The craft theme the interface resolves from now: the Tinta theme while the look is on, else
+/// `None` (upstream's own theme stands).
+pub fn theme_def() -> Option<std::sync::Arc<craft::theme::ThemeDef>> {
+    if on() { tinta_def() } else { None }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -201,6 +272,22 @@ mod tests {
                 (classic.selection, classic.handle_fill, classic.handle_stroke, classic.guide, classic.caret, classic.text_selection)
             );
         }
+    }
+
+    /// The craft theme is a theme of its own, with the Tinta Presenta ochre, in both modes, and
+    /// keeps text and controls as readable as the default theme does.
+    #[test]
+    fn the_craft_theme_carries_the_tinta_seeds() {
+        use craft::theme::ThemeId;
+        let def = tinta_def().expect("the suite default theme exists");
+        assert_ne!(def.id, ThemeId::suite_default());
+        for mode in [craft::theme::Mode::Light, craft::theme::Mode::Dark] {
+            assert_eq!(def.seeds_for(mode).accent, ACCENT, "{mode:?}");
+        }
+        let base = craft::theme::builtins().iter().find(|t| t.id == ThemeId::suite_default()).expect("default theme");
+        let tinta = craft::theme::report::contrast_report(&def).warning_count();
+        let default = craft::theme::report::contrast_report(base).warning_count();
+        assert!(tinta <= default, "Tinta {tinta} contrast warnings, default {default}");
     }
 
     #[test]

@@ -27,6 +27,7 @@ artwork. The ribbon and menu icons stay original drawings.
 | `crates/engine/src/tinta_templates.rs` (the Azulejo Talk, Report, Proposal and Workshop starters and the Tinta Cobalt, Ochre, Olive and Night themes) | Tinta Office contributors | original Tinta Office design: azulejo tile motif (quatrefoil, corner quarter circles, grid) drawn in code as custom geometry, original colour schemes and slide text (English; Spanish and Ukrainian written from the English with AI assistance, native-speaker review pending); fonts named from the existing theme set (OFL-1.1, from craft-fonts) | MIT OR Apache-2.0 | Tinta Presenta File › New starter decks |
 | `assets/app-icon/README.md` | Tinta Office contributors | original | MIT OR Apache-2.0 | App icon documentation |
 | `assets/app-icon/LICENSE.txt` | (licence text) | original | — | Licence of the app icon files |
+| `assets/app-icon/deckcraft-mark.svg` | DeckCraft contributors | Original drawing of the app icon’s card and play triangle | MIT OR Apache-2.0 | About and the Backstage mark |
 | `assets/app-icon/deckcraft-nightly*` (`deckcraft-nightly.png`, `deckcraft-nightly-1024.png`, `deckcraft-nightly.ico`, `deckcraft-nightly.icns`) | @skylartaylor | derivative of `assets/app-icon/deckcraft-1024.png` and `assets/app-icon/icon-source.deckcraft`, recoloured in code (background `#f26b1d` → `#a6420c`; foreground, padding and accent bars unchanged; native-size frames area-averaged from the 1024 master); recorded in `assets/app-icon/nightly-provenance.json` | MIT OR Apache-2.0 | DeckCraft Nightly app icon: window/desktop icon, macOS `CFBundleIconFile`, Windows resources and `.ico` |
 | `assets/app-icon/nightly-provenance.json` | @skylartaylor | written alongside the nightly icons above; names their inputs, the recolour method and every output SHA-256 | MIT OR Apache-2.0 | Provenance of the DeckCraft Nightly icons |
 | `docs/images/editor.png`, `docs/images/shape-format.png`, `docs/images/format-pane.png`, `docs/images/slide-sorter.png`, `docs/images/dark-mode.png`, `docs/images/sample-deck.png` | DeckCraft contributors | Screenshots of DeckCraft and slides rendered by `deckcraft-cli` from the built-in sample deck (original content; Inter font, OFL-1.1) | MIT OR Apache-2.0 | README screenshots |
@@ -73,6 +74,16 @@ families excluded by `crates/fonts/build.rs`:
 
 Web (wasm32) builds embed only Inter Regular/Bold (and a Variable face where the Latin manifest
 provides one) and BIZ UDPGothic Regular.
+
+## Embedded at build time from craft-i18n (`CRAFT_I18N_DIR`)
+
+Builds with a craft-i18n checkout (at the commit in `craft-i18n.rev`) embed its interface
+catalogs for the languages DeckCraft offers (`locales/<locale>/common.tsv` and `deckcraft.tsv`).
+They are text, not files in this repository; without the checkout the interface is English only.
+
+| Asset | Author | Source | Licence | Use |
+|---|---|---|---|---|
+| craft-i18n interface catalogs | craft-i18n translators, credited in its [ATTRIBUTION.md](https://github.com/storytold/craft-i18n/blob/main/ATTRIBUTION.md) | https://github.com/storytold/craft-i18n at `craft-i18n.rev` | MIT OR Apache-2.0 | Interface languages other than English (German first); clean-room translations from the English interface labels |
 
 ## PDF writer colour profiles
 

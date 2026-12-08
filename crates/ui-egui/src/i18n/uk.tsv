@@ -821,3 +821,323 @@
 	Diagram text	Текст діаграми
 	Tinta\nlook	Вигляд\nTinta
 	File name	Ім'я файлу
+# Strings new with the craft interface.
+	 — Edited	 — Змінено
+	Accept	Прийняти
+	Accept Revision	Прийняти виправлення
+	Action Buttons	Кнопки дій
+	Add Animation	Додати анімацію
+	Adjust Shape	Налаштувати фігуру
+	After	Після
+	Align Cell Text	Вирівняти текст у клітинці
+	All caps	Усі великі
+	Animation Styles	Стилі анімації
+	Apply Animation	Застосувати анімацію
+	Apply Design Idea	Застосувати ідею дизайну
+	Apply only to this picture	Застосувати лише до цього рисунка
+	Apply To All	Застосувати до всіх
+	Artistic Effects	Художні ефекти
+	Audio from File…	Аудіо з файлу…
+	Autofit	Автопідбір
+	Change Chart Type	Змінити тип діаграми
+	Change Layout	Змінити макет
+	Change Spelling	Змінити написання
+	Chart Elements	Елементи діаграми
+	Chart…	Діаграма…
+	Check for Updates…	Перевірити оновлення…
+	Close Path	Замкнути контур
+	Collapse the Ribbon	Згорнути стрічку
+	Columns…	Стовпці…
+	Command Palette	Палітра команд
+	Community Links	Посилання спільноти
+	Compare…	Порівняти…
+	Compress	Стиснути
+	Compression options	Параметри стиснення
+	Connect Shapes	З’єднати фігури
+	Custom Show 1	Довільний показ 1
+	Custom Slide Show	Довільний показ слайдів
+	Dark Mode	Темний режим
+	Date & Time	Дата й час
+	Decrease {label}	Зменшити: {label}
+	Delay	Затримка
+	Delete Comment	Видалити примітку
+	Delete cropped areas of pictures	Видаляти обрізані частини рисунків
+	Delete Guide	Видалити напрямну
+	Delete Layout	Видалити макет
+	Delete Text	Видалити текст
+	Distributed	Розподілений
+	Double	Подвійний
+	Edit Data	Змінити дані
+	Edit SmartArt Text	Змінити текст SmartArt
+	Effect Options	Параметри ефектів
+	End Show	Завершити показ
+	First line	Перший рядок
+	Fit to Window	За розміром вікна
+	For rectangles and rounded rectangles	Для прямокутників і округлених прямокутників
+	Format Background	Формат тла
+	Freeform	Довільна форма
+	Go to	Перейти до
+	Gradient bar	Смуга градієнта
+	Grid Options…	Параметри сітки…
+	Handout Placeholders	Місця заповнення роздаток
+	Hanging	Виступ
+	Header and Footer…	Колонтитули…
+	Heavy	Жирна лінія
+	Height ({abbr}):	Висота ({abbr}):
+	Hide Background Graphics	Приховати графіку тла
+	Hide Slide	Приховати слайд
+	Increase {label}	Збільшити: {label}
+	Ink to Shape	Рукописне у фігуру
+	Insert Above	Вставити вище
+	Insert Below	Вставити нижче
+	Insert Layout	Вставити макет
+	Insert Left	Вставити ліворуч
+	Insert Picture in SmartArt	Вставити рисунок у SmartArt
+	Insert Picture in SmartArt…	Вставити рисунок у SmartArt…
+	Insert Placeholder	Вставити місце заповнення
+	Insert Right	Вставити праворуч
+	Insert Synonym	Вставити синонім
+	Interface size	Розмір інтерфейсу
+	Language for All Text	Мова всього тексту
+	Layout Placeholders	Місця заповнення макета
+	Media position	Позиція відтворення
+	Move Guide	Перемістити напрямну
+	Move Handle	Перемістити маркер
+	Move Point	Перемістити точку
+	Move Section	Перемістити розділ
+	Move Slide	Перемістити слайд
+	Notes Page	Сторінка нотаток
+	Notes Placeholders	Місця заповнення нотаток
+	Nudge	Зсунути
+	Open Dialog	Відкрити діалогове вікно
+	Open Path	Розімкнути контур
+	Outline View	Режим структури
+	Pause animated GIF	Призупинити GIF
+	Picture from File…	Рисунок з файлу…
+	Picture Styles	Стилі рисунків
+	Play animated GIF	Відтворити GIF
+	Point Type	Тип точки
+	Position and Size	Розташування й розмір
+	Poster Frame	Заставка відео
+	Presenter View	Режим доповідача
+	Preview Animations	Попередній перегляд анімації
+	Quick Access Toolbar	Панель швидкого доступу
+	Quick Styles	Експрес-стилі
+	Reject	Відхилити
+	Remove All Animations	Видалити всю анімацію
+	Remove Animation	Видалити анімацію
+	Remove Shape	Видалити фігуру
+	Rename Slide	Перейменувати слайд
+	Reopen	Відкрити знову
+	Reorder Animation	Змінити порядок анімації
+	Reorder Objects	Змінити порядок об’єктів
+	Replace Fonts	Замінити шрифти
+	Reset Style	Скинути стиль
+	Resolve	Вирішити
+	Resolve Thread	Вирішити обговорення
+	Reuse Slides…	Повторне використання слайдів…
+	Ribbon Tab	Вкладка стрічки
+	Right-to-Left Text Direction	Напрямок тексту справа наліво
+	Scheme name	Назва схеми
+	Search for a word	Шукати слово
+	Segment Type	Тип сегмента
+	Select a word on the slide, or type one above.	Виділіть слово на слайді або введіть його вгорі.
+	Select None	Зняти виділення
+	Set Text	Задати текст
+	Set Up Slide Show…	Настроїти показ слайдів…
+	Set Zoom	Задати масштаб
+	Show/Hide	Показати або приховати
+	Single	Одинарний
+	Slide Number	Номер слайда
+	Small caps	Малі великі
+	Smooth Corners	Згладжені кути
+	Split Cells	Розділити клітинки
+	System language	Мова системи
+	Table Eraser	Гумка таблиці
+	Table Style Options	Параметри стилю таблиці
+	Table Styles	Стилі таблиць
+	Table…	Таблиця…
+	Task Pane	Область завдань
+	Text Box Margins	Поля напису
+	Text ruler	Лінійка тексту
+	Text Shadow	Тінь тексту
+	Text Transform	Перетворення тексту
+	Text Transparency	Прозорість тексту
+	Timing	Час
+	Transition	Перехід
+	Type Text	Ввести текст
+	Variants	Варіанти
+	Video from File…	Відео з файлу…
+	Wavy	Хвиляста
+	Width ({abbr}):	Ширина ({abbr}):
+	Wrap Text in Shape	Переносити текст у фігурі
+	Zoom level	Масштаб
+	{label} value	Значення: {label}
+	{name} options	Параметри: {name}
+	Duration	Тривалість
+	Justify low	За шириною (нижнє)
+	Hyperlink…	Гіперпосилання…
+	Insert Picture in Diagram…	Вставити рисунок у схему…
+	Keep Mouse Cursor Visible	Залишати вказівник видимим
+	Send Feedback…	Надіслати відгук…
+	Share Tinta Office	Поділитися Tinta Office
+	Slides per Handout Page	Слайдів на сторінці роздатки
+	Tinta Office Look	Вигляд Tinta Office
+	What's New	Що нового
+	Zoom…	Масштаб…
+	(missing)	(відсутній)
+	No recent presentations match “{query}”.	Серед нещодавніх презентацій немає збігів із «{query}».
+	No themes or templates match “{query}”.	Немає тем чи шаблонів, що відповідають «{query}».
+	Open from	Відкрити з
+	Animation Gallery	Колекція анімацій
+	Animations on Slide	Анімації на слайді
+	Set Guides	Задати напрямні
+	Theme Gallery	Колекція тем
+	Variant Gallery	Колекція варіантів
+	Color At	Колір у точці
+	Discard Recovered Presentations	Відхилити відновлені презентації
+	New Presentation	Нова презентація
+	Next Window	Наступне вікно
+	Open Data	Відкрити дані
+	Open Recovered Presentations	Відкрити відновлені презентації
+	Recovered Presentations	Відновлені презентації
+	Render Slide	Відтворити зображення слайда
+	Save AutoRecover Information	Зберегти дані автовідновлення
+	Save to Data	Зберегти в дані
+	Starter Templates	Початкові шаблони
+	Add Font	Додати шрифт
+	Format Painter	Формат за зразком
+	Formatting State	Стан форматування
+	Icon Gallery	Колекція піктограм
+	Shape Gallery	Колекція фігур
+	Inspect Shape	Відомості про фігуру
+	Inspect Slide	Відомості про слайд
+	Inspect Slide Actions	Відомості про дії слайда
+	List Commands	Список команд
+	Media Info	Відомості про кліп
+	Open in System Player	Відкрити в системному програвачі
+	Play/Pause	Відтворення / пауза
+	Play/Pause GIF	Відтворення / пауза GIF
+	Seek	Перемотати
+	Picture Style Gallery	Колекція стилів рисунків
+	Recolor Gallery	Колекція перефарбування
+	List Slides to Reuse	Список слайдів для повторного використання
+	Next Comment	Наступна примітка
+	Previous Comment	Попередня примітка
+	Reject Revision	Відхилити виправлення
+	Spelling Dictionary	Словник правопису
+	Connection Sites	Точки з’єднання
+	First Slide	Перший слайд
+	Go to Slide	Перейти до слайда
+	Last Slide	Останній слайд
+	Next Slide	Наступний слайд
+	Previous Slide	Попередній слайд
+	Select Slide Range	Виділити діапазон слайдів
+	Select Slides	Виділити слайди
+	Edit Diagram Text	Змінити текст схеми
+	Insert Picture in Diagram	Вставити рисунок у схему
+	Select Cells	Виділити клітинки
+	AutoCorrect Options	Параметри автозаміни
+	Commit Composition	Підтвердити введення
+	Fonts in Presentation	Шрифти презентації
+	Get Text	Отримати текст
+	Move Insertion Point	Перемістити курсор
+	Select All Text	Виділити весь текст
+	Select Paragraph	Виділити абзац
+	Select Text	Виділити текст
+	Select Word	Виділити слово
+	Stop Editing Text	Завершити редагування тексту
+	Transition Gallery	Колекція переходів
+	Action on click	Дія після клацання
+	Action on mouse over	Дія в разі наведення
+	Custom show	Довільний показ
+	Mouse Click	Клацання мишею
+	Mouse Over	Наведення вказівника
+	Slide	Слайд
+	This presentation has no custom shows.	У цій презентації немає довільних показів.
+	Custom character	Власний символ
+	Size (% of text)	Розмір (% від тексту)
+	Start at	Почати з
+	Browsed at a kiosk (full screen)	Автоматичний (на весь екран)
+	Browsed by an individual (window)	Керований користувачем (у вікні)
+	Copy shapes to keep their source formatting.	Скопіюйте фігури, щоб зберегти їхнє вихідне форматування.
+	Copy shapes to paste them as a picture.	Скопіюйте фігури, щоб вставити їх як рисунок.
+	Keep Source Formatting	Зберегти вихідне форматування
+	Keep Text Only	Зберегти лише текст
+	Keep mouse cursor visible	Залишати вказівник видимим
+	Picture (PNG)	Рисунок (PNG)
+	Presented by a speaker (full screen)	Керований доповідачем (на весь екран)
+	Use Destination Theme	Використати тему призначення
+	Apply to	Застосувати до
+	Rotation {rot}°, brightness {brightness}, contrast {contrast}	Поворот {rot}°, яскравість {brightness}, контраст {contrast}
+	Select a picture to rotate it or change brightness and contrast	Виберіть рисунок, щоб повернути його або змінити яскравість і контраст
+	Text boxes have no picture options	Для написів немає параметрів рисунка
+	Agents use DeckCraft without a window. The ArtCraft Launcher's Settings › AI agents switch lets them into the open window once the suite's AI-MCP flag is on.	Агенти працюють із DeckCraft без вікна. Перемикач Settings › AI agents в ArtCraft Launcher дає їм доступ до відкритого вікна, коли ввімкнено прапорець AI-MCP набору.
+	Measurement units	Одиниці вимірювання
+	Replacements	Заміни
+	Your name (comments)	Ваше ім’я (примітки)
+	Editor	Редактор
+	Format Shape	Формат фігури
+	Pane	Область
+	Revisions	Виправлення
+	{label} color	Колір: {label}
+	No glow	Без світіння
+	No soft edges	Без згладжування країв
+	{radius} pt glow	Світіння {radius} пт
+	{radius} pt soft edges	Згладжування країв {radius} пт
+	Top Left Corner	Верхній лівий кут
+	Slide inserted after {slide}	Слайд вставлено після {slide}
+	Slide {slide} changed	Слайд {slide} змінено
+	Slide {slide} deleted	Слайд {slide} видалено
+	No synonyms for "{word}".	Немає синонімів для «{word}».
+	+ New Slide	+ Новий слайд
+	Has animation or transition	Має анімацію або перехід
+	Masters	Зразки
+	Show Slide	Показати слайд
+	{name} Slide Master	Зразок слайдів {name}
+	End of slide show	Кінець показу слайдів
+	After Previous	Після попереднього
+	On Click	Після клацання
+	On Click Of	Після клацання на
+	Start	Початок
+	With Previous	Разом із попереднім
+	Style {n}	Стиль {n}
+	Pens	Пера
+	No Outline	Без контуру
+	No Soft Edges	Без згладжування країв
+	Drawing	Рисування
+	No Fill	Без заливки
+	Reuse Slides (Keep Source Formatting)…	Повторне використання слайдів (зберегти вихідне форматування)…
+	Action Button: {kind}	Кнопка дії: {kind}
+	Decorative Text	Декоративний текст
+	Decorative Text style {n}	Стиль декоративного тексту {n}
+	Media	Мультимедіа
+	Search commands	Пошук команд
+	Play this slide's transition	Відтворити перехід цього слайда
+	Sound	Звук
+	Click the slide to zoom in. Esc cancels.	Клацніть слайд, щоб збільшити. Esc — скасувати.
+	Go to slide	Перейти до слайда
+	Slide show	Показ слайдів
+	Slide {slide}   Total {total}	Слайд {slide}   Усього {total}
+	Remove Section && Slides	Видалити розділ і слайди
+	Slide {number}	Слайд {number}
+	This slide has no title placeholder.	На цьому слайді немає місця для заголовка.
+	★ {kind}	★ {kind}
+	Presentation Views	Режими перегляду презентації
+	Slide {slide} of {count}	Слайд {slide} з {count}
+	{language} (not checked)	{language} (без перевірки)
+	Scale Height	Масштаб висоти
+	Scale Width	Масштаб ширини
+	Tinta look	Вигляд Tinta
+	Shape Styles	Стилі фігур
+	Accept All	Прийняти все
+	Check Accessibility	Перевірити доступність
+	Close Master View	Закрити режим зразка
+	Custom Show	Довільний показ
+	Edit Shape	Змінити фігуру
+	Header & Footer	Колонтитули
+	Play from Start	Відтворити з початку
+	Animation Pane	Область анімації
+	Design Ideas	Ідеї оформлення
+	Text Pane	Область тексту
+	AI Integrations	Інтеграції ШІ

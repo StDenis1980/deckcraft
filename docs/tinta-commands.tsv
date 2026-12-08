@@ -139,6 +139,7 @@ guide.add	changes_document,reads_document
 guide.delete	changes_document,reads_document
 guide.list	reads_document
 guide.move	changes_document,reads_document
+guide.set	changes_document,reads_document
 handout.placeholders	changes_document,reads_document
 insert.actionButton	changes_document,reads_document
 insert.audio	changes_document,reads_disk,reads_document

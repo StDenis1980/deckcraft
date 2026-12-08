@@ -2,6 +2,7 @@
 add_shape	
 add_slide	
 add_text_box	
+agent_folders	read_only
 batch	
 call_app	
 export	
