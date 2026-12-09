@@ -48,7 +48,7 @@ pub(crate) fn transitions(app: &mut SlideApp, row: &mut RibbonRow<'_>) {
             }
         }
     });
-    row.group(RibbonGroup::new("transitions", "Transition to This Slide", Icon::EffectOptions.id().into()), |ui| {
+    row.group(RibbonGroup::new("transitions", tl!("Transition to This Slide"), Icon::EffectOptions.id().into()), |ui| {
         ui.horizontal(|ui| {
             let list = deckcraft_model::anim::TRANSITIONS;
             let shown: Vec<_> = list.iter().take(12).collect();
@@ -56,7 +56,7 @@ pub(crate) fn transitions(app: &mut SlideApp, row: &mut RibbonRow<'_>) {
             let all: Vec<_> = cats.iter().flat_map(|cat| list.iter().filter(move |x| x.2 == *cat)).collect();
             let selected = shown.iter().position(|x| x.0 == kind);
             let more_selected = all.iter().position(|x| x.0 == kind);
-            let sections: Vec<_> = cats.iter().map(|cat| (*cat, all.iter().filter(|x| x.2 == *cat).count())).collect();
+            let sections: Vec<_> = cats.iter().map(|cat| (crate::i18n::tc("transition", cat), all.iter().filter(|x| x.2 == *cat).count())).collect();
             let groups = tile_groups(&sections);
             let paints: Vec<Box<dyn Fn(&ContentPainterCx, Rect) + '_>> = shown
                 .iter()
@@ -66,7 +66,7 @@ pub(crate) fn transitions(app: &mut SlideApp, row: &mut RibbonRow<'_>) {
                 .iter()
                 .zip(&paints)
                 .enumerate()
-                .map(|(i, (x, paint))| GalleryItem { key: i, label: x.1.into(), face: GalleryFace::Paint(&**paint) })
+                .map(|(i, (x, paint))| GalleryItem { key: i, label: crate::i18n::tc("transition", x.1).into(), face: GalleryFace::Paint(&**paint) })
                 .collect();
             let mut more_pick = None;
             let mut more = |ui: &mut Ui, cx: &mut BodyCx<'_>| {
@@ -77,7 +77,7 @@ pub(crate) fn transitions(app: &mut SlideApp, row: &mut RibbonRow<'_>) {
                     more_selected,
                     |i| {
                         let x = all[i];
-                        Tile::new(x.1).thumb(ThumbAspect::new(1, 1), move |cx, r| paint_transition_tile(cx, r, x.0))
+                        Tile::new(crate::i18n::tc("transition", x.1)).thumb(ThumbAspect::new(1, 1), move |cx, r| paint_transition_tile(cx, r, x.0))
                     },
                 ) {
                     more_pick = Some(all[i].0.to_string());
@@ -108,14 +108,14 @@ pub(crate) fn transitions(app: &mut SlideApp, row: &mut RibbonRow<'_>) {
             });
         });
     });
-    row.group(RibbonGroup::new("sound", "Sound", Icon::Sound.id().into()), |ui| {
+    row.group(RibbonGroup::new("sound", tl!("Sound"), Icon::Sound.id().into()), |ui| {
         let stop = cur.as_ref().is_some_and(|t| t.stop_sound);
         let has_sound = cur.as_ref().is_some_and(|t| t.sound.is_some());
         let name = cur
             .as_ref()
             .and_then(|t| t.sound)
             .and_then(|m| app.session.active().and_then(|d| d.doc.media(m).map(|item| item.name.trim_end_matches(".wav").to_string())))
-            .unwrap_or_else(|| if stop { "[Stop Previous Sound]".into() } else { "[No Sound]".into() });
+            .unwrap_or_else(|| if stop { tl!("[Stop Previous Sound]").into() } else { tl!("[No Sound]").into() });
         let value = if has_sound {
             SoundChoice::Stored
         } else if stop {
@@ -124,8 +124,10 @@ pub(crate) fn transitions(app: &mut SlideApp, row: &mut RibbonRow<'_>) {
             SoundChoice::None
         };
         let mut entries =
-            vec![Entry::new(SoundChoice::None, "[No Sound]"), Entry::new(SoundChoice::Stop, "[Stop Previous Sound]"), Entry::separator()];
-        entries.extend(deckcraft_engine::sounds::BUILTIN.into_iter().map(|(id, label)| Entry::new(SoundChoice::Builtin(id), label)));
+            vec![Entry::new(SoundChoice::None, tl!("[No Sound]")), Entry::new(SoundChoice::Stop, tl!("[Stop Previous Sound]")), Entry::separator()];
+        entries.extend(
+            deckcraft_engine::sounds::BUILTIN.into_iter().map(|(id, label)| Entry::new(SoundChoice::Builtin(id), crate::i18n::tc("sound", label))),
+        );
         entries.push(Entry::separator());
         let other = Entry::new(SoundChoice::Other, tl!("Other Sound…")).stepped(false);
         entries.push(if app.host.files().can_pick() { other } else { other.disabled_reason(tl!("Choosing a sound file needs the desktop app")) });

@@ -290,14 +290,14 @@ pub(crate) fn table_layout(app: &mut SlideApp, row: &mut RibbonRow<'_>) {
             Row::new().show(ui, |ui, _| {
                 for (label, anchor, position) in [("Top", "top", "top"), ("Center", "middle", "center"), ("Bottom", "bottom", "bottom")] {
                     Button::command(CommandRef::with_params("table.cellAlign", json!({"anchor": anchor})))
-                        .label(label)
+                        .label(tl!(label))
                         .tooltip(format!("Align text to the {position} of the cell"))
                         .show(ui);
                 }
-                let opener = Button::new("Cell Margins").trailing_icon(DisclosureGlyph::menu_button()).popup(PopupKind::Menu).show(ui);
-                Menu::new("Cell Margins").opened_by(&opener.response, Trigger::Click).show(ui, |ui, cx| {
+                let opener = Button::new(tl!("Cell Margins")).trailing_icon(DisclosureGlyph::menu_button()).popup(PopupKind::Menu).show(ui);
+                Menu::new(tl!("Cell Margins")).opened_by(&opener.response, Trigger::Click).show(ui, |ui, cx| {
                     for (label, preset) in [("Normal", "normal"), ("None", "none"), ("Narrow", "narrow"), ("Wide", "wide")] {
-                        if MenuItem::command(CommandRef::with_params("table.cellMargins", json!({"preset": preset}))).label(label).show(ui).ran {
+                        if MenuItem::command(CommandRef::with_params("table.cellMargins", json!({"preset": preset}))).label(tl!(label)).show(ui).ran {
                             cx.request_close();
                         }
                     }

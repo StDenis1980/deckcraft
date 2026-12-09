@@ -1141,3 +1141,171 @@
 	Design Ideas	Ідеї оформлення
 	Text Pane	Область тексту
 	AI Integrations	Інтеграції ШІ
+
+# Ribbon strings found still in English (Draw, Transitions, Animations, Layout, masters).
+	Black Pen	Чорна ручка
+	Red Pen	Червона ручка
+	Blue Pen	Синя ручка
+	Highlighter	Маркер
+	Body	Основний текст
+	Page Number	Номер сторінки
+	Slide Image	Зображення слайда
+	Slides Per Page	Слайдів на сторінці
+	Top	Угорі
+	Bottom	Унизу
+	Narrow	Вузькі
+	Wide	Широкі
+	Transition to This Slide	Перехід до цього слайда
+	Advanced Animation	Розширена анімація
+transition	Airplane	Літак
+transition	Blinds	Жалюзі
+transition	Box	Коробка
+transition	Checkerboard	Шахівниця
+transition	Clock	Годинник
+transition	Comb	Гребінець
+transition	Conveyor	Конвеєр
+transition	Cover	Накриття
+transition	Crush	Розчавлення
+transition	Cube	Куб
+transition	Curtains	Завіси
+transition	Cut	Різкий перехід
+transition	Dissolve	Розчинення
+transition	Doors	Двері
+transition	Drape	Драпірування
+transition	Fade	Згасання
+transition	Fall Over	Падіння
+transition	Ferris Wheel	Колесо огляду
+transition	Flash	Спалах
+transition	Flip	Переворот
+transition	Fly Through	Проліт
+transition	Fracture	Розлом
+transition	Gallery	Галерея
+transition	Glitter	Блиск
+transition	Honeycomb	Стільники
+transition	Morph	Трансформація
+transition	None	Немає
+transition	Orbit	Орбіта
+transition	Origami	Орігамі
+transition	Page Curl	Загин сторінки
+transition	Pan	Панорама
+transition	Peel Off	Відшаровування
+transition	Prestige	Престиж
+transition	Push	Виштовхування
+transition	Random	Випадково
+transition	Random Bars	Випадкові смуги
+transition	Reveal	Розкриття
+transition	Ripple	Брижі
+transition	Rotate	Обертання
+transition	Shape	Фігура
+transition	Shred	Подрібнення
+transition	Split	Розділення
+transition	Switch	Перемикач
+transition	Uncover	Відкриття
+transition	Vortex	Вихор
+transition	Wind	Вітер
+transition	Window	Вікно
+transition	Wipe	Витирання
+transition	Zoom	Масштаб
+transition	Subtle	Незначні
+transition	Exciting	Захопливі
+transition	Dynamic Content	Динамічний вміст
+sound	Chime	Дзвіночок
+sound	Click	Клацання
+sound	Camera	Камера
+sound	Whoosh	Свист
+sound	Drum Roll	Барабанна дріб
+sound	Laser	Лазер
+animation	Entrance	Входження
+animation	Emphasis	Виділення
+animation	Exit	Виходження
+animation	Motion Paths	Шляхи переміщення
+animation	Appear	Поява
+animation	Fade	Згасання
+animation	Fly In	Влітання
+animation	Float In	Плавне входження
+animation	Split	Розділення
+animation	Wipe	Витирання
+animation	Shape	Фігура
+animation	Wheel	Колесо
+animation	Random Bars	Випадкові смуги
+animation	Grow & Turn	Збільшення з поворотом
+animation	Zoom	Масштаб
+animation	Swivel	Поворот
+animation	Bounce	Підстрибування
+animation	Blinds	Жалюзі
+animation	Box	Коробка
+animation	Checkerboard	Шахівниця
+animation	Circle	Коло
+animation	Diamond	Ромб
+animation	Dissolve In	Розчинення
+animation	Peek In	Виглядання
+animation	Strips	Смуги
+animation	Expand	Розширення
+animation	Rise Up	Підйом
+animation	Spinner	Дзиґа
+animation	Pulse	Пульсація
+animation	Color Pulse	Кольорова пульсація
+animation	Teeter	Хитання
+animation	Spin	Обертання
+animation	Grow/Shrink	Збільшення/зменшення
+animation	Desaturate	Зменшення насиченості
+animation	Darken	Затемнення
+animation	Lighten	Освітлення
+animation	Transparency	Прозорість
+animation	Object Color	Колір об’єкта
+animation	Complementary Color	Додатковий колір
+animation	Line Color	Колір лінії
+animation	Fill Color	Колір заливки
+animation	Font Color	Колір шрифту
+animation	Underline	Підкреслення
+animation	Bold Flash	Жирний спалах
+animation	Wave	Хвиля
+animation	Disappear	Зникнення
+animation	Fly Out	Вилітання
+animation	Float Out	Плавне виведення
+animation	Shrink & Turn	Зменшення з поворотом
+animation	Dissolve Out	Розчинення
+animation	Peek Out	Ховання
+animation	Sink Down	Занурення
+animation	Contract	Стиснення
+animation	Lines	Лінії
+animation	Arcs	Дуги
+animation	Turns	Повороти
+animation	Loops	Петлі
+animation	Diagonal Down Right	Діагональ вниз праворуч
+animation	Diagonal Up Right	Діагональ вгору праворуч
+animation	Zigzag	Зиґзаґ
+animation	Sine Wave	Синусоїда
+animation	Decaying Wave	Затухаюча хвиля
+animation	Heartbeat	Серцебиття
+animation	S Curve 1	S-крива 1
+animation	S Curve 2	S-крива 2
+animation	Stairs Down	Сходи вниз
+animation	Bounce Right	Відскок праворуч
+animation	Bounce Left	Відскок ліворуч
+animation	Spiral Right	Спіраль праворуч
+animation	Spiral Left	Спіраль ліворуч
+animation	Spring	Пружина
+animation	Funnel	Лійка
+animation	Swoosh	Шлейф
+animation	4 Point Star	Зірка з 4 променями
+animation	5 Point Star	Зірка з 5 променями
+animation	6 Point Star	Зірка з 6 променями
+animation	8 Point Star	Зірка з 8 променями
+animation	Heart	Серце
+animation	Crescent Moon	Місяць
+animation	Teardrop	Крапля
+animation	Football	М’яч для американського футболу
+animation	Plus	Плюс
+animation	Right Triangle	Прямокутний трикутник
+animation	Curved Square	Вигнутий квадрат
+animation	Horizontal Figure 8	Горизонтальна вісімка
+animation	Vertical Figure 8	Вертикальна вісімка
+animation	Loop de Loop	Мертва петля
+animation	Bean	Квасоля
+animation	Peanut	Арахіс
+animation	Neutron	Нейтрон
+animation	Custom Path	Власна траєкторія
+animation	Play	Відтворення
+animation	Pause	Пауза
+animation	Stop	Зупинка

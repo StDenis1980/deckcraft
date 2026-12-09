@@ -58,7 +58,8 @@ pub(crate) fn animations(app: &mut SlideApp, row: &mut RibbonRow<'_>) {
             let classes =
                 [(AnimClass::Entrance, "Entrance"), (AnimClass::Emphasis, "Emphasis"), (AnimClass::Exit, "Exit"), (AnimClass::Path, "Motion Paths")];
             let all: Vec<_> = classes.iter().flat_map(|(class, _)| deckcraft_model::anim::ANIMATIONS.iter().filter(move |a| a.2 == *class)).collect();
-            let sections: Vec<_> = classes.iter().map(|(class, label)| (tl!(*label), all.iter().filter(|a| a.2 == *class).count())).collect();
+            let sections: Vec<_> =
+                classes.iter().map(|(class, label)| (crate::i18n::tc("animation", label), all.iter().filter(|a| a.2 == *class).count())).collect();
             let groups = tile_groups(&sections);
             let selected = cur.as_ref().and_then(|c| quick.iter().position(|a| a.0 == c.effect && a.2 == c.class));
             let more_selected = cur.as_ref().and_then(|c| all.iter().position(|a| a.0 == c.effect && a.2 == c.class));
@@ -70,14 +71,14 @@ pub(crate) fn animations(app: &mut SlideApp, row: &mut RibbonRow<'_>) {
                 .iter()
                 .zip(&paints)
                 .enumerate()
-                .map(|(i, (a, paint))| GalleryItem { key: i, label: a.1.into(), face: GalleryFace::Paint(&**paint) })
+                .map(|(i, (a, paint))| GalleryItem { key: i, label: crate::i18n::tc("animation", a.1).into(), face: GalleryFace::Paint(&**paint) })
                 .collect();
             let mut more_pick = None;
             let mut more = |ui: &mut Ui, cx: &mut BodyCx<'_>| {
                 if let Some(index) =
                     grid_pick(ui, TileGrid::new(tl!("Animations")).groups(&groups).card_columns(7).enabled(has_sel), all.len(), more_selected, |i| {
                         let a = all[i];
-                        Tile::new(a.1).thumb(ThumbAspect::new(1, 1), move |cx, r| paint_anim_tile(cx, r, a.2))
+                        Tile::new(crate::i18n::tc("animation", a.1)).thumb(ThumbAspect::new(1, 1), move |cx, r| paint_anim_tile(cx, r, a.2))
                     })
                 {
                     more_pick = Some(index);
@@ -119,7 +120,7 @@ pub(crate) fn animations(app: &mut SlideApp, row: &mut RibbonRow<'_>) {
             });
         });
     });
-    row.group(RibbonGroup::new("advanced-animation", "Advanced Animation", Icon::AddAnimation.id().into()), |ui| {
+    row.group(RibbonGroup::new("advanced-animation", tl!("Advanced Animation"), Icon::AddAnimation.id().into()), |ui| {
         ui.horizontal(|ui| {
             let button = Button::new(tl!("Add\nAnimation"))
                 .icon(Icon::AddAnimation.id())
@@ -134,10 +135,10 @@ pub(crate) fn animations(app: &mut SlideApp, row: &mut RibbonRow<'_>) {
                     (AnimClass::Exit, "Exit"),
                     (AnimClass::Path, "Motion Paths"),
                 ] {
-                    MenuItem::heading(tl!(label)).show(ui);
+                    MenuItem::heading(crate::i18n::tc("animation", label)).show(ui);
                     for a in deckcraft_model::anim::ANIMATIONS.iter().filter(|a| a.2 == class) {
                         // An effect's name shows as written: `&&` keeps its ampersand from marking a mnemonic.
-                        if MenuItem::new(a.1.replace('&', "&&")).show(ui).ran {
+                        if MenuItem::new(crate::i18n::tc("animation", a.1).replace('&', "&&")).show(ui).ran {
                             let _ = app.run("animation.add", json!({"effect": a.0, "class": a.2.xml()}));
                         }
                     }
