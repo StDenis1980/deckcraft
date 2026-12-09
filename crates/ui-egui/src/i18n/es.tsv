@@ -1138,3 +1138,171 @@
 	Design Ideas	Ideas de diseño
 	Text Pane	Panel de texto
 	AI Integrations	Integraciones de IA
+
+# Ribbon strings found still in English (Draw, Transitions, Animations, Layout, masters).
+	Black Pen	Pluma negra
+	Red Pen	Pluma roja
+	Blue Pen	Pluma azul
+	Highlighter	Resaltador
+	Body	Cuerpo
+	Page Number	Número de página
+	Slide Image	Imagen de diapositiva
+	Slides Per Page	Diapositivas por página
+	Top	Arriba
+	Bottom	Abajo
+	Narrow	Estrecho
+	Wide	Ancho
+	Transition to This Slide	Transición a esta diapositiva
+	Advanced Animation	Animación avanzada
+transition	Airplane	Avión
+transition	Blinds	Persianas
+transition	Box	Caja
+transition	Checkerboard	Tablero de ajedrez
+transition	Clock	Reloj
+transition	Comb	Peine
+transition	Conveyor	Cinta transportadora
+transition	Cover	Cubrir
+transition	Crush	Aplastar
+transition	Cube	Cubo
+transition	Curtains	Cortinas
+transition	Cut	Corte
+transition	Dissolve	Disolver
+transition	Doors	Puertas
+transition	Drape	Drapeado
+transition	Fade	Desvanecer
+transition	Fall Over	Caer
+transition	Ferris Wheel	Noria
+transition	Flash	Destello
+transition	Flip	Voltear
+transition	Fly Through	Vuelo
+transition	Fracture	Fractura
+transition	Gallery	Galería
+transition	Glitter	Brillo
+transition	Honeycomb	Panal
+transition	Morph	Transformar
+transition	None	Ninguna
+transition	Orbit	Órbita
+transition	Origami	Origami
+transition	Page Curl	Doblez de página
+transition	Pan	Panorámica
+transition	Peel Off	Pelar
+transition	Prestige	Prestigio
+transition	Push	Empujar
+transition	Random	Aleatoria
+transition	Random Bars	Barras aleatorias
+transition	Reveal	Revelar
+transition	Ripple	Ondulación
+transition	Rotate	Girar
+transition	Shape	Forma
+transition	Shred	Triturar
+transition	Split	Dividir
+transition	Switch	Cambiar
+transition	Uncover	Descubrir
+transition	Vortex	Vórtice
+transition	Wind	Viento
+transition	Window	Ventana
+transition	Wipe	Barrido
+transition	Zoom	Zoom
+transition	Subtle	Sutil
+transition	Exciting	Llamativo
+transition	Dynamic Content	Contenido dinámico
+sound	Chime	Campanilla
+sound	Click	Clic
+sound	Camera	Cámara
+sound	Whoosh	Silbido
+sound	Drum Roll	Redoble de tambor
+sound	Laser	Láser
+animation	Entrance	Entrada
+animation	Emphasis	Énfasis
+animation	Exit	Salida
+animation	Motion Paths	Trayectorias de animación
+animation	Appear	Aparecer
+animation	Fade	Desvanecer
+animation	Fly In	Entrada volando
+animation	Float In	Flotar hacia dentro
+animation	Split	Dividir
+animation	Wipe	Barrido
+animation	Shape	Forma
+animation	Wheel	Rueda
+animation	Random Bars	Barras aleatorias
+animation	Grow & Turn	Crecer y girar
+animation	Zoom	Zoom
+animation	Swivel	Giro
+animation	Bounce	Rebote
+animation	Blinds	Persianas
+animation	Box	Caja
+animation	Checkerboard	Tablero de ajedrez
+animation	Circle	Círculo
+animation	Diamond	Diamante
+animation	Dissolve In	Disolver hacia dentro
+animation	Peek In	Asomar
+animation	Strips	Tiras
+animation	Expand	Expandir
+animation	Rise Up	Elevarse
+animation	Spinner	Rueda giratoria
+animation	Pulse	Pulso
+animation	Color Pulse	Pulso de color
+animation	Teeter	Balancear
+animation	Spin	Girar
+animation	Grow/Shrink	Aumentar o reducir
+animation	Desaturate	Reducir saturación
+animation	Darken	Oscurecer
+animation	Lighten	Aclarar
+animation	Transparency	Transparencia
+animation	Object Color	Color del objeto
+animation	Complementary Color	Color complementario
+animation	Line Color	Color de línea
+animation	Fill Color	Color de relleno
+animation	Font Color	Color de fuente
+animation	Underline	Subrayar
+animation	Bold Flash	Destello en negrita
+animation	Wave	Ola
+animation	Disappear	Desaparecer
+animation	Fly Out	Salida volando
+animation	Float Out	Flotar hacia fuera
+animation	Shrink & Turn	Reducir y girar
+animation	Dissolve Out	Disolver hacia fuera
+animation	Peek Out	Asomar hacia fuera
+animation	Sink Down	Hundir
+animation	Contract	Contraer
+animation	Lines	Líneas
+animation	Arcs	Arcos
+animation	Turns	Giros
+animation	Loops	Lazos
+animation	Diagonal Down Right	Diagonal hacia abajo a la derecha
+animation	Diagonal Up Right	Diagonal hacia arriba a la derecha
+animation	Zigzag	Zigzag
+animation	Sine Wave	Onda sinusoidal
+animation	Decaying Wave	Onda decreciente
+animation	Heartbeat	Latido
+animation	S Curve 1	Curva en S 1
+animation	S Curve 2	Curva en S 2
+animation	Stairs Down	Escalera hacia abajo
+animation	Bounce Right	Rebote a la derecha
+animation	Bounce Left	Rebote a la izquierda
+animation	Spiral Right	Espiral a la derecha
+animation	Spiral Left	Espiral a la izquierda
+animation	Spring	Resorte
+animation	Funnel	Embudo
+animation	Swoosh	Estela
+animation	4 Point Star	Estrella de 4 puntas
+animation	5 Point Star	Estrella de 5 puntas
+animation	6 Point Star	Estrella de 6 puntas
+animation	8 Point Star	Estrella de 8 puntas
+animation	Heart	Corazón
+animation	Crescent Moon	Luna creciente
+animation	Teardrop	Lágrima
+animation	Football	Balón de fútbol americano
+animation	Plus	Más
+animation	Right Triangle	Triángulo rectángulo
+animation	Curved Square	Cuadrado curvo
+animation	Horizontal Figure 8	Ocho horizontal
+animation	Vertical Figure 8	Ocho vertical
+animation	Loop de Loop	Rizo
+animation	Bean	Alubia
+animation	Peanut	Cacahuete
+animation	Neutron	Neutrón
+animation	Custom Path	Trayectoria personalizada
+animation	Play	Reproducir
+animation	Pause	Pausa
+animation	Stop	Detener
