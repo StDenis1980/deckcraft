@@ -10,3 +10,4 @@ set -euo pipefail
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 python3 "$ROOT/packaging/tinta-icons.py" apply "$ROOT" presenta deckcraft
 echo "icons written to $ROOT/assets/app-icon"
+python3 "$ROOT/packaging/file-icons.py" presenta
