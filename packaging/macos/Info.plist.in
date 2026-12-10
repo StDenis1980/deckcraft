@@ -60,7 +60,7 @@
       <key>LSHandlerRank</key>
       <string>Owner</string>
       <key>CFBundleTypeIconFile</key>
-      <string>DeckCraft</string>
+      <string>deckcraft</string>
       <key>LSItemContentTypes</key>
       <array>
         <string>io.github.stdenis1980.tintapresenta.presentation</string>
@@ -77,6 +77,8 @@
       <array>
         <string>org.openxmlformats.presentationml.presentation</string>
       </array>
+      <key>CFBundleTypeIconFile</key>
+      <string>pptx</string>
       <key>CFBundleTypeExtensions</key>
       <array><string>pptx</string></array>
       <key>CFBundleTypeMIMETypes</key>
@@ -93,6 +95,8 @@
       <array>
         <string>org.openxmlformats.presentationml.template</string>
       </array>
+      <key>CFBundleTypeIconFile</key>
+      <string>potx</string>
       <key>CFBundleTypeExtensions</key>
       <array><string>potx</string></array>
       <key>CFBundleTypeMIMETypes</key>
@@ -109,12 +113,14 @@
       <array>
         <string>org.openxmlformats.presentationml.slideshow</string>
       </array>
+      <key>CFBundleTypeIconFile</key>
+      <string>ppsx</string>
       <key>CFBundleTypeExtensions</key>
       <array><string>ppsx</string></array>
       <key>CFBundleTypeMIMETypes</key>
       <array><string>application/vnd.openxmlformats-officedocument.presentationml.slideshow</string></array>
     </dict>
-    <!-- PowerPoint 97-2003: opened (imported), never written back. -->
+    <!-- PowerPoint 97-2003: opened (imported), never written back. One entry per type, for its icon. -->
     <dict>
       <key>CFBundleTypeName</key>
       <string>PowerPoint 97-2003 Presentation</string>
@@ -123,13 +129,43 @@
       <key>LSHandlerRank</key>
       <string>Alternate</string>
       <key>LSItemContentTypes</key>
-      <array>
-        <string>com.microsoft.powerpoint.ppt</string>
-        <string>com.microsoft.powerpoint.pot</string>
-        <string>com.microsoft.powerpoint.pps</string>
-      </array>
+      <array><string>com.microsoft.powerpoint.ppt</string></array>
+      <key>CFBundleTypeIconFile</key>
+      <string>ppt</string>
       <key>CFBundleTypeExtensions</key>
-      <array><string>ppt</string><string>pot</string><string>pps</string></array>
+      <array><string>ppt</string></array>
+      <key>CFBundleTypeMIMETypes</key>
+      <array><string>application/vnd.ms-powerpoint</string></array>
+    </dict>
+    <dict>
+      <key>CFBundleTypeName</key>
+      <string>PowerPoint 97-2003 Template</string>
+      <key>CFBundleTypeRole</key>
+      <string>Viewer</string>
+      <key>LSHandlerRank</key>
+      <string>Alternate</string>
+      <key>LSItemContentTypes</key>
+      <array><string>com.microsoft.powerpoint.pot</string></array>
+      <key>CFBundleTypeIconFile</key>
+      <string>pot</string>
+      <key>CFBundleTypeExtensions</key>
+      <array><string>pot</string></array>
+      <key>CFBundleTypeMIMETypes</key>
+      <array><string>application/vnd.ms-powerpoint</string></array>
+    </dict>
+    <dict>
+      <key>CFBundleTypeName</key>
+      <string>PowerPoint 97-2003 Slide Show</string>
+      <key>CFBundleTypeRole</key>
+      <string>Viewer</string>
+      <key>LSHandlerRank</key>
+      <string>Alternate</string>
+      <key>LSItemContentTypes</key>
+      <array><string>com.microsoft.powerpoint.pps</string></array>
+      <key>CFBundleTypeIconFile</key>
+      <string>pps</string>
+      <key>CFBundleTypeExtensions</key>
+      <array><string>pps</string></array>
       <key>CFBundleTypeMIMETypes</key>
       <array><string>application/vnd.ms-powerpoint</string></array>
     </dict>

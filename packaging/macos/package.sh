@@ -125,6 +125,8 @@ cp "$WORK/bin/deckcraft" "$APP/Contents/MacOS/$APP_TITLE"
 # executable and registers `deckcraft-cli mcp` for agents.
 cp "$WORK/bin/deckcraft-cli" "$APP/Contents/MacOS/deckcraft-cli"
 cp "$ROOT/assets/app-icon/deckcraft.icns" "$APP/Contents/Resources/$APP_TITLE.icns"
+# Document icons (CFBundleTypeIconFile in Info.plist.in names them by extension).
+cp "$ROOT"/assets/file-icons/*.icns "$APP/Contents/Resources/"
 # The licences and README, as in the CLI zip, plus the licences of the embedded craft-fonts
 # fonts when built with CRAFT_FONTS_DIR. Before signing, so the seal covers them.
 copy_docs "$APP/Contents/Resources"
