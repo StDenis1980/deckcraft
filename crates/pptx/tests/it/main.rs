@@ -28,6 +28,7 @@ mod sample;
 mod smartart;
 mod sniff;
 mod spec_corpus;
+mod spec_fuzz;
 mod table_styles;
 mod tags;
 mod transition_xml;
