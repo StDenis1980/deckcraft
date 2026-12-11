@@ -16,14 +16,14 @@ const CT: &str = "application/vnd.openxmlformats-officedocument.presentationml";
 /// One deck of the corpus: its folder under `tests/spec/decks`, the layout each slide uses when the
 /// folder has no `.rels` for it (1 = Title and Content, 2 = Blank), the slide size in EMU and its
 /// sections (name, 1-based slide numbers).
-struct Deck {
-    name: &'static str,
-    layouts: &'static [u32],
-    size: (u32, u32),
-    sections: &'static [(&'static str, &'static [usize])],
+pub(crate) struct Deck {
+    pub(crate) name: &'static str,
+    pub(crate) layouts: &'static [u32],
+    pub(crate) size: (u32, u32),
+    pub(crate) sections: &'static [(&'static str, &'static [usize])],
 }
 
-const WIDE: (u32, u32) = (12_192_000, 6_858_000);
+pub(crate) const WIDE: (u32, u32) = (12_192_000, 6_858_000);
 
 fn spec_dir() -> PathBuf {
     Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/spec")
@@ -59,7 +59,7 @@ fn rels(entries: &[(String, &str, String)]) -> Vec<u8> {
 
 /// Package a deck: the shared parts from `common/`, the deck's own parts, generated content types,
 /// package and presentation relationships, and the media its slides point at.
-fn package(deck: &Deck) -> Vec<u8> {
+pub(crate) fn package(deck: &Deck) -> Vec<u8> {
     let dir = spec_dir();
     let own = dir.join("decks").join(deck.name);
     let common = dir.join("common");
