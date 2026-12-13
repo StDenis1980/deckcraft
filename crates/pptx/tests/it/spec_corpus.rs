@@ -329,6 +329,16 @@ fn an_svg_icon_keeps_its_svg_beside_its_png_fallback() {
 }
 
 #[test]
+fn an_svg_picture_without_a_png_fallback_is_kept() {
+    let deck = Deck { name: "svg-only", layouts: &[2], size: WIDE, sections: &[] };
+    check_deck(&deck, |p, when| {
+        let icon = named(&p.slides[0].shapes, "Graphic 1");
+        let ShapeKind::Picture { fill } = &icon.kind else { panic!("{when}: {:?}", icon.kind) };
+        assert!(p.media(fill.media).is_some_and(|m| m.data.as_slice() == SVG), "{when}: the SVG is the picture");
+    });
+}
+
+#[test]
 fn a_video_with_poster_trim_bookmark_and_playback_options() {
     let deck = Deck { name: "media", layouts: &[2], size: WIDE, sections: &[] };
     check_deck(&deck, |p, when| {
