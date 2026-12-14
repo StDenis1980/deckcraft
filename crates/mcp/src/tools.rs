@@ -4,7 +4,6 @@
 use serde_json::{Value, json};
 
 use crate::backend::Backend;
-use crate::headless::NEEDS_WINDOW;
 
 /// The result of `tools/call`: MCP content blocks plus the `isError` flag.
 #[derive(Clone, Debug, PartialEq)]

@@ -24,6 +24,8 @@ mod build_channel;
 mod build_flavor;
 #[cfg(all(unix, not(target_os = "macos")))]
 mod display;
+#[cfg(any(target_os = "macos", test))]
+mod install_location;
 mod launch_profile;
 mod nightly_session;
 mod platform_dir;
@@ -243,7 +245,8 @@ fn prepare_launch() -> Option<Vec<std::ffi::OsString>> {
         && argv.first().is_some_and(|arg| arg == "--version" || arg == "-V")
     {
         use std::io::Write as _;
-        let _ = writeln!(std::io::stdout(), "DeckCraft {}", build_flavor::version(build_flavor::COMPILED, deckcraft_ui_egui::flavor::version()));
+        let _ =
+            writeln!(std::io::stdout(), "{} {}", brand::NAME, build_flavor::version(build_flavor::COMPILED, deckcraft_ui_egui::flavor::version()));
         return None;
     }
     let early = launch_profile::prepare(build_flavor::COMPILED, argv).unwrap_or_else(|error| {
@@ -254,7 +257,8 @@ fn prepare_launch() -> Option<Vec<std::ffi::OsString>> {
     // [--] --version`: answered before process identity, IPC or any window.
     if build_flavor::COMPILED == build_flavor::BuildFlavor::NightlyV1 && early.is_version_query() {
         use std::io::Write as _;
-        let _ = writeln!(std::io::stdout(), "DeckCraft {}", build_flavor::version(build_flavor::COMPILED, deckcraft_ui_egui::flavor::version()));
+        let _ =
+            writeln!(std::io::stdout(), "{} {}", brand::NAME, build_flavor::version(build_flavor::COMPILED, deckcraft_ui_egui::flavor::version()));
         return None;
     }
     if let Err(error) = initialize_nightly_process_identity() {
@@ -507,6 +511,14 @@ fn main() -> eframe::Result {
                 // Nightly is managed by ArtCraft Launcher: no self-update prompt or stable feed.
                 app.enable_update_checks();
             }
+            // Finder can't make an app the default for a file type while it runs from a disk image
+            // or a quarantine location (#1305). A standing notice, not a status message: opening
+            // the file Finder launched us with clears the status.
+            #[cfg(target_os = "macos")]
+            if let Some(m) = std::env::current_exe().ok().and_then(|exe| install_location::check(&exe)) {
+                app.set_standing_status(m.message());
+            }
+
             // AutoRecover: reopen what a previous run left unsaved, then keep it current.
             if std::env::var_os("DECKCRAFT_NO_RECOVERY").is_none() {
                 app.session.recovery_dir = app_dirs::recovery_dir();
