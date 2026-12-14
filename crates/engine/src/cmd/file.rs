@@ -163,6 +163,7 @@ fn open_other(name: &str, bytes: &[u8]) -> Result<(Presentation, Vec<String>, Ve
         let (mut p, lost_slides, warnings) = deckcraft_pptx::import_report(bytes).map_err(|e| EngineError::Other(e.to_string()))?;
         deckcraft_format::repair(&mut p);
         probe_clips(&mut p);
+        give_svgs_a_png(&mut p);
         return Ok((p, lost_slides, warnings));
     }
     if deckcraft_pptx::is_encrypted(bytes) {
@@ -231,6 +232,66 @@ fn probe_clips(p: &mut Presentation) {
     // Just read, so no slide is shared yet and `make_mut` doesn't copy.
     for slide in &mut p.slides {
         rec(&mut Arc::make_mut(slide).shapes, &p.media, &mut probed, 0);
+    }
+}
+
+/// A picture whose only image is an SVG (a deck from a tool that writes no PNG beside it) gets a
+/// PNG made from it, so a save writes the pair PowerPoint expects: the PNG, with the SVG in
+/// `asvg:svgBlip`.
+fn give_svgs_a_png(p: &mut Presentation) {
+    fn collect(shapes: &[Shape], p: &Presentation, found: &mut Vec<MediaId>, depth: usize) {
+        if depth > 64 {
+            return;
+        }
+        for s in shapes {
+            if let ShapeKind::Picture { fill } = &s.kind
+                && fill.svg.is_none()
+                && !found.contains(&fill.media)
+                && p.media(fill.media).is_some_and(|m| deckcraft_render::is_svg(&m.data))
+            {
+                found.push(fill.media);
+            }
+            collect(s.children(), p, found, depth + 1);
+        }
+    }
+    fn apply(shapes: &mut [Shape], map: &HashMap<MediaId, MediaId>, depth: usize) {
+        if depth > 64 {
+            return;
+        }
+        for s in shapes {
+            if let ShapeKind::Picture { fill } = &mut s.kind
+                && fill.svg.is_none()
+                && let Some(png) = map.get(&fill.media)
+            {
+                fill.svg = Some(fill.media);
+                fill.media = *png;
+            }
+            if let Some(children) = s.children_mut() {
+                apply(children, map, depth + 1);
+            }
+        }
+    }
+    let mut found = vec![];
+    for slide in &p.slides {
+        collect(&slide.shapes, p, &mut found, 0);
+    }
+    let mut map = HashMap::new();
+    for id in found {
+        let Some(svg) = p.media(id).map(|m| (m.name.clone(), m.data.clone())) else { continue };
+        let Some((w, h)) = deckcraft_render::svg_natural_size(&svg.1) else { continue };
+        let (lo, hi) = super::insert::picture::SVG_FALLBACK_SIDE;
+        let side = (w.max(h) * 2.0).round().clamp(lo as f64, hi as f64) as u32;
+        let Some(png) = deckcraft_render::svg_to_png(&svg.1, side) else { continue };
+        let stem = std::path::Path::new(&svg.0).file_stem().map(|n| n.to_string_lossy().to_string()).unwrap_or_else(|| "image".into());
+        if let Some(new) = p.add_media(&format!("{stem}.png"), "image/png", png) {
+            map.insert(id, new);
+        }
+    }
+    if map.is_empty() {
+        return;
+    }
+    for slide in &mut p.slides {
+        apply(&mut Arc::make_mut(slide).shapes, &map, 0);
     }
 }
 
