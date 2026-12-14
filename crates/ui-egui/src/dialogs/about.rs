@@ -27,13 +27,13 @@ fn about_info() -> AboutInfo {
             .community(AboutLink::new(tl!("Get help and support"), brand::SUPPORT))
             .links([
                 AboutLink::new(brand::APP_PAGE.trim_start_matches("https://"), brand::APP_PAGE),
-                AboutLink::new("Source on GitHub", brand::GITHUB),
+                AboutLink::new(tl!("Source on GitHub"), brand::GITHUB),
             ])
             .built_with(tl!("MIT OR Apache-2.0 · © 2026 ArtCraft Team and the DeckCraft contributors"))
     } else {
         info.mark(AboutImage::svg(crate::flavor::app_name(), include_bytes!("../../../../assets/app-icon/deckcraft-mark.svg")))
             .community(AboutLink::new(tl!("Join our community on Discord"), links::DISCORD))
-            .links([AboutLink::new("getartcraft.com/apps/deckcraft", links::APP_PAGE), AboutLink::new("Source on GitHub", links::GITHUB)])
+            .links([AboutLink::new("getartcraft.com/apps/deckcraft", links::APP_PAGE), AboutLink::new(tl!("Source on GitHub"), links::GITHUB)])
             .built_with(tl!("MIT OR Apache-2.0 · © 2026 ArtCraft Team and the DeckCraft contributors"))
     }
 }
