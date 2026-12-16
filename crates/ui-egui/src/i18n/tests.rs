@@ -68,7 +68,7 @@ fn the_language_setting_is_auto_or_an_offered_code() {
     // A code this build doesn't offer (German saved by a release, read by a build without the
     // catalogs) is kept, and the interface follows the system meanwhile.
     // Tinta Office offers French, so a language it doesn't offer (Swedish) stands in for it.
-    for kept in ["sv", "PT-br", "zh_Hans"] {
+    for kept in ["sv", "zh_Hans"] {
         let ui = UiState { language: kept.into(), ..Default::default() }.sanitized();
         assert_eq!(ui.language, kept.to_ascii_lowercase());
         assert_eq!(Lang::from_pref(&ui.language), Lang::EN);
@@ -240,4 +240,55 @@ fn a_long_field_label_is_not_clipped() {
     assert!(label.width() > 125.0 || label.height() > 25.0, "the label shows its whole text, wider or on two lines: {label:?}");
     let field = h.get_by_role_and_label(Role::TextInput, text).rect();
     assert!(field.width() > 150.0, "the field keeps its width: {field:?}");
+}
+
+/// Any Portuguese locale gets a Portuguese catalog: Brazil its own, every other region (and bare `pt`)
+/// the European one.
+#[test]
+fn portuguese_locales_resolve_by_region() {
+    if CRAFT_I18N.is_empty() {
+        eprintln!("skipped: built without craft-i18n (CRAFT_I18N_DIR); the interface is English only");
+        return;
+    }
+    for tag in ["pt-BR", "pt_BR", "pt_BR.UTF-8", "PT-br"] {
+        assert_eq!(lang_from_tag(tag).map(Lang::code), Some("pt-br"), "{tag}");
+    }
+    for tag in ["pt", "pt-PT", "pt_PT.UTF-8", "pt-AO"] {
+        assert_eq!(lang_from_tag(tag).map(Lang::code), Some("pt-pt"), "{tag}");
+    }
+    assert_eq!(first_supported(["pt-BR", "pt"]).map(Lang::code), Some("pt-br"), "the user's order wins");
+    assert_eq!(normalize_pref("PT-BR"), Some("pt-br"));
+    assert_ne!(Lang::from_code("pt-br").map(Lang::name), Lang::from_code("pt-pt").map(Lang::name), "each is listed under its own name");
+}
+
+/// The Brazilian catalog translates every string the European one does, so a Brazilian user never
+/// sees English where a Portuguese user sees Portuguese, and keeps each placeholder.
+#[test]
+fn the_brazilian_catalog_covers_the_european_one() {
+    fn rows(source: &str) -> std::collections::BTreeMap<(String, String), String> {
+        source
+            .lines()
+            .filter(|l| !l.starts_with('#') && !l.trim().is_empty())
+            .filter_map(|l| {
+                let mut cols = l.splitn(3, '\t');
+                Some(((cols.next()?.to_string(), cols.next()?.to_string()), cols.next()?.to_string()))
+            })
+            .collect()
+    }
+    fn placeholders(s: &str) -> Vec<&str> {
+        let mut found: Vec<&str> = s.split('{').skip(1).filter_map(|p| p.split('}').next()).collect();
+        found.sort_unstable();
+        found
+    }
+    let pt = rows(include_str!("pt-pt.tsv"));
+    let br = rows(include_str!("pt-br.tsv"));
+    let missing: Vec<_> = pt.keys().filter(|k| !br.contains_key(*k)).collect();
+    assert!(missing.is_empty(), "pt-br lacks rows pt-pt has: {missing:?}");
+    for ((context, english), translation) in &br {
+        if context.starts_with('@') {
+            continue;
+        }
+        assert!(!translation.trim().is_empty(), "empty pt-br translation of {english:?}");
+        assert_eq!(placeholders(translation), placeholders(english), "placeholders of {english:?}");
+    }
 }
