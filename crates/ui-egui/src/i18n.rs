@@ -79,8 +79,8 @@ pub const AUTO: &str = "auto";
 /// and the craft-i18n locale), when their catalogs are embedded. English first: it is the source
 /// language and the fallback. German (`de`) is neutral across Germany, Austria and Switzerland:
 /// `de-DE`, `de-AT`, `de_CH.UTF-8` … resolve to it.
-/// Tinta Office: the fork's fifteen, each with its own catalog in `i18n/`.
-pub static LANGUAGES: [&str; 15] = ["en", "uk", "es", "ca", "ca-valencia", "gl", "eu", "it", "fr", "de", "pl", "ro", "cs", "lt", "pt-pt"];
+/// Tinta Office: the fork's sixteen, each with its own catalog in `i18n/`.
+pub static LANGUAGES: [&str; 16] = ["en", "uk", "es", "ca", "ca-valencia", "gl", "eu", "it", "fr", "de", "pl", "ro", "cs", "lt", "pt-pt", "pt-br"];
 
 /// A language the UI can be shown in: English, or an offered language whose catalogs are embedded.
 #[derive(Clone, Copy)]
@@ -156,8 +156,8 @@ pub fn normalize_pref(pref: &str) -> Option<&'static str> {
 /// no catalog for it. `C`/`POSIX` mean English.
 pub fn lang_from_tag(tag: &str) -> Option<Lang> {
     // Tinta Office: Valencian as glibc (`ca_ES.UTF-8@valencia`), BCP 47 (`ca-ES-valencia`) or the
-    // setting (`ca-valencia`) writes it; any Portuguese (`pt`, `pt-PT`, `pt_BR`) takes the European
-    // catalog, the only one.
+    // setting (`ca-valencia`) writes it; Brazilian Portuguese (`pt-BR`, `pt_BR.UTF-8`) takes its own
+    // catalog, and any other Portuguese (`pt`, `pt-PT`, `pt-AO`) the European one.
     let lower = tag.trim().to_ascii_lowercase();
     let mut parts = lower.split(['-', '_', '.', '@']);
     let primary = parts.next().unwrap_or("");
@@ -165,7 +165,8 @@ pub fn lang_from_tag(tag: &str) -> Option<Lang> {
         return Lang::from_code("ca-valencia");
     }
     if primary == "pt" {
-        return Lang::from_code("pt-pt");
+        let brazil = parts.next().is_some_and(|region| region == "br");
+        return Lang::from_code(if brazil { "pt-br" } else { "pt-pt" });
     }
     I18N.match_tag(tag).and_then(|lang| Lang::from_code(I18N.code(lang)))
 }

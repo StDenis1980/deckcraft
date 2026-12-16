@@ -185,6 +185,7 @@ fn every_translation_keeps_the_placeholders() {
     assert_eq!(super::tr("ca-ES", super::CONVERT), "Converteix");
     assert_eq!(super::tr("ca-valencia", super::CONVERT), "Convertix", "Valencian's own form");
     assert_eq!(super::tr("pt-pt", super::CONVERT), "Converter");
+    assert_ne!(super::tr("pt-br", super::OFFER_TITLE), super::tr("pt-pt", super::OFFER_TITLE), "Brazilian wording is its own");
     assert_eq!(super::tr("ja", super::CONVERT), "Convert");
 }
 

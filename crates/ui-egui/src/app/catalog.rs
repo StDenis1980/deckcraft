@@ -79,7 +79,7 @@ pub static UI_COMMANDS: &[UiCommand] = &[
     UiCommand {
         id: "app.language",
         label: "Interface Language",
-        params: "{language?: auto|en|uk|es|ca|ca-valencia|gl|eu|it|fr|de|pl|ro|cs|lt|pt-pt} → {language, current, available}",
+        params: "{language?: auto|en|uk|es|ca|ca-valencia|gl|eu|it|fr|de|pl|ro|cs|lt|pt-pt|pt-br} → {language, current, available}",
     },
     UiCommand { id: "app.openDialog", label: "Open…", params: "{purpose?}" },
     UiCommand { id: "app.forgetRecent", label: "Remove from Recent", params: "{path} → {recent: [paths]}" },

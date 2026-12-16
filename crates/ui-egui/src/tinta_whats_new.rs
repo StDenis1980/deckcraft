@@ -415,6 +415,7 @@ const TRANSLATIONS: &[(&str, [&str; 3])] = &[
     ("cs", ["Novinky v náhledové verzi 5", "Zavřít", "Novinky"]),
     ("lt", ["Kas naujo 5-ojoje peržiūros versijoje", "Uždaryti", "Kas naujo"]),
     ("pt-pt", ["Novidades da versão de antevisão 5", "Fechar", "Novidades"]),
+    ("pt-br", ["Novidades da versão prévia 5", "Fechar", "Novidades"]),
 ];
 
 #[cfg(test)]
@@ -486,7 +487,7 @@ mod tests {
         }
         assert!(!std::ptr::eq(list("ca-valencia"), list("en")));
         assert!(std::ptr::eq(list("ca-valencia"), list("es")));
-        assert!(std::ptr::eq(list("pt-BR"), list("en")));
+        assert!(std::ptr::eq(list("pt-BR"), list("en")), "no Portuguese list yet: English");
     }
 
     #[test]
@@ -497,6 +498,7 @@ mod tests {
             }
         }
         assert_ne!(tr("uk", CLOSE), CLOSE);
-        assert_eq!(tr("pt-BR", CLOSE), CLOSE);
+        assert_eq!(tr("pt-BR", CLOSE), "Fechar");
+        assert_ne!(tr("pt-BR", TITLE), tr("pt-PT", TITLE), "Brazilian wording is its own");
     }
 }
