@@ -166,3 +166,13 @@ Rules: upstream first (fixes useful to everyone go to storytold as PRs); every c
 automated tests and updated docs in the same PR; files people exchange (.docx, .xlsx, .pptx, PDF)
 come first; Spain and Ukraine first (UI language, spelling, number/date formats, national
 certificates).
+
+## Road to 100% (2026-12-16, levels approved by the owner)
+
+Levels: **A** = public beta 4 Feb 2027, at least 90% of the essentials, signed builds. **B** = version 1.0, end of 2027, at least 90% of mainstream features. **C** = full parity, 2028 and later, mostly through upstream sync. Hours are upstream agent-hour estimates from `docs/gaps.md` where given. Task IDs match the owner's task board.
+
+Upstream full parity estimate: 365–650 h.
+
+- **A:** signed builds; real-PPTX corpus (PRS-A2, 20–35 h; 148 files already open without errors); media options check (#74); data-loss and crash checks (#60, #40, #59); printing (A5, 5–8 h); font weights and the hymn fonts on Windows (A6); image paste on Windows (A7); decision on the beta by 15 Jan (A8); pt-PT/pt-BR (A9).
+- **B:** presenter view on a second display (3–5 h); animation pane (7–13 h); chart data grid (12–20 h); format-shape pane (6–10 h); native macOS menu bar (3–5 h); vector PDF export (5–8 h).
+- **C:** GPU rasterisation (15–30 h); full `.ppt`/`.odp` import; video export (no `unsafe`; MP4 only through the user's ffmpeg); SmartArt; interactive decks; note and handout masters.
