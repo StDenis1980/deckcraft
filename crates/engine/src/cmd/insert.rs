@@ -17,7 +17,7 @@ use crate::{EngineError, Result, Session};
 mod album;
 mod chart;
 mod links;
-mod picture;
+pub(crate) mod picture;
 mod text_fields;
 
 pub use album::{

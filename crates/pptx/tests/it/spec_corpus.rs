@@ -329,6 +329,28 @@ fn an_svg_icon_keeps_its_svg_beside_its_png_fallback() {
 }
 
 #[test]
+fn an_svg_picture_without_a_png_fallback_is_kept() {
+    let deck = Deck { name: "svg-only", layouts: &[2], size: WIDE, sections: &[] };
+    check_deck(&deck, |p, when| {
+        let icon = named(&p.slides[0].shapes, "Graphic 1");
+        let ShapeKind::Picture { fill } = &icon.kind else { panic!("{when}: {:?}", icon.kind) };
+        assert!(p.media(fill.media).is_some_and(|m| m.data.as_slice() == SVG), "{when}: the SVG is the picture");
+    });
+}
+
+#[test]
+fn opening_an_svg_only_picture_in_the_app_saves_a_png_beside_the_svg() {
+    let deck = Deck { name: "svg-only", layouts: &[2], size: WIDE, sections: &[] };
+    let p = deckcraft_engine::cmd::file::open_presentation("svg-only.pptx", &package(&deck)).expect("open");
+    let saved = deckcraft_pptx::export(&p).expect("save");
+    let q = deckcraft_pptx::import(&saved).expect("reopen");
+    let icon = named(&q.slides[0].shapes, "Graphic 1");
+    let ShapeKind::Picture { fill } = &icon.kind else { panic!("{:?}", icon.kind) };
+    assert!(q.media(fill.media).is_some_and(|m| m.data.starts_with(b"\x89PNG")), "the fallback");
+    assert!(fill.svg.and_then(|id| q.media(id)).is_some_and(|m| m.data.as_slice() == SVG), "the SVG");
+}
+
+#[test]
 fn a_video_with_poster_trim_bookmark_and_playback_options() {
     let deck = Deck { name: "media", layouts: &[2], size: WIDE, sections: &[] };
     check_deck(&deck, |p, when| {

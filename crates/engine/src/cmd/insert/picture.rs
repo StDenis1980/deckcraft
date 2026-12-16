@@ -200,7 +200,7 @@ pub(super) fn picture(s: &mut Session, p: &Value) -> Result<Value> {
 }
 
 /// Longest side of the PNG stored beside an inserted SVG picture.
-const SVG_FALLBACK_SIDE: (u32, u32) = (256, 2048);
+pub(crate) const SVG_FALLBACK_SIDE: (u32, u32) = (256, 2048);
 
 /// Add a picture's bytes to the deck: the media to show, and for an SVG its SVG version. An SVG
 /// is kept as PowerPoint keeps one, beside a PNG of it for readers that can't draw SVG
