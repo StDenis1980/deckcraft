@@ -13,6 +13,8 @@ use serde_json::json;
 
 use crate::SlideApp;
 
+mod display;
+pub(crate) use display::Displays;
 mod media;
 mod presenter;
 mod render;

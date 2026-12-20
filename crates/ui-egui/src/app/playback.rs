@@ -147,6 +147,9 @@ impl SlideApp {
     /// and advances from there. A forced hidden paint draws the current state but does not
     /// advance it a second time, and no paused-show product policy is invented.
     pub(crate) fn tick_hidden_show(&mut self, ctx: &egui::Context, now: web_time::Instant) {
+        if self.show.is_none() && self.show_displays.editor_moved() {
+            self.show_displays.restore(ctx);
+        }
         let visible = WindowHost::of(ctx).visible();
         let Some(doc) = self.session.active().map(|d| d.doc.clone()) else { return };
         let Some(show) = self.show.as_mut() else { return };

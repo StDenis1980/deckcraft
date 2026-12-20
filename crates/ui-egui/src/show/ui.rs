@@ -62,6 +62,9 @@ pub(crate) fn ui(app: &mut SlideApp, ui: &mut Ui, bcx: &mut BodyCx<'_>) {
             PresenterStart::Setting => crate::app::second_display(&ctx),
         };
     }
+    if show.presenter && !show.reading {
+        app.show_displays.place_audience(&ctx, show.instance);
+    }
     begin_show(&mut show, &doc, now);
     show.expire_goto(now);
     // Trigger clocks precede controls and the pointer tool, including passes showing the grid.
