@@ -71,6 +71,24 @@ pub fn specs() -> Vec<CommandSpec> {
         cmd!(query "file.recovery.list", "Recovered Presentations", [], None, "{} → [{uid, path, title, saved}]", always, recovery_list),
         cmd!(noundo "file.recovery.open", "Open Recovered Presentations", [], None, "{} → {opened: [document index]}", always, recovery_open),
         cmd!(noundo "file.recovery.discard", "Discard Recovered Presentations", [], None, "{uid?: one entry (else all)}", always, recovery_discard),
+        cmd!(
+            query "font.downloadable",
+            "Fonts Available to Download",
+            [],
+            None,
+            "{families?: [name] (else the open presentation's missing fonts)} → {offers: [{family, indexName, files, bytes}], networkAllowed}: which missing fonts Google Fonts has; nothing is requested",
+            always,
+            fonts_downloadable
+        ),
+        cmd!(
+            noundo "font.install",
+            "Download Fonts",
+            [],
+            None,
+            "{families: [name]} → {installed: [name]}: downloads the fonts from Google Fonts and installs them for every Craft app. Only while the user has allowed font downloads (they turn it on when asked in the app); an agent can't turn it on",
+            always,
+            fonts_install
+        ),
         cmd!(noundo "file.revert", "Revert", [], None, "{}", has_doc, revert),
         cmd!(noundo "window.next", "Next Window", ["Window"], Some("Cmd+`"), "{index?}", has_doc, next_window),
     ]
@@ -1035,4 +1053,30 @@ pub fn mark_saved_snapshot(s: &mut Session, uid: u64, snapshot: std::sync::Arc<d
         crate::recovery::discard(dir, uid);
     }
     Ok(())
+}
+
+/// The families a font command is about: `families`, else the open presentation's missing fonts.
+fn font_names(s: &Session, p: &Value) -> Vec<String> {
+    match p.get("families").and_then(Value::as_array) {
+        Some(a) => a.iter().filter_map(|v| v.as_str().map(str::to_string)).collect(),
+        None => s.doc().map(|d| d.missing_fonts.clone()).unwrap_or_default(),
+    }
+}
+
+fn fonts_downloadable(s: &mut Session, p: &Value) -> Result<Value> {
+    let offers = crate::font_download::offers(&font_names(s, p));
+    Ok(json!({"offers": offers, "networkAllowed": crate::font_download::network_allowed()}))
+}
+
+fn fonts_install(s: &mut Session, p: &Value) -> Result<Value> {
+    let names = font_names(s, p);
+    if names.is_empty() {
+        return Err(bad("font.install", "`families` is empty and the presentation has no missing fonts"));
+    }
+    let installed = crate::font_download::install(&names, false, false).map_err(EngineError::Other)?;
+    // The open presentations' missing-font lists are stale now.
+    if let Ok(d) = s.doc_mut() {
+        d.missing_fonts = crate::fonts::missing_fonts(&d.doc);
+    }
+    Ok(json!({"installed": installed}))
 }

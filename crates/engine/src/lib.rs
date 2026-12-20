@@ -13,6 +13,7 @@ pub mod compare;
 pub mod connect;
 pub mod drawtable;
 pub mod file_access;
+pub mod font_download;
 pub mod fonts;
 pub mod gif_export;
 pub mod guard;
