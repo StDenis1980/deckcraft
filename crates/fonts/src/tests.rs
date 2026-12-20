@@ -266,6 +266,10 @@ fn office_fonts_have_substitutes() {
     assert!(substitutes("Times New Roman").contains(&"Liberation Serif"));
     assert!(substitutes("Aptos").contains(&"Inter"));
     assert!(substitutes("zzz").is_empty());
+    // Display and condensed faces prefer their open look-alikes before the generic sans.
+    assert!(substitutes("Bebas Neue").contains(&"Oswald"));
+    assert!(substitutes("Impact").contains(&"Anton"));
+    assert!(substitutes("Arial Narrow").contains(&"Roboto Condensed"));
 
     for mono in [
         "Courier New",
