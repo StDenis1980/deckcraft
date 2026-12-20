@@ -176,3 +176,14 @@ Upstream full parity estimate: 365–650 h.
 - **A:** signed builds; real-PPTX corpus (PRS-A2, 20–35 h; 148 files already open without errors); media options check (#74); data-loss and crash checks (#60, #40, #59); printing (A5, 5–8 h); font weights and the hymn fonts on Windows (A6); image paste on Windows (A7); decision on the beta by 15 Jan (A8); pt-PT/pt-BR (A9).
 - **B:** presenter view on a second display (3–5 h); animation pane (7–13 h); chart data grid (12–20 h); format-shape pane (6–10 h); native macOS menu bar (3–5 h); vector PDF export (5–8 h).
 - **C:** GPU rasterisation (15–30 h); full `.ppt`/`.odp` import; video export (no `unsafe`; MP4 only through the user's ffmpeg); SmartArt; interactive decks; note and handout masters.
+
+### Level A status (2026-12-20)
+
+Checked against the code on `main`; `docs/gaps.md` (upstream's file, last reviewed 2026-10-30) still lists some of these as open.
+
+- **A2 real PPTX corpus:** 148 real decks open, save and reopen without an error or a panic, and every slide renders (run on the owner's PC; the files stay there and were deleted after). One loss found and fixed: a picture with an SVG and no PNG beside it vanished (#61). A fuzz test over the spec decks (#60) found nothing.
+- **A4 data loss:** closing a changed deck asks first (the unsaved-changes dialog covers File › Close). Windows GPU start-up crashes (#40, #59) are not reproducible without the hardware.
+- **A5 printing:** File › Print exists: the PDF is made with the Print page's layout, slides and options and opened in the system's PDF viewer, which has the printers (a download on the web). It is not checked on a printer.
+- **A6 font weights:** the font database reads Light, Medium, Semibold and other weights (static and variable faces) and has tests. The hymn decks looked different because Bebas Neue is not installed; the fonts decision of 2026-12-13 covers it.
+- **A7 image paste:** handled and tested in the window; to be checked by hand on Windows.
+- **A9 Portuguese:** interface in pt-PT and pt-BR (merged); starter-deck text in Portuguese (#70). AI-made, not reviewed by a native speaker.
