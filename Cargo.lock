@@ -2483,6 +2483,8 @@ name = "deckcraft-engine"
 version = "0.20.0"
 dependencies = [
  "chrono",
+ "craft-font-catalog",
+ "craft-font-store",
  "craft-metafile",
  "craft-mime",
  "deckcraft-anim",

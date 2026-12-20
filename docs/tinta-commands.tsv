@@ -85,6 +85,8 @@ file.saveBytes	reads_document
 file.saveTemplate	reads_document,writes_disk
 file.templates	reads_document
 font.add	reads_document
+font.downloadable	reads_document
+font.install	network,reads_document,writes_disk
 font.replace	changes_document,reads_document
 font.rescan	reads_disk,reads_document
 font.used	reads_document

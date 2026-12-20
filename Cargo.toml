@@ -81,6 +81,9 @@ craft-video = { git = "https://github.com/StDenis1980/craft-libs", rev = "de6408
 # WMF, EMF and EMF+ reader.
 craft-metafile = { git = "https://github.com/StDenis1980/craft-libs", rev = "de64087b660a9c3e070a6ab8c08c74bdcbcc6032", version = "=0.1.0" }
 craft-pdf = { git = "https://github.com/StDenis1980/craft-libs", rev = "de64087b660a9c3e070a6ab8c08c74bdcbcc6032", version = "=0.1.0", default-features = false, features = ["write", "write-simple-text"] }
+# The font store: Google Fonts and Noto indexes, and verified installs into the folder every Craft app's font catalog reads.
+craft-font-store = { git = "https://github.com/StDenis1980/craft-libs", rev = "de64087b660a9c3e070a6ab8c08c74bdcbcc6032", version = "=0.1.0", features = ["bundled-index"] }
+craft-font-catalog = { git = "https://github.com/StDenis1980/craft-libs", rev = "de64087b660a9c3e070a6ab8c08c74bdcbcc6032", version = "=0.1.0" }
 # craft-update: app-specific pretend versions apply to startup and manual checks.
 craft-update = { git = "https://github.com/StDenis1980/craft-libs", version = "=0.1.0", rev = "de64087b660a9c3e070a6ab8c08c74bdcbcc6032", features = ["ui"] }
 craft-ui = { git = "https://github.com/StDenis1980/craft-libs", rev = "de64087b660a9c3e070a6ab8c08c74bdcbcc6032", version = "=0.1.0" }
