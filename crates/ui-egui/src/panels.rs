@@ -208,6 +208,7 @@ fn run(app: &mut SlideApp, id: &str, p: Value) {
     let _ = app.run(id, p);
 }
 
+pub mod animeffect;
 pub mod animtimeline;
 pub mod fillui;
 pub mod notes;

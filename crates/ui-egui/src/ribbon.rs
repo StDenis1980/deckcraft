@@ -13,7 +13,7 @@ use serde_json::{Value, json};
 use crate::SlideApp;
 use crate::icons::Icon;
 
-mod animations;
+pub(crate) mod animations;
 mod arrange;
 mod chart;
 mod design;
