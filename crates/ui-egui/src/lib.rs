@@ -253,6 +253,8 @@ pub struct SlideApp {
     /// A presentation being read in the background.
     pub opening: Option<opening::Opening>,
     fonts_noted: std::collections::HashSet<u64>,
+    /// A font download running in the background; its result arrives here.
+    font_download: Option<std::sync::mpsc::Receiver<Result<Vec<String>, String>>>,
     /// Frame and picture rendering measurements.
     pub perf: Perf,
     show_instance: u64,
@@ -296,6 +298,8 @@ mod compare_tests;
 #[cfg(test)]
 #[path = "datetime_tests.rs"]
 mod datetime_tests;
+#[cfg(test)]
+mod downloadfonts_tests;
 #[cfg(test)]
 mod eyedropper_tests;
 #[cfg(test)]
