@@ -21,6 +21,7 @@ mod closing;
 mod columns;
 mod custom_shows;
 mod date_time;
+mod download_fonts;
 mod equation;
 mod export;
 mod find;
@@ -161,6 +162,7 @@ pub(crate) const FORMS: &[(&str, FormSpec)] = &[
     ("bullets", FormSpec::new(bullets::open, bullets::finish, true)),
     ("language", FormSpec::new(language::open, language::finish, true)),
     ("dateTime", FormSpec::new(date_time::open, date_time::finish, true)),
+    ("downloadFonts", FormSpec::new(download_fonts::open, download_fonts::finish, false)),
     ("replaceFonts", FormSpec::new(replace_fonts::open, replace_fonts::finish, true)),
     ("symbol", FormSpec { action: Some(symbol::action), ..FormSpec::new(symbol::open, symbol::finish, false) }),
     ("action", FormSpec::new(action::open, action::finish, true)),

@@ -147,7 +147,7 @@ fn font(app: &mut SlideApp, ui: &mut Ui, state: &Value) {
             let family = state["font"].as_str().unwrap_or_default().to_owned();
             let theme = fonts::theme_font_rows(app);
             let groups = [HostFontGroup::new(None, &theme)];
-            let actions = [Word::plain(tl!("Rescan Installed Fonts")).into()];
+            let actions = [Word::plain(tl!("Rescan Installed Fonts")).into(), Word::plain(tl!("Download Missing Fonts…")).into()];
             let picked = FontPicker::new(Word::plain(tl!("Font")), Bind::given(family), fonts::catalog())
                 .kind(FontPickerKind::Plain)
                 .name_click(NameClick::OpensList)
@@ -161,6 +161,9 @@ fn font(app: &mut SlideApp, ui: &mut Ui, state: &Value) {
             // Actions have their own index: action 0 is Rescan even with two theme faces and many families.
             if picked.action == Some(0) {
                 let _ = app.run("font.rescan", json!({}));
+            }
+            if picked.action == Some(1) {
+                app.open_dialog("downloadFonts", json!({}));
             }
             let presets: Vec<_> =
                 deckcraft_engine::cmd::format::SIZES.iter().map(|size| Entry::new(NumberPick::Number(*size), size.to_string())).collect();

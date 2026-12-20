@@ -197,6 +197,7 @@ impl SlideApp {
             standing_status: None,
             opening: None,
             fonts_noted: Default::default(),
+            font_download: None,
             perf: Perf { frame_ms: 0.0, render_ms: 0.0 },
             show_instance: 0,
             eyedropper: None,
@@ -517,6 +518,7 @@ impl SlideApp {
     fn tinta_ui(&mut self, ctx: &egui::Context) {
         let code = crate::i18n::current().code();
         crate::tinta_reports_ui::first_start(self, ctx);
+        self.poll_font_download(ctx);
         self.tinta_feedback.show(ctx, code);
         if let Some(said) = self.tinta_share.take(ctx, code) {
             self.notify(said);
