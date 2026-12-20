@@ -152,6 +152,9 @@ pub(super) fn presenter_pass(ui: &mut Ui, app: &mut crate::SlideApp, show: &mut 
                 .is_some()
         };
         show.presenter_viewport = viewport;
+        if let Some(viewport) = viewport {
+            app.show_displays.place_presenter(ui.ctx(), show.instance, viewport);
+        }
         let mut keep = true;
         for command in out {
             if !apply_command(show, doc, now, command, &zoom) {

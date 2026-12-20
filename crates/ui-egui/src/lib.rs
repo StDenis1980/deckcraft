@@ -258,6 +258,8 @@ pub struct SlideApp {
     /// Frame and picture rendering measurements.
     pub perf: Perf,
     show_instance: u64,
+    /// Which display carries the show and Presenter View, and where the editor window goes back to.
+    show_displays: show::Displays,
     /// An eyedropper waiting for a sample from the slide.
     pub eyedropper: Option<eyedropper::Armed>,
     /// Whether the platform integrates its window controls into the title bar.

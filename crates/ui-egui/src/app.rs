@@ -200,6 +200,7 @@ impl SlideApp {
             font_download: None,
             perf: Perf { frame_ms: 0.0, render_ms: 0.0 },
             show_instance: 0,
+            show_displays: Default::default(),
             eyedropper: None,
             integrated_titlebar: !matches!(frame, craft::window::policy::Frame::Native),
             inset_titlebar: matches!(frame, craft::window::policy::Frame::Inset(_)),
