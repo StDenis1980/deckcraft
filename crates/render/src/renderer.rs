@@ -1064,7 +1064,7 @@ impl Renderer {
         let st = d.st;
         let geo = &d.geo;
         // Text (or the placeholder prompt in the editor).
-        let skip_text = f.opts.skip_text == Some(s.id);
+        let skip_text = f.opts.skip_text == Some(s.id) || f.opts.skip_texts.contains(&s.id);
         if let Some(body) = &s.text
             && !skip_text
         {

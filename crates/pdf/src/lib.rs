@@ -73,6 +73,10 @@ pub struct PdfOptions {
     pub include_hidden: bool,
     /// Invisible real-text layer (search, select, copy).
     pub text_layer: bool,
+    /// Draw plain slide text as vector glyphs over the raster, sharp at any zoom and in print, instead
+    /// of in the raster. Text with effects, gradients or outlines, text in groups, tables and charts,
+    /// and the artwork stay raster.
+    pub vector_text: bool,
     /// Thin frame around each slide (notes/handouts).
     pub frame_slides: bool,
     /// Document title (defaults to the presentation title).
@@ -89,6 +93,7 @@ impl Default for PdfOptions {
             slides: None,
             include_hidden: false,
             text_layer: true,
+            vector_text: true,
             frame_slides: true,
             title: None,
             paper: (612.0, 792.0),
@@ -498,6 +503,11 @@ const MAX_RASTER_PIXELS: f64 = 64_000_000.0;
 const MAX_NOTE_LINES: usize = 500;
 
 /// Render scale for a slide of `slide` units drawn `box_width` points wide at `dpi`, with the total pixel count capped.
+/// A copy of the options that draw a slide, for drawing it again with one more setting.
+fn ropts_copy<'a>(o: &RenderOpts<'a>) -> RenderOpts<'a> {
+    RenderOpts { scale: o.scale, threads: o.threads, now: o.now, ..Default::default() }
+}
+
 fn raster_scale(box_width: f64, slide: (f64, f64), dpi: f64) -> f64 {
     let scale = (box_width / 72.0 * dpi.clamp(36.0, 600.0)) / slide.0;
     let pixels = slide.0 * scale * slide.1 * scale;
@@ -528,7 +538,12 @@ impl Exporter<'_> {
         // shapes draw over it (#845).
         let mut back = deckcraft_render::render_slide_part(pres, i, deckcraft_render::SlidePart::Backdrop, &ropts);
         opaque(&mut back.pixels);
-        let front = deckcraft_render::render_slide_part(pres, i, deckcraft_render::SlidePart::Content, &ropts);
+        // Plain texts drawn as vector glyphs below are left out of the content raster.
+        let placed = deckcraft_render::place_slide_with(pres, i, &ropts);
+        let vector: Vec<usize> = if self.opts.vector_text { deckcraft_render::vector_texts(&placed) } else { Vec::new() };
+        let vector_shapes: Vec<_> = vector.iter().map(|&n| placed.texts[n].shape).collect();
+        let content_opts = RenderOpts { skip_texts: &vector_shapes, ..ropts_copy(&ropts) };
+        let front = deckcraft_render::render_slide_part(pres, i, deckcraft_render::SlidePart::Content, &content_opts);
         let (w, h) = (back.width, back.height);
         if w > 0
             && h > 0
@@ -561,18 +576,23 @@ impl Exporter<'_> {
                 s.set_stroke(None);
             }
         }
-        if self.opts.text_layer {
-            let view = Affine::translate((b.x0, b.y0)) * Affine::scale(k);
-            for pt in deckcraft_render::place_slide_with(pres, i, &ropts).texts {
-                self.text_layer(s, &pt, view, false)?;
+        let view = Affine::translate((b.x0, b.y0)) * Affine::scale(k);
+        for (n, pt) in placed.texts.iter().enumerate() {
+            if vector.contains(&n) {
+                self.text_layer(s, pt, view, true)?;
+            } else if self.opts.text_layer {
+                self.text_layer(s, pt, view, false)?;
             }
-            let _ = sh;
         }
+        let _ = sh;
         Ok(())
     }
 
     /// Invisible glyphs exactly over the rasterised text.
     fn text_layer(&mut self, s: &mut Surface, pt: &PlacedText, view: Affine, visible: bool) -> Result<()> {
+        if visible {
+            self.decos(s, pt, view, true);
+        }
         // Each paragraph's characters, gathered once: a long paragraph wraps into many runs.
         let mut para_chars: HashMap<usize, Vec<char>> = HashMap::new();
         for run in &pt.layout.runs {
@@ -584,7 +604,8 @@ impl Exporter<'_> {
             });
             let (a, b) = (run.chars.0.min(chars.len()), run.chars.1.min(chars.len()));
             let text: String = chars.get(a..b.max(a)).unwrap_or_default().iter().collect();
-            if text.trim().is_empty() {
+            // A visible run keeps its bullets and spaces: they have glyphs to draw.
+            if text.trim().is_empty() && !visible {
                 continue;
             }
             let font = self.font(&run.face)?;
@@ -605,7 +626,29 @@ impl Exporter<'_> {
             s.set_fill(None);
             s.pop();
         }
+        if visible {
+            self.decos(s, pt, view, false);
+        }
         Ok(())
+    }
+
+    /// The highlights (`behind`) or the underlines and strike-throughs of a visible text, as filled boxes.
+    fn decos(&self, s: &mut Surface, pt: &PlacedText, view: Affine, behind: bool) {
+        s.push_transform(&tf(view * pt.transform));
+        for d in pt.layout.decos.iter().filter(|d| d.behind == behind && d.color.a > 0) {
+            s.set_fill(Some(Fill {
+                paint: krilla::color::rgb::Color::new(d.color.r, d.color.g, d.color.b).into(),
+                opacity: NormalizedF32::new(f32::from(d.color.a) / 255.0).unwrap_or(NormalizedF32::ONE),
+                ..Default::default()
+            }));
+            for piece in d.pieces() {
+                if let Some(path) = to_path(&kurbo::Shape::to_path(&piece, 0.1)) {
+                    s.draw_path(&path);
+                }
+            }
+        }
+        s.set_fill(None);
+        s.pop();
     }
 
     fn links(&self, i: usize, b: Rect, page_of: &HashMap<usize, usize>) -> Vec<Annotation> {

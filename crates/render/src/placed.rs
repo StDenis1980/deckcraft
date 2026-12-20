@@ -18,6 +18,13 @@ pub struct PlacedText {
     /// draws it, so font sizes and insets stay in points.
     pub transform: Affine,
     pub body: TextBody,
+    /// The shape the text belongs to (a table for its cell text).
+    pub shape: ShapeId,
+    /// Whether the text sits in the slide's own shapes, not the layout's or master's graphics.
+    pub own: bool,
+    /// Whether the text can be drawn as vector glyphs over the raster in place of the renderer's
+    /// own drawing and look the same: plain filled glyphs in a plain shape, see [`vector_texts`].
+    pub vector: bool,
 }
 
 /// A clickable area: a shape action or a text hyperlink.
@@ -146,7 +153,7 @@ fn place(out: &mut Placed, rctx: &Ctx, fields: &SlideFields, s: &Shape, parent: 
                 let Some(cell) = t.cell(r, c).filter(|cell| !cell.text.is_empty()) else { continue };
                 let body = table::cell_body_with_def(rctx, def, t, r, c, cell);
                 let tmp = Shape::table_cell(body.clone());
-                place_text(out, rctx, fields, s.id, &tmp, &body, rect, m);
+                place_text(out, rctx, fields, s.id, &tmp, &body, rect, m, own, false);
             }
         }
         ShapeKind::Chart(_) | ShapeKind::Ink { .. } => {}
@@ -155,14 +162,64 @@ fn place(out: &mut Placed, rctx: &Ctx, fields: &SlideFields, s: &Shape, parent: 
             // Placed space is slide points, so `m` is also the shape's transform relative to them.
             let (tw, th, tm) = text_space(m, m, depth, x.w, x.h);
             let tr = shape_geometry(s, tw, th).text_rect;
-            place_text(out, rctx, fields, s.id, s, body, tr, tm);
+            // Text the renderer draws on its own, in a layer or a transform of the shape's (a group, a
+            // shape effect, a 3-D camera, warped text), stays in the raster.
+            let (fx, _) = resolve::effects(rctx, s);
+            let vector = own
+                && group.is_none()
+                && matches!(s.kind, ShapeKind::Shape)
+                && fx.is_none_or(|e| e.is_empty())
+                && crate::camera_turn(rctx, s, x.w, x.h).is_none()
+                && crate::text_draw::text_warp(rctx, s, tr).is_none();
+            place_text(out, rctx, fields, s.id, s, body, tr, tm, own, vector);
         }
     }
 }
 
+/// Whether a layout is plain filled text: glyphs of one solid colour with no outline, gradient, shadow
+/// or glow, no synthesised bold or italic, no upright vertical text, and only straight lines.
+fn plain_layout(l: &TextLayout) -> bool {
+    use deckcraft_text::DecoLine;
+    l.runs
+        .iter()
+        .all(|r| r.gradient.is_none() && r.outline.is_none() && r.effects.is_none() && !r.fake_bold && !r.fake_italic && !r.upright && r.alpha > 0.0)
+        && l.decos.iter().all(|d| !matches!(d.line, DecoLine::Wave { .. }))
+}
+
+/// The indices into `placed.texts` of the texts a PDF export can draw as vector glyphs instead of
+/// raster: the slide's own plain texts that no shape drawn after them reaches, since the glyphs go
+/// over the whole raster.
+pub fn vector_texts(placed: &Placed) -> Vec<usize> {
+    let mut out = Vec::new();
+    for (i, t) in placed.texts.iter().enumerate() {
+        if !t.own || !t.vector {
+            continue;
+        }
+        let Some(at) = placed.shapes.iter().position(|s| s.id == t.shape) else { continue };
+        let Some(bounds) = t.layout.lines.iter().filter_map(crate::text_draw::line_bounds).reduce(|a, b| a.union(b)) else { continue };
+        let bounds = t.transform.transform_rect_bbox(bounds).inflate(2.0, 2.0);
+        let covered = placed.shapes[at + 1..].iter().any(|s| !s.is_group && s.rect.intersect(bounds).area() > 0.0);
+        if !covered {
+            out.push(i);
+        }
+    }
+    out
+}
+
 /// Lay out `body` in text rect `tr` of shape `s` (text-local → slide `m`) and record it and its hyperlinks.
 #[allow(clippy::too_many_arguments)]
-fn place_text(out: &mut Placed, rctx: &Ctx, fields: &SlideFields, owner: ShapeId, s: &Shape, body: &TextBody, tr: Rect, m: Affine) {
+fn place_text(
+    out: &mut Placed,
+    rctx: &Ctx,
+    fields: &SlideFields,
+    owner: ShapeId,
+    s: &Shape,
+    body: &TextBody,
+    tr: Rect,
+    m: Affine,
+    own: bool,
+    vector: bool,
+) {
     let layout = deckcraft_text::layout(rctx, s, body, &Opts { rect: tr, fields, prompt_color: None, no_shrink: false });
     let m = crate::text_transform(m, tr, layout.rotation);
     // Field runs carry their saved text (`‹#›`); the layout drew their values, so the body that
@@ -190,7 +247,8 @@ fn place_text(out: &mut Placed, rctx: &Ctx, fields: &SlideFields, owner: ShapeId
         let r = Rect::new(x0, line.top, x1, line.bottom);
         out.links.push(PlacedLink { rect: m.transform_rect_bbox(r), link, shape: owner, text: true });
     }
-    out.texts.push(PlacedText { layout, transform: m, body: placed });
+    let vector = vector && plain_layout(&layout);
+    out.texts.push(PlacedText { layout, transform: m, body: placed, shape: owner, own, vector });
 }
 
 /// The size and transform a shape's text is set in. `rel` is the shape's transform relative to
