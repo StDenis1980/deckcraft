@@ -50,7 +50,19 @@ pub fn substitutes(family: &str) -> &'static [&'static str] {
         "open sans" | "lato" | "roboto" | "montserrat" | "poppins" | "nunito sans" => &["Inter"],
         "playfair display" | "merriweather" | "source serif 4" | "source serif pro" => &["Merriweather", "Liberation Serif", "Georgia"],
         "source sans 3" | "source sans pro" => &["Open Sans", "Inter"],
-        "impact" | "arial black" => &["Montserrat", "Inter"],
+        "impact" | "arial black" => &["Oswald", "Anton", "Montserrat", "Inter"],
+        // Condensed display faces common in decks: the open Latin look-alikes from craft-fonts.
+        "bebas neue" | "bebas" | "league gothic" | "oswald" | "anton" | "haettenschweiler" => {
+            &["Bebas Neue", "Oswald", "Anton", "Roboto Condensed", "Inter"]
+        }
+        "arial narrow" | "helvetica condensed" | "franklin gothic condensed" => &["Roboto Condensed", "PT Sans Narrow", "Liberation Sans", "Inter"],
+        "raleway" | "josefin sans" | "quicksand" | "dm sans" | "work sans" | "rubik" | "manrope" | "jost" => {
+            &["Raleway", "Jost", "Montserrat", "Inter"]
+        }
+        "fira sans" | "pt sans" | "ubuntu" | "noto sans" | "segoe ui symbol" => &["Fira Sans", "PT Sans", "Open Sans", "Inter"],
+        "lora" | "pt serif" | "cormorant garamond" | "cormorant" | "libre baskerville" | "baskerville" | "bodoni mt" => {
+            &["Lora", "PT Serif", "Cormorant Garamond", "Merriweather", "Liberation Serif"]
+        }
         _ => &[],
     }
 }
