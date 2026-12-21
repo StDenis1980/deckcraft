@@ -31,6 +31,15 @@ pub fn specs() -> Vec<CommandSpec> {
             add
         ),
         cmd!("animation.remove", "Remove Animation", ["Animation Pane"], None, "{index} | {ids? (all of the shapes' animations)}", has_slide, remove),
+        cmd!(
+            "animation.change",
+            "Change Animation Effect",
+            ["Animations", "Animation"],
+            None,
+            "{index, effect (animation.list), class?: entrance|emphasis|exit|path, option?, path?} — swaps the effect of one animation and keeps its shape, start, timing, repeat and trigger",
+            has_slide,
+            change
+        ),
         cmd!("animation.move", "Reorder Animation", ["Animations", "Timing"], None, "{index, to}", has_slide, move_anim),
         cmd!(
             "animation.timing",
@@ -360,6 +369,30 @@ fn remove(s: &mut Session, p: &Value) -> Result<Value> {
         Ok(())
     })?;
     ok()
+}
+
+/// Swaps the effect of the animation at `index`: the shape, start, timing, repeat, rewind, easing,
+/// trigger, paragraph and text build stay; the effect, its class, option, preset, path and amount
+/// come from the new one.
+fn change(s: &mut Session, p: &Value) -> Result<Value> {
+    let i = opt_usize_param(p, "index", "animation.change")?.ok_or_else(|| bad("animation.change", "missing `index`"))?;
+    if str_param(p, "effect") == Some("none") {
+        return Err(bad("animation.change", "to remove an animation use `animation.remove`"));
+    }
+    let new = build(p, slide_extent(s)?)?;
+    s.edit(|doc, sel| {
+        let sl = Arc::make_mut(doc.slides.get_mut(sel.slide).ok_or_else(|| bad("animation.change", "no slide"))?);
+        let a = sl.animations.get_mut(i).ok_or_else(|| bad("animation.change", "no such animation"))?;
+        a.class = new.class;
+        a.effect = new.effect;
+        a.option = new.option;
+        a.preset_id = new.preset_id;
+        a.preset_subtype = None;
+        a.path = new.path;
+        a.amount = new.amount;
+        a.color = new.color;
+        Ok(json!({"effect": a.effect, "class": a.class.xml()}))
+    })
 }
 
 fn move_anim(s: &mut Session, p: &Value) -> Result<Value> {
@@ -788,8 +821,33 @@ mod tests {
             }
             let r = s.execute("animation.move", &json!({"index": bad_index, "to": 0}));
             assert!(r.is_err(), "animation.move accepted index {bad_index}: {r:?}");
+            let r = s.execute("animation.change", &json!({"index": bad_index, "effect": "zoom"}));
+            assert!(r.is_err(), "animation.change accepted index {bad_index}: {r:?}");
             assert_eq!(s.execute("animation.get", &json!({})).unwrap().as_array().unwrap().len(), 1);
         }
+    }
+
+    /// Changing the effect of one animation keeps what the person set on it, and touches no other.
+    #[test]
+    fn change_swaps_the_effect_and_keeps_the_timing() {
+        let mut s = Session::with_new();
+        let r = s.execute("shape.insert", &json!({"preset": "rect", "rect": [10.0, 10.0, 100.0, 100.0]})).unwrap();
+        let id = r.get("id").unwrap().as_u64().unwrap();
+        s.execute("animation.add", &json!({"effect": "fade", "class": "entrance", "ids": [id], "duration": 700})).unwrap();
+        s.execute("animation.add", &json!({"effect": "pulse", "class": "emphasis", "ids": [id]})).unwrap();
+        s.execute("animation.timing", &json!({"index": 0, "start": "afterPrevious", "delay": 250, "repeat": 3})).unwrap();
+        let before = s.execute("animation.get", &json!({})).unwrap();
+        s.execute("animation.change", &json!({"index": 0, "effect": "fly", "class": "entrance", "option": "l"})).unwrap();
+        let after = s.execute("animation.get", &json!({})).unwrap();
+        let (a, b) = (&after[0], &before[0]);
+        assert_eq!(a["effect"], "fly");
+        assert_eq!(a["option"], "l");
+        for key in ["start", "delay", "duration", "repeat", "shape"] {
+            assert_eq!(a[key], b[key], "{key} stays");
+        }
+        assert_eq!(after[1], before[1], "the shape's other animation is untouched");
+        assert!(s.execute("animation.change", &json!({"index": 0, "effect": "nonsense"})).is_err());
+        assert!(s.execute("animation.change", &json!({"index": 0, "effect": "none"})).is_err());
     }
 
     fn path_of(s: &mut Session) -> Option<String> {

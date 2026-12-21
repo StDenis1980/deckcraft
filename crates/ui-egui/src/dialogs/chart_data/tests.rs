@@ -331,3 +331,44 @@ mod tinta_sheet {
         assert_eq!(chart(&h), Some((series, categories)), "rows and columns traded places");
     }
 }
+
+/// A scatter chart's X values show in the first column and come back from it: before, the
+/// dialog showed categories there and left the points' X as they were, whatever was typed.
+#[test]
+fn a_scatter_chart_edits_its_x_values_in_the_first_column() {
+    let mut session = deckcraft_engine::Session::with_new();
+    session.execute("slide.new", &json!({"layout": "blank"})).unwrap();
+    session.execute("insert.chart", &json!({})).unwrap();
+    session.execute("chart.type", &json!({"type": "scatter"})).unwrap();
+    session
+        .execute(
+            "chart.data",
+            &json!({"series": [{"name": "A", "values": [1, 4, 9], "xValues": [1, 2, 3]}, {"name": "B", "values": [2, 3, 5], "xValues": [1, 2, 3]}]}),
+        )
+        .unwrap();
+    let mut h = crate::test_harness::harness(session, crate::Services::default());
+    h.run_steps(3);
+    let xs = |h: &egui_kittest::Harness<'_, crate::SlideApp>| {
+        let doc = &h.state().session.active().unwrap().doc;
+        let slide = &doc.slides[h.state().session.active().unwrap().selection.slide];
+        slide.shapes.iter().find_map(|s| match &s.kind {
+            deckcraft_model::ShapeKind::Chart(c) => Some(c.series.iter().map(|s| s.x_values.clone()).collect::<Vec<_>>()),
+            _ => None,
+        })
+    };
+    let before = xs(&h).expect("a chart");
+    assert_eq!(before[0], [Some(1.0), Some(2.0), Some(3.0)]);
+    let ctx = h.ctx.clone();
+    crate::dialogs::control(h.state_mut(), &ctx, "ui.dialog.open", &json!({"id": "chartData"})).unwrap().unwrap();
+    h.run_steps(3);
+    // The dialog wrote its sheet from the X column: swapping rows and columns would lose it, so only confirm.
+    h.get_by_label("+ Row").click();
+    h.run_steps(3);
+    let ctx = h.ctx.clone();
+    crate::dialogs::control(h.state_mut(), &ctx, "ui.dialog.confirm", &json!({"dialog": "top"})).unwrap().unwrap();
+    h.run_steps(3);
+    let after = xs(&h).expect("a chart");
+    assert_eq!(after[0][..3], before[0][..], "the X values survive the round trip");
+    assert_eq!(after[1][..3], before[1][..], "for every series");
+    assert_eq!(after[0].len(), 4, "the added row has a (blank) X of its own");
+}

@@ -97,6 +97,8 @@ pub(super) fn chart_data(s: &mut Session, p: &Value) -> Result<Value> {
             .map(|sv| deckcraft_model::chart::Series {
                 name: sv.get("name").and_then(Value::as_str).unwrap_or("Series").to_string(),
                 values: sv.get("values").and_then(Value::as_array).map(|v| v.iter().map(Value::as_f64).collect()).unwrap_or_default(),
+                // Scatter charts: the X of each point, else the series keeps the X values it had.
+                x_values: sv.get("xValues").and_then(Value::as_array).map(|v| v.iter().map(Value::as_f64).collect()).unwrap_or_default(),
                 ..Default::default()
             })
             .collect()
@@ -126,6 +128,9 @@ pub(super) fn chart_data(s: &mut Session, p: &Value) -> Result<Value> {
                     let mut x = old.get(i).cloned().unwrap_or_default();
                     x.name = n.name.clone();
                     x.values = n.values.clone();
+                    if !n.x_values.is_empty() {
+                        x.x_values = n.x_values.clone();
+                    }
                     x
                 })
                 .collect();
