@@ -172,7 +172,7 @@ pub fn lang_from_tag(tag: &str) -> Option<Lang> {
 }
 
 /// The first of the system's preferred languages DeckCraft has, in the user's order: someone
-/// who prefers French, then German, gets German rather than English.
+/// who prefers Italian (not offered), then French, gets French rather than English.
 pub fn first_supported<'a>(tags: impl IntoIterator<Item = &'a str>) -> Option<Lang> {
     tags.into_iter().find_map(lang_from_tag)
 }
@@ -314,6 +314,13 @@ pub fn well_formed_code(code: &str) -> bool {
     (2..=3).contains(&primary.len())
         && primary.bytes().all(|b| b.is_ascii_alphabetic())
         && parts.all(|p| (1..=8).contains(&p.len()) && p.bytes().all(|b| b.is_ascii_alphanumeric()))
+}
+
+/// The editor's placeholder prompts (`Click to add title`) in the current language, for
+/// `RenderOpts::prompt`: the renderer draws them below the UI, where `tl!` doesn't reach (#2107).
+pub fn prompts() -> impl Fn(&str) -> String {
+    let lang = current();
+    move |s| tr(lang, s).to_string()
 }
 
 /// A ribbon location (`Home › Font`) in the current language, segment by segment.

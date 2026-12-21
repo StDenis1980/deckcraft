@@ -1,16 +1,20 @@
 use std::sync::{Arc, Mutex};
 
 use craft::i18n::Word;
-use craft::table::ui::grid::{CellAt, CellGrid, GridEdit, GridModel, GridState, LineIndex};
+use craft::table::ui::grid::{CellAt, CellGrid, GridEdit, GridModel, GridOutput, GridState, LineIndex};
 use craft::ui::buttons::Button;
-use craft::ui::contract::{Bind, PaintUi, Show as _, ShowContainer as _, clicked};
+use craft::ui::contract::{Bind, PaintUi, Props as _, Show as _, ShowContainer as _, clicked};
 use craft::ui::dialog::DialogHost;
 use craft::ui::layout_components::{Row, Stack};
 use craft::ui::patterns::form_dialogs::{DialogFields, FieldValue, HostedParamDialog, Param, ParamDialog, ParamKind, ParamLayout, ParamResult};
 use craft::ui::primitives::TextRun;
 use craft::ui::runtime::env::Env;
 use craft::ui::style::TypeRole;
+use serde::Deserialize;
 use serde_json::{Value, json};
+
+const GRID_DRAFT: &str = "gridDraft";
+const GRID_REVISION: &str = "gridRevision";
 
 fn grid_value(fields: &DialogFields) -> Result<Vec<Vec<String>>, String> {
     fields
@@ -18,6 +22,71 @@ fn grid_value(fields: &DialogFields) -> Result<Vec<Vec<String>>, String> {
         .and_then(|value| serde_json::to_value(value).ok())
         .and_then(|value| serde_json::from_value(value).ok())
         .ok_or_else(|| "Chart data must be rows of text cells".to_owned())
+}
+
+fn replace_grid(fields: &mut DialogFields, key: &str, value: Value) -> Result<(), String> {
+    if !value.as_array().is_some_and(|rows| rows.iter().all(|row| row.as_array().is_some_and(|cells| cells.iter().all(Value::is_string)))) {
+        return Err("Chart data must be rows of text cells".to_owned());
+    }
+    let revision = fields.int(GRID_REVISION).unwrap_or_default().wrapping_add(1);
+    // Confirmation can run before the next draw. Invalidate both the submitted draft
+    // and the widget that owns it, even when the replacement cells are unchanged.
+    fields.remove(GRID_DRAFT);
+    fields.set(GRID_REVISION, FieldValue::Int(revision));
+    fields.set(key, FieldValue::Json(value));
+    Ok(())
+}
+
+/// The values the grid editor works over: the sheet, its live draft and its revision.
+fn grid_fields(fields: &DialogFields) -> [Option<FieldValue>; 3] {
+    ["grid", GRID_DRAFT, GRID_REVISION].map(|key| fields.get(key).cloned())
+}
+
+#[derive(Default)]
+struct ChartGridEditor {
+    grid: GridState,
+    editing_cell: Option<CellAt<u32>>,
+    /// The values as the last real draw left them.
+    left: Option<[Option<FieldValue>; 3]>,
+    /// The grid widget's identity; it only counts up, so a retired cell editor cannot come back.
+    generation: u64,
+}
+
+impl ChartGridEditor {
+    fn stage_draft(&mut self, lead_before: Option<CellAt<u32>>, output: &GridOutput, cells: &[Vec<String>], fields: &mut DialogFields) {
+        let began = output.edits.iter().any(|edit| matches!(edit, GridEdit::BeginEdit { .. } | GridEdit::ClearAndEdit));
+        if began || output.committed.is_some() || output.draft.is_none() {
+            self.editing_cell = None;
+        }
+        fields.remove(GRID_DRAFT);
+        let Some(text) = &output.draft else { return };
+        // The grid reports draft text alone. Bind it when the lead is stable, then keep its
+        // cell even if selection moves before the grid reports the completed edit.
+        if self.editing_cell.is_none() && self.grid.selection.active().copied() == lead_before {
+            self.editing_cell = lead_before;
+        }
+        if let Some(cell) = self.editing_cell
+            && cells.get(cell.row as usize).and_then(|row| row.get(cell.column as usize)).is_some_and(|value| value != text)
+        {
+            fields.set(GRID_DRAFT, FieldValue::Json(json!({"row": cell.row, "column": cell.column, "text": text})));
+        }
+    }
+}
+
+#[derive(Deserialize)]
+struct ChartCellDraft {
+    row: usize,
+    column: usize,
+    text: String,
+}
+
+fn apply_grid_draft(fields: &DialogFields, cells: &mut [Vec<String>]) {
+    if let Some(FieldValue::Json(draft)) = fields.get(GRID_DRAFT)
+        && let Ok(draft) = ChartCellDraft::deserialize(draft)
+        && let Some(cell) = cells.get_mut(draft.row).and_then(|row| row.get_mut(draft.column))
+    {
+        *cell = draft.text;
+    }
 }
 
 /// The most rows and columns a pasted block can grow the sheet to.
@@ -229,21 +298,33 @@ pub(crate) fn open(app: &crate::SlideApp, ctx: &egui::Context, _params: &Value) 
     } else {
         tl!("Edit the data: first row = series names, first column = categories.")
     };
-    let state = Arc::new(Mutex::new(GridState::default()));
+    let editor = Arc::new(Mutex::new(ChartGridEditor::default()));
     let grid = Param::custom("grid", Word::plain("Chart data"), move |ui, fields, custom| {
         Stack::new()
             .show(ui, |ui, _| {
                 let Ok(cells) = grid_value(fields) else {
+                    fields.remove(GRID_DRAFT);
                     custom.unparsed(true);
                     return;
                 };
                 let mut model = ChartGrid::new(cells, &Env::of(ui));
                 let mut changed = false;
-                let mut state = state.lock().unwrap_or_else(std::sync::PoisonError::into_inner);
+                let mut editor = editor.lock().unwrap_or_else(std::sync::PoisonError::into_inner);
+                // Automation and Reset write the fields between draws. Either retires the open cell editor.
+                if editor.left.as_ref().is_some_and(|left| *left != grid_fields(fields)) {
+                    editor.editing_cell = None;
+                    editor.generation = editor.generation.wrapping_add(1);
+                }
+                let lead_before = editor.grid.selection.active().copied();
+                let generation = editor.generation;
                 // Every row shows, as the dialog's other rows do; the dialog's body scrolls a long sheet.
-                let out = CellGrid::new(Word::plain("Chart data"), &model, &mut state).headings(false).natural_height(true).show_sheet(ui);
-                let blocks = Block::of(&state.selection);
-                let active = state.selection.active().map(|a| (a.row as usize, a.column as usize));
+                let out = CellGrid::new(Word::plain("Chart data"), &model, &mut editor.grid)
+                    .id_salt(("chart-data-grid", generation))
+                    .headings(false)
+                    .natural_height(true)
+                    .show_sheet(ui);
+                let blocks = Block::of(&editor.grid.selection);
+                let active = editor.grid.selection.active().map(|a| (a.row as usize, a.column as usize));
                 for edit in &out.edits {
                     match edit {
                         GridEdit::Clear => changed |= clear(&mut model.cells, &blocks),
@@ -256,11 +337,14 @@ pub(crate) fn open(app: &crate::SlideApp, ctx: &egui::Context, _params: &Value) 
                         _ => {}
                     }
                 }
-                if let Some(edit) = out.committed
+                if let Some(edit) = &out.committed
                     && let Some(cell) = model.cells.get_mut(edit.cell.row as usize).and_then(|row| row.get_mut(edit.cell.column as usize))
                 {
                     changed |= *cell != edit.text;
-                    *cell = edit.text;
+                    cell.clone_from(&edit.text);
+                }
+                if !craft::ui::runtime::measure::active(ui.ctx()) {
+                    editor.stage_draft(lead_before, &out, &model.cells, fields);
                 }
                 Row::new().show(ui, |ui, _| {
                     if clicked(&Button::new(Word::plain(tl!("+ Row"))).show(ui)) {
@@ -288,9 +372,13 @@ pub(crate) fn open(app: &crate::SlideApp, ctx: &egui::Context, _params: &Value) 
                 if changed {
                     fields.set("grid", FieldValue::Json(json!(model.cells)));
                 }
+                if !craft::ui::runtime::measure::active(ui.ctx()) {
+                    editor.left = Some(grid_fields(fields));
+                }
             })
             .output
     })
+    .on_set(replace_grid)
     .full_width();
     // The rows are built on each pass, so their translated labels follow a language switch.
     HostedParamDialog::new(ctx, "chartData", fields, move |fields| {
@@ -310,7 +398,8 @@ pub(crate) fn open(app: &crate::SlideApp, ctx: &egui::Context, _params: &Value) 
 /// Applies the confirmed sheet to its chart, returning any command refusal to the held form.
 pub(crate) fn finish(app: &mut crate::SlideApp, result: &ParamResult, _host: &mut DialogHost) -> Result<(), String> {
     let Some(id) = result.fields.int("id") else { return Ok(()) };
-    let cells = grid_value(&result.fields)?;
+    let mut cells = grid_value(&result.fields)?;
+    apply_grid_draft(&result.fields, &mut cells);
     // A scatter chart whose series share their X values: the first column holds those, not categories.
     let xy = result.fields.int("xy") == Some(1);
     let first_column = || cells.iter().skip(1).map(|row| row.first().cloned().unwrap_or_default());
@@ -335,140 +424,4 @@ pub(crate) fn finish(app: &mut crate::SlideApp, result: &ParamResult, _host: &mu
 }
 
 #[cfg(test)]
-mod tests {
-    use super::*;
-
-    fn sheet() -> Vec<Vec<String>> {
-        [["", "Sales", "Costs"], ["Q1", "10", "4"], ["Q2", "12", "5"], ["Q3", "9", "6"]]
-            .iter()
-            .map(|r| r.iter().map(|c| (*c).to_owned()).collect())
-            .collect()
-    }
-
-    fn block(rows: (usize, usize), columns: (usize, usize)) -> Vec<Block> {
-        vec![Block { rows, columns }]
-    }
-
-    #[test]
-    fn a_pasted_block_lands_at_the_cell_and_grows_the_sheet() {
-        let mut cells = sheet();
-        assert!(paste(&mut cells, (3, 1), "7\t8\t9\n1\t2\t3\n"));
-        assert_eq!(cells[3][1..], ["7", "8", "9"], "overwrites from the active cell, growing a column");
-        assert_eq!(cells[4][1..], ["1", "2", "3"], "and a row");
-        assert!(cells.iter().all(|r| r.len() == cells[0].len()), "every row stays as wide as the sheet");
-        assert_eq!(cells[1][1], "10", "cells outside the block stay");
-        assert!(!paste(&mut cells, (3, 1), "7"), "the same text again changes nothing");
-    }
-
-    #[test]
-    fn a_huge_paste_stops_at_the_limits() {
-        let mut cells = sheet();
-        let wide = vec!["x"; 300].join("\t");
-        let text = vec![wide; 3000].join("\n");
-        paste(&mut cells, (0, 0), &text);
-        assert!(cells.len() <= MAX_ROWS && cells.iter().all(|r| r.len() <= MAX_COLUMNS));
-    }
-
-    #[test]
-    fn copy_and_clear_cover_the_selected_cells() {
-        let mut cells = sheet();
-        let b = block((1, 2), (1, 2));
-        assert_eq!(copy_text(&cells, &b), "10\t4\n12\t5");
-        assert!(clear(&mut cells, &b));
-        assert_eq!(copy_text(&cells, &b), "\t\n\t");
-        assert_eq!(cells[3][1], "9", "outside the selection nothing is cleared");
-    }
-
-    #[test]
-    fn rows_and_series_go_but_the_headers_stay() {
-        let mut cells = sheet();
-        assert!(!remove_rows(&mut cells, &block((0, 0), (0, 2))), "the series-name row is not removable");
-        assert!(remove_rows(&mut cells, &block((1, 2), (0, 0))));
-        assert_eq!(cells.len(), 2);
-        assert_eq!(cells[1][0], "Q3");
-        let mut cells = sheet();
-        assert!(!remove_series(&mut cells, &block((0, 3), (0, 0))), "the category column is not removable");
-        assert!(remove_series(&mut cells, &block((0, 0), (1, 1))));
-        assert_eq!(cells[0], ["", "Costs"]);
-    }
-
-    #[test]
-    fn switching_row_and_column_twice_gives_the_sheet_back() {
-        let cells = sheet();
-        let swapped = transpose(&cells);
-        assert_eq!((swapped.len(), swapped[0].len()), (3, 4));
-        assert_eq!(swapped[1], ["Sales", "10", "12", "9"]);
-        assert_eq!(transpose(&swapped), cells);
-    }
-
-    #[test]
-    fn switch_row_column_in_the_dialog_swaps_the_charts_series_and_categories() {
-        use egui_kittest::kittest::Queryable;
-        let mut session = deckcraft_engine::Session::with_new();
-        session.execute("slide.new", &json!({"layout": "blank"})).unwrap();
-        session.execute("insert.chart", &json!({})).unwrap();
-        let mut h = crate::test_harness::harness(session, crate::Services::default());
-        h.run_steps(3);
-        let chart = |h: &egui_kittest::Harness<'_, crate::SlideApp>| {
-            let doc = &h.state().session.active().unwrap().doc;
-            let slide = &doc.slides[h.state().session.active().unwrap().selection.slide];
-            slide.shapes.iter().find_map(|s| match &s.kind {
-                deckcraft_model::ShapeKind::Chart(c) => Some((c.categories.len(), c.series.len())),
-                _ => None,
-            })
-        };
-        let (categories, series) = chart(&h).expect("a chart");
-        assert!(categories != series, "the sample chart is not square: {categories}x{series}");
-        let ctx = h.ctx.clone();
-        crate::dialogs::control(h.state_mut(), &ctx, "ui.dialog.open", &json!({"id": "chartData"})).unwrap().unwrap();
-        h.run_steps(3);
-        h.get_by_label("Switch Row/Column").click();
-        h.run_steps(3);
-        let ctx = h.ctx.clone();
-        crate::dialogs::control(h.state_mut(), &ctx, "ui.dialog.confirm", &json!({"dialog": "top"})).unwrap().unwrap();
-        h.run_steps(3);
-        assert_eq!(chart(&h), Some((series, categories)), "rows and columns traded places");
-    }
-
-    /// A scatter chart's X values show in the first column and come back from it: before, the
-    /// dialog showed categories there and left the points' X as they were, whatever was typed.
-    #[test]
-    fn a_scatter_chart_edits_its_x_values_in_the_first_column() {
-        use egui_kittest::kittest::Queryable;
-        let mut session = deckcraft_engine::Session::with_new();
-        session.execute("slide.new", &json!({"layout": "blank"})).unwrap();
-        session.execute("insert.chart", &json!({})).unwrap();
-        session.execute("chart.type", &json!({"type": "scatter"})).unwrap();
-        session
-            .execute(
-                "chart.data",
-                &json!({"series": [{"name": "A", "values": [1, 4, 9], "xValues": [1, 2, 3]}, {"name": "B", "values": [2, 3, 5], "xValues": [1, 2, 3]}]}),
-            )
-            .unwrap();
-        let mut h = crate::test_harness::harness(session, crate::Services::default());
-        h.run_steps(3);
-        let xs = |h: &egui_kittest::Harness<'_, crate::SlideApp>| {
-            let doc = &h.state().session.active().unwrap().doc;
-            let slide = &doc.slides[h.state().session.active().unwrap().selection.slide];
-            slide.shapes.iter().find_map(|s| match &s.kind {
-                deckcraft_model::ShapeKind::Chart(c) => Some(c.series.iter().map(|s| s.x_values.clone()).collect::<Vec<_>>()),
-                _ => None,
-            })
-        };
-        let before = xs(&h).expect("a chart");
-        assert_eq!(before[0], [Some(1.0), Some(2.0), Some(3.0)]);
-        let ctx = h.ctx.clone();
-        crate::dialogs::control(h.state_mut(), &ctx, "ui.dialog.open", &json!({"id": "chartData"})).unwrap().unwrap();
-        h.run_steps(3);
-        // The dialog wrote its sheet from the X column: swapping rows and columns would lose it, so only confirm.
-        h.get_by_label("+ Row").click();
-        h.run_steps(3);
-        let ctx = h.ctx.clone();
-        crate::dialogs::control(h.state_mut(), &ctx, "ui.dialog.confirm", &json!({"dialog": "top"})).unwrap().unwrap();
-        h.run_steps(3);
-        let after = xs(&h).expect("a chart");
-        assert_eq!(after[0][..3], before[0][..], "the X values survive the round trip");
-        assert_eq!(after[1][..3], before[1][..], "for every series");
-        assert_eq!(after[0].len(), 4, "the added row has a (blank) X of its own");
-    }
-}
+mod tests;
