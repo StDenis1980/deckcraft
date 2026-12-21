@@ -179,6 +179,16 @@ impl GridModel for ChartGrid {
     }
 }
 
+/// The X values every series of a scatter chart shares, when they do; `None` for any other chart and
+/// for a scatter chart whose series each have their own X (the dialog then leaves those alone).
+fn shared_x(chart: &deckcraft_model::chart::Chart) -> Option<Vec<Option<f64>>> {
+    if chart.kind != deckcraft_model::chart::ChartType::Scatter {
+        return None;
+    }
+    let first = chart.series.first()?.x_values.clone();
+    (!first.is_empty() && chart.series.iter().all(|series| series.x_values == first)).then_some(first)
+}
+
 /// Opens the selected chart's categories and series as an editable sheet.
 pub(crate) fn open(app: &crate::SlideApp, ctx: &egui::Context, _params: &Value) -> HostedParamDialog {
     let selected = app.session.active().and_then(|doc| {
@@ -197,12 +207,28 @@ pub(crate) fn open(app: &crate::SlideApp, ctx: &egui::Context, _params: &Value) 
                 .close_unchanged(true)
         });
     };
-    let mut cells: Vec<Vec<String>> = vec![std::iter::once(String::new()).chain(chart.series.iter().map(|series| series.name.clone())).collect()];
-    for (at, category) in chart.categories.iter().enumerate() {
+    let shared_x = shared_x(chart);
+    let first = if shared_x.is_some() { tl!("X").to_owned() } else { String::new() };
+    let mut cells: Vec<Vec<String>> = vec![std::iter::once(first).chain(chart.series.iter().map(|series| series.name.clone())).collect()];
+    let rows = shared_x.as_ref().map_or(chart.categories.len(), Vec::len);
+    for at in 0..rows {
+        let label = match &shared_x {
+            Some(xs) => xs.get(at).copied().flatten().map(|value| value.to_string()).unwrap_or_default(),
+            None => chart.categories.get(at).cloned().unwrap_or_default(),
+        };
         let values = chart.series.iter().map(|series| series.values.get(at).copied().flatten().map(|value| value.to_string()).unwrap_or_default());
-        cells.push(std::iter::once(category.clone()).chain(values).collect());
+        cells.push(std::iter::once(label).chain(values).collect());
     }
-    let fields = DialogFields::from_pairs([("id", FieldValue::Int(i64::from(id.0))), ("grid", FieldValue::Json(json!(cells)))]);
+    let fields = DialogFields::from_pairs([
+        ("id", FieldValue::Int(i64::from(id.0))),
+        ("xy", FieldValue::Int(i64::from(shared_x.is_some()))),
+        ("grid", FieldValue::Json(json!(cells))),
+    ]);
+    let hint = if shared_x.is_some() {
+        tl!("Edit the data: first row = series names, first column = X values.")
+    } else {
+        tl!("Edit the data: first row = series names, first column = categories.")
+    };
     let state = Arc::new(Mutex::new(GridState::default()));
     let grid = Param::custom("grid", Word::plain("Chart data"), move |ui, fields, custom| {
         Stack::new()
@@ -253,7 +279,8 @@ pub(crate) fn open(app: &crate::SlideApp, ctx: &egui::Context, _params: &Value) 
                     if clicked(&Button::new(Word::plain(tl!("− Series"))).show(ui)) {
                         changed |= remove_series(&mut model.cells, &blocks);
                     }
-                    if clicked(&Button::new(Word::plain(tl!("Switch Row/Column"))).show(ui)) {
+                    // The X column of a scatter chart is not a row of categories to turn into series.
+                    if fields.int("xy") != Some(1) && clicked(&Button::new(Word::plain(tl!("Switch Row/Column"))).show(ui)) {
                         model.cells = transpose(&model.cells);
                         changed = true;
                     }
@@ -269,7 +296,8 @@ pub(crate) fn open(app: &crate::SlideApp, ctx: &egui::Context, _params: &Value) 
     HostedParamDialog::new(ctx, "chartData", fields, move |fields| {
         let rows = vec![
             Param::new("id", "", ParamKind::int(None, None, i64::from(id.0))).shown(false),
-            Param::read_only_text("hint", "", Word::plain(tl!("Edit the data: first row = series names, first column = categories."))).full_width(),
+            Param::new("xy", "", ParamKind::int(None, None, 0)).shown(false),
+            Param::read_only_text("hint", "", Word::plain(hint)).full_width(),
             grid.clone(),
         ];
         ParamDialog::new("chartData", Word::plain(tl!("Chart Data")), rows)
@@ -283,7 +311,11 @@ pub(crate) fn open(app: &crate::SlideApp, ctx: &egui::Context, _params: &Value) 
 pub(crate) fn finish(app: &mut crate::SlideApp, result: &ParamResult, _host: &mut DialogHost) -> Result<(), String> {
     let Some(id) = result.fields.int("id") else { return Ok(()) };
     let cells = grid_value(&result.fields)?;
-    let categories: Vec<_> = cells.iter().skip(1).map(|row| row.first().cloned().unwrap_or_default()).collect();
+    // A scatter chart whose series share their X values: the first column holds those, not categories.
+    let xy = result.fields.int("xy") == Some(1);
+    let first_column = || cells.iter().skip(1).map(|row| row.first().cloned().unwrap_or_default());
+    let categories: Vec<String> = if xy { Vec::new() } else { first_column().collect() };
+    let x_values: Vec<Option<f64>> = if xy { first_column().map(|cell| cell.trim().parse::<f64>().ok()).collect() } else { Vec::new() };
     let series: Vec<_> = cells
         .first()
         .into_iter()
@@ -292,10 +324,14 @@ pub(crate) fn finish(app: &mut crate::SlideApp, result: &ParamResult, _host: &mu
         .enumerate()
         .map(|(at, name)| {
             let values: Vec<_> = cells.iter().skip(1).map(|row| row.get(at + 1).and_then(|cell| cell.trim().parse::<f64>().ok())).collect();
-            json!({"name": name, "values": values})
+            if xy { json!({"name": name, "values": values, "xValues": x_values}) } else { json!({"name": name, "values": values}) }
         })
         .collect();
-    app.run("chart.data", json!({"id": id, "categories": categories, "series": series})).map(|_| ())
+    let mut params = json!({"id": id, "series": series});
+    if !xy {
+        params["categories"] = json!(categories);
+    }
+    app.run("chart.data", params).map(|_| ())
 }
 
 #[cfg(test)]
@@ -392,5 +428,47 @@ mod tests {
         crate::dialogs::control(h.state_mut(), &ctx, "ui.dialog.confirm", &json!({"dialog": "top"})).unwrap().unwrap();
         h.run_steps(3);
         assert_eq!(chart(&h), Some((series, categories)), "rows and columns traded places");
+    }
+
+    /// A scatter chart's X values show in the first column and come back from it: before, the
+    /// dialog showed categories there and left the points' X as they were, whatever was typed.
+    #[test]
+    fn a_scatter_chart_edits_its_x_values_in_the_first_column() {
+        use egui_kittest::kittest::Queryable;
+        let mut session = deckcraft_engine::Session::with_new();
+        session.execute("slide.new", &json!({"layout": "blank"})).unwrap();
+        session.execute("insert.chart", &json!({})).unwrap();
+        session.execute("chart.type", &json!({"type": "scatter"})).unwrap();
+        session
+            .execute(
+                "chart.data",
+                &json!({"series": [{"name": "A", "values": [1, 4, 9], "xValues": [1, 2, 3]}, {"name": "B", "values": [2, 3, 5], "xValues": [1, 2, 3]}]}),
+            )
+            .unwrap();
+        let mut h = crate::test_harness::harness(session, crate::Services::default());
+        h.run_steps(3);
+        let xs = |h: &egui_kittest::Harness<'_, crate::SlideApp>| {
+            let doc = &h.state().session.active().unwrap().doc;
+            let slide = &doc.slides[h.state().session.active().unwrap().selection.slide];
+            slide.shapes.iter().find_map(|s| match &s.kind {
+                deckcraft_model::ShapeKind::Chart(c) => Some(c.series.iter().map(|s| s.x_values.clone()).collect::<Vec<_>>()),
+                _ => None,
+            })
+        };
+        let before = xs(&h).expect("a chart");
+        assert_eq!(before[0], [Some(1.0), Some(2.0), Some(3.0)]);
+        let ctx = h.ctx.clone();
+        crate::dialogs::control(h.state_mut(), &ctx, "ui.dialog.open", &json!({"id": "chartData"})).unwrap().unwrap();
+        h.run_steps(3);
+        // The dialog wrote its sheet from the X column: swapping rows and columns would lose it, so only confirm.
+        h.get_by_label("+ Row").click();
+        h.run_steps(3);
+        let ctx = h.ctx.clone();
+        crate::dialogs::control(h.state_mut(), &ctx, "ui.dialog.confirm", &json!({"dialog": "top"})).unwrap().unwrap();
+        h.run_steps(3);
+        let after = xs(&h).expect("a chart");
+        assert_eq!(after[0][..3], before[0][..], "the X values survive the round trip");
+        assert_eq!(after[1][..3], before[1][..], "for every series");
+        assert_eq!(after[0].len(), 4, "the added row has a (blank) X of its own");
     }
 }
