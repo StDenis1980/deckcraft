@@ -258,12 +258,12 @@ pub(super) fn marked_options<'a>(options: &'a [&'a str], current: Option<&str>) 
 }
 
 /// One row of Animations ▸ Effect Options for the selected effect.
-pub(super) fn animation_effect_rows(effect: &str, class: AnimClass, current: Option<&str>) -> Vec<(&'static str, bool)> {
+pub(crate) fn animation_effect_rows(effect: &str, class: AnimClass, current: Option<&str>) -> Vec<(&'static str, bool)> {
     let opts = deckcraft_model::anim::animation_info(effect, class).map(|x| x.5).unwrap_or(&[]);
     marked_options(opts, current)
 }
 
-fn animation_option_label(effect: &str, option: &str) -> String {
+pub(crate) fn animation_option_label(effect: &str, option: &str) -> String {
     let direction = match option {
         "b" => Some("From Bottom"),
         "lb" => Some("From Bottom-Left"),

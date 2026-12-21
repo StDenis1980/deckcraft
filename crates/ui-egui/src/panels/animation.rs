@@ -13,7 +13,7 @@ use deckcraft_model::{AnimClass, AnimStart};
 use egui::Ui;
 use serde_json::json;
 
-use super::{animtimeline, run};
+use super::{animeffect, animtimeline, run};
 use crate::{SlideApp, icons::Icon};
 
 const CLICK: ColumnKey = ColumnKey::new("click");
@@ -200,6 +200,11 @@ pub(super) fn animation(app: &mut SlideApp, ui: &mut Ui) {
                 run(app, "edit.deselect", json!({}));
             }
         }
+    }
+    // The picked effect's own settings, with the reorder and remove buttons, under the list.
+    if let Some(i) = from.filter(|&i| i < anims.len()) {
+        Divider::horizontal().show(ui);
+        animeffect::details(app, ui, i, &anims[i], anims.len());
     }
     if let Some(request) = out.menu.filter(|request| request.key < anims.len()) {
         let i = request.key;
