@@ -153,6 +153,7 @@ impl SlideApp {
             palette_state: Default::default(),
             guide_selection: Default::default(),
             catalog,
+            native_menu: None,
             injected_target: None,
             twist_frame: None,
             clock: Default::default(),
@@ -510,6 +511,8 @@ impl SlideApp {
             })
             .show(ui, self);
         self.tinta_ui(&ctx);
+        // The native menu bar (macOS): its clicks fire as commands and it takes this pass's command states, last.
+        menus::frame(self, &ctx);
         self.perf.frame_ms = craft::platform::clock::monotonic_ms() - started;
         self.issue_captures(ui);
     }

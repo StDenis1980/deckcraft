@@ -103,6 +103,7 @@ pub static UI_COMMANDS: &[UiCommand] = &[
     UiCommand { id: "app.find", label: "Find…", params: "{}" },
     UiCommand { id: "app.replace", label: "Replace…", params: "{}" },
     UiCommand { id: "app.links", label: "Community Links", params: "{}" },
+    UiCommand { id: "window.document", label: "Presentation", params: "{index}: bring the open presentation at this position forward" },
     UiCommand { id: "tool.set", label: "Tool", params: "{kind: select|shape|textBox|ink, preset?, mode?, color?, width?, toggle?: bool}" },
     UiCommand { id: "view.handoutPerPage", label: "Slides per Handout Page", params: "{n: 1|2|3|4|6|9}" },
 ];
@@ -194,7 +195,9 @@ pub(crate) fn build(session: &Session, generation: u64) -> Result<AppCatalog, St
         let params =
             if row.params.is_empty() { Value::Null } else { serde_json::from_str(row.params).map_err(|e| format!("{} parameters: {e}", row.id))? };
         let mut def = CommandDef::new(CommandRef::with_params(row.id, params), row.label, Scope::app());
-        for key in row.keys {
+        // macOS keeps ⌘H for Hide: Replace takes ⌥⌘F there, as Mac apps do.
+        let keys: &[&str] = if cfg!(target_os = "macos") && row.id == "app.replace" { &["Cmd+Alt+F"] } else { row.keys };
+        for key in keys {
             let binding = Binding::parse(key).map_err(|e| format!("{} binding: {e}", row.id))?;
             taken.push(binding.clone());
             def = def.with_default(binding);
@@ -210,6 +213,10 @@ pub(crate) fn build(session: &Session, generation: u64) -> Result<AppCatalog, St
             if !taken.contains(&binding) {
                 def.defaults.push(binding);
             }
+        }
+        // macOS redoes on ⇧⌘Z; ⌘Y stays for those who know it from Windows.
+        if cfg!(target_os = "macos") && row.id == "edit.redo" {
+            def.defaults.insert(0, Binding::parse("Cmd+Shift+Z").map_err(|e| format!("{} binding: {e}", row.id))?);
         }
         for (_, key) in TEXT_EDITING_CHORDS.iter().filter(|(id, _)| *id == row.id) {
             def.defaults.push(Binding::parse(key).map_err(|e| format!("{} binding: {e}", row.id))?);
