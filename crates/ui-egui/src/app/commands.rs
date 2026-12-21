@@ -281,6 +281,14 @@ impl SlideApp {
                 }
                 return Ok(json!({"printed": self.print_pdf(p.clone())}));
             }
+            "window.document" => {
+                let index = p.get("index").and_then(Value::as_u64).and_then(|i| usize::try_from(i).ok()).ok_or("missing `index`")?;
+                if index >= self.session.documents().len() {
+                    return Err(format!("no presentation at {index}"));
+                }
+                self.session.set_active(index);
+                self.close_backstage();
+            }
             "app.about" => self.open_dialog("about", p.clone()),
             // Tinta Office: the dialog opens on the next frame.
             "app.feedback" => self.tinta_feedback.request(),

@@ -171,6 +171,8 @@ pub struct SlideApp {
     /// Guide selection scoped to the active document and its guide list.
     pub(crate) guide_selection: canvas::guides::GuideSelection,
     catalog: craft::ui::runtime::commands::AppCatalog,
+    /// The native menu bar (macOS), while it is installed.
+    pub(crate) native_menu: Option<craft::menu::NativeMenu>,
     injected_target: Option<InputTarget>,
     /// The frame a trackpad twist last turned the selection in; a repeat pass of that frame carries no
     /// twist and must not end the gesture.

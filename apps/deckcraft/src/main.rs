@@ -498,6 +498,11 @@ fn main() -> eframe::Result {
                 }
             }
             let mut app = SlideApp::new(ctx, platform)?;
+            // The menus sit in the screen's menu bar on macOS; elsewhere the ribbon is the whole chrome.
+            #[cfg(target_os = "macos")]
+            if !app.install_native_menu(ctx) {
+                log::warn!("couldn't install the macOS menu bar; the ribbon stays the only menu");
+            }
             // Tinta Office: clips this build can't decode open in the system's player or convert to
             // WebM with the computer's FFmpeg; error reports show their question and settings.
             app.tinta.open_external = Some(Box::new(deckcraft_ui_egui::media::open_in_system_player));
