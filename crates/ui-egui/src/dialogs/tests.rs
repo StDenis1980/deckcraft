@@ -138,7 +138,8 @@ fn export_dialog_uses_the_selected_pdf_resolution() {
         let bytes = files.file(&written[0]).unwrap();
         assert!(bytes.starts_with(b"%PDF"));
         widths.push(crate::test_harness::widest_pdf_image(&bytes).expect("the page is rasterized"));
-        assert!(bytes.windows(6).any(|part| part == b"/SMask"), "the rasterized text still composites over the backdrop");
+        // Plain slide text is drawn as vector glyphs over the raster since #73, so there is no rasterized text mask any more.
+        assert!(!bytes.windows(6).any(|part| part == b"/SMask"), "plain text is vector glyphs, not an alpha-masked raster");
         assert!(bytes.windows(10).any(|part| part == b"/ToUnicode"), "the PDF still carries selectable text");
     }
     let [default, smaller] = widths[..] else { panic!("one export per setting") };
