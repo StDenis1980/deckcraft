@@ -1,5 +1,6 @@
 # Tinta Presenta commands and what they may do (tinta_risk.rs). Generated: TINTA_UPDATE_SNAPSHOT=1 cargo test -p deckcraft-engine --lib tinta_risk
 animation.add	changes_document,reads_document
+animation.change	changes_document,reads_document
 animation.clear	changes_document,reads_document
 animation.get	reads_document
 animation.list	reads_document

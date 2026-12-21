@@ -11,7 +11,8 @@ use craft::ui::pickers::Select;
 use craft::ui::runtime::env::{UnitKind, Word};
 use craft::ui::sections::Section;
 use craft::ui::text::{NumberField, StepArrows};
-use deckcraft_model::{AnimStart, Animation};
+use deckcraft_model::anim::ANIMATIONS;
+use deckcraft_model::{AnimClass, AnimStart, Animation};
 use egui::Ui;
 use serde_json::json;
 
@@ -48,9 +49,35 @@ fn number(ui: &mut Ui, label: &'static str, value: f64, percent: bool) -> Option
     field.settle(|_, output| output.events.committed().copied().flatten()).flatten().filter(|shown| (*shown - value).abs() > 1e-9)
 }
 
+/// The kinds of effect the pane lists, as (class, label). Media calls have no choice to make.
+const CLASSES: [(AnimClass, &str); 4] =
+    [(AnimClass::Entrance, "Entrance"), (AnimClass::Emphasis, "Emphasis"), (AnimClass::Exit, "Exit"), (AnimClass::Path, "Motion Paths")];
+
+/// The kind and the effect of the picked animation: the pane's version of the ribbon's gallery. The
+/// new effect keeps the animation's start, timing and repeat.
+fn change_effect(app: &mut SlideApp, ui: &mut Ui, i: usize, a: &Animation) {
+    if !CLASSES.iter().any(|(class, _)| *class == a.class) {
+        return;
+    }
+    let kinds: Vec<_> = CLASSES.iter().map(|(class, name)| (crate::i18n::tc("animation", name).to_owned(), class.xml().to_owned())).collect();
+    if let Some(kind) = select(ui, "Type", a.class.xml(), &kinds)
+        && let Some((class, _)) = CLASSES.iter().find(|(class, _)| class.xml() == kind)
+        && let Some(first) = ANIMATIONS.iter().find(|row| row.2 == *class)
+    {
+        run(app, "animation.change", json!({"index": i, "effect": first.0, "class": class.xml()}));
+        return;
+    }
+    let effects: Vec<_> =
+        ANIMATIONS.iter().filter(|row| row.2 == a.class).map(|row| (crate::i18n::tc("animation", row.1).to_owned(), row.0.to_owned())).collect();
+    if let Some(effect) = select(ui, "Effect", &a.effect, &effects) {
+        run(app, "animation.change", json!({"index": i, "effect": effect, "class": a.class.xml()}));
+    }
+}
+
 /// The settings of effect `i` of `count`, a copy of which is `a`.
 pub(super) fn details(app: &mut SlideApp, ui: &mut Ui, i: usize, a: &Animation, count: usize) {
     Section::fixed(Word::plain(tl!("Effect"))).id_salt(("animation-effect", i)).show(ui, |ui, _| {
+        change_effect(app, ui, i, a);
         let rows = animation_effect_rows(&a.effect, a.class, Some(a.option.as_str()));
         if rows.len() > 1 {
             let options: Vec<_> = rows.iter().map(|(option, _)| (animation_option_label(&a.effect, option), (*option).to_owned())).collect();

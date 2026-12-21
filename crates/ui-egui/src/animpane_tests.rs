@@ -258,3 +258,21 @@ fn move_earlier_and_later_reorder_the_picked_effect() {
     h.run_steps(3);
     assert_eq!(effects(&h).iter().map(|e| e.0.as_str()).collect::<Vec<_>>(), ["zoom", "fade"]);
 }
+
+#[test]
+fn the_pane_changes_the_picked_effect_and_keeps_its_timing() {
+    use egui::accesskit::Role;
+    let mut h = harness();
+    let before = effects(&h);
+    assert_eq!(before[1].0, "zoom");
+    h.get_by_role_and_label(Role::ComboBox, "Effect").click();
+    h.run_steps(3);
+    h.get_by_label("Fly In").click();
+    h.run_steps(3);
+    let after = effects(&h);
+    assert_eq!(after[1].0, "fly", "the picked effect changed: {after:?}");
+    assert_eq!(after[0], before[0], "the other effect is untouched");
+    assert_eq!(after[1].1, before[1].1, "delay stays");
+    let duration = |h: &Harness<'_, SlideApp>| h.state().session.active().unwrap().current_slide().unwrap().animations[1].duration_ms;
+    assert_eq!(duration(&h), 2000, "duration stays");
+}
