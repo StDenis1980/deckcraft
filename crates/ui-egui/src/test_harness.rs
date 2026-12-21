@@ -57,11 +57,21 @@ pub(crate) fn harness_with(
     builder.build_eframe(move |cc| window(cc, session, services, adjust))
 }
 
+/// Catalogs with no rows whose numbers are written as in `en-US`, so a field shows and reads "2.54"
+/// whatever region the machine running the tests is set to (a Spanish machine writes "2,54").
+fn english_numbers() -> Arc<craft_i18n::I18n> {
+    let (i18n, problems) = craft_i18n::I18n::from_owned(std::iter::empty(), &[]);
+    assert!(problems.is_empty(), "{problems:?}");
+    i18n.set_format(craft_i18n::Format::from_tag("en-US"));
+    Arc::new(i18n)
+}
+
 fn window(cc: &mut eframe::CreationContext<'_>, session: Session, services: Services, adjust: impl FnOnce(&mut Platform)) -> SlideApp {
     {
         let host =
             craft::host::Host::builder(craft::host::AppInfo { id: "deckcraft", name: crate::flavor::app_name(), version: crate::flavor::version() })
                 .files(Arc::new(craft::host::ScriptedFiles::new()))
+                .i18n(english_numbers())
                 .build();
         let clipboard = craft::platform::clipboard::Clipboard::new(craft::platform::clipboard::MemoryClipboard::default());
         let mut platform = Platform {
