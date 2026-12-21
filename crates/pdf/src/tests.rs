@@ -30,9 +30,9 @@ fn deck(n: usize) -> Presentation {
 }
 
 /// The options most tests export with: all of a slide in the raster, which is what they inspect.
-/// Vector text has its own test.
+/// Vector text and vector shapes have their own tests.
 fn opts(layout: PageLayout) -> PdfOptions {
-    PdfOptions { layout, dpi: 48.0, vector_text: false, ..Default::default() }
+    PdfOptions { layout, dpi: 48.0, vector_text: false, vector_shapes: false, ..Default::default() }
 }
 
 #[cfg_attr(target_arch = "wasm32", wasm_bindgen_test::wasm_bindgen_test)]
@@ -849,4 +849,49 @@ fn plain_slide_text_is_vector_glyphs_and_other_text_stays_in_the_raster() {
     });
     let (n, _) = images(&covered, true);
     assert!(n >= raster, "text under a later shape keeps its raster: {n} images");
+}
+
+#[cfg_attr(target_arch = "wasm32", wasm_bindgen_test::wasm_bindgen_test)]
+#[cfg_attr(not(target_arch = "wasm32"), test)]
+fn plain_shapes_are_vector_paths_and_the_rest_stays_in_the_raster() {
+    use deckcraft_model::style::{Dash, Fill, Gradient, Line};
+    use deckcraft_model::{ColorRef, Rgba, Shape, ShapeId, Xfrm};
+    let solid = |id: u32, x: f64, fill: Fill| Shape {
+        id: ShapeId(id),
+        xfrm: Some(Xfrm::new(x, 40.0, 200.0, 120.0)),
+        fill: Some(fill),
+        line: Some(Line::solid(ColorRef::rgb(Rgba::BLACK), 2.0)),
+        ..Default::default()
+    };
+    let blue = || Fill::solid(ColorRef::rgb(Rgba::rgb(30, 90, 200)));
+    let images = |shapes: Vec<Shape>, vector_shapes: bool| {
+        let mut p = deck(1);
+        Arc::make_mut(&mut p.slides[0]).shapes = shapes;
+        let bytes = export(&p, &PdfOptions { vector_shapes, ..opts(PageLayout::Slides) }).expect("export");
+        page_images(&bytes, 0)
+    };
+
+    // A solid fill with a solid line leaves the content raster: only the shared backdrop is left.
+    let one = vec![solid(9001, 40.0, blue())];
+    assert!(images(one.clone(), true) < images(one, false), "the shape is vector now");
+
+    // A gradient is the renderer's: it stays, and so does a plain shape it covers.
+    let stop = |pos, c: Rgba| deckcraft_model::style::GradientStop { pos, color: ColorRef::rgb(c) };
+    let grad = Fill::Gradient(Gradient {
+        stops: vec![stop(0.0, Rgba::BLACK), stop(1.0, Rgba::WHITE)],
+        shape: deckcraft_model::style::GradientShape::Linear { angle: 0.0, scaled: false },
+        flip: None,
+        rotate_with_shape: true,
+        tile: [0.0; 4],
+    });
+    let under = vec![solid(9001, 40.0, blue()), solid(9002, 100.0, grad.clone())];
+    assert_eq!(images(under.clone(), true), images(under, false), "a later raster shape over it keeps it in the raster");
+    // The same shapes apart from each other: the plain one still goes vector.
+    let apart = vec![solid(9001, 40.0, blue()), solid(9002, 400.0, grad)];
+    assert!(images(apart.clone(), true) == images(apart, false), "the gradient keeps the content raster");
+
+    // A dashed line is not drawn as a path.
+    let mut dashed = solid(9003, 40.0, blue());
+    dashed.line.as_mut().expect("line").dash = Some(Dash::Preset { name: "dash".into() });
+    assert_eq!(images(vec![dashed.clone()], true), images(vec![dashed], false));
 }

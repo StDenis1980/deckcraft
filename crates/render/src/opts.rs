@@ -97,6 +97,9 @@ pub struct RenderOpts<'a> {
     pub skip_text: Option<ShapeId>,
     /// Hide the text of these shapes: a PDF export draws it as vector glyphs over the raster.
     pub skip_texts: &'a [ShapeId],
+    /// Leave these plain shapes out of the picture, outline, fill and text: a PDF export draws them
+    /// as vector paths over the raster (see `vector_shapes`).
+    pub skip_shapes: &'a [ShapeId],
     /// Text being edited: replace its prompt with gray markers on empty list paragraphs.
     /// Ignored outside editor rendering.
     pub editing_text: Option<ShapeId>,
@@ -130,6 +133,7 @@ impl Default for RenderOpts<'_> {
             skip: &[],
             skip_text: None,
             skip_texts: &[],
+            skip_shapes: &[],
             editing_text: None,
             gif_times: &[],
             threads: 0,
