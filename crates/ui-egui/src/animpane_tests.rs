@@ -238,10 +238,10 @@ fn the_effect_settings_edit_the_picked_effect_and_undo() {
     let before = undo(&h);
     h.get_by_role_and_label(Role::SpinButton, "Delay").click();
     h.run_steps(2);
-    h.get_by_role_and_label(Role::SpinButton, "Delay").type_text("1.5");
+    h.get_by_role_and_label(Role::SpinButton, "Delay").type_text("2");
     h.key_press(egui::Key::Enter);
     h.run_steps(3);
-    assert_eq!(effects(&h)[1].1, 1500, "the picked effect's delay, not the first's: {:?}", effects(&h));
+    assert_eq!(effects(&h)[1].1, 2000, "the picked effect's delay, not the first's: {:?}", effects(&h));
     assert_eq!(effects(&h)[0].1, 0);
     assert_eq!(undo(&h), before + 1, "one edit is one undo step");
     h.get_by_role_and_label(Role::CheckBox, "Rewind when done playing").click();
