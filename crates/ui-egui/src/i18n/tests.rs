@@ -209,6 +209,28 @@ fn embedded_catalogs_parse_cleanly() {
     }
 }
 
+/// The question the unsaved-changes dialog asks when the app quits or a presentation closes comes
+/// from the craft framework, so only the shared catalog can translate it: a language without those
+/// rows shows the first line of the quit dialog in English. Skipped without `CRAFT_I18N_DIR`.
+#[test]
+fn every_offered_language_translates_the_unsaved_changes_question() {
+    if CRAFT_I18N.is_empty() {
+        eprintln!("skipped: built without craft-i18n (CRAFT_I18N_DIR); the interface is English only");
+        return;
+    }
+    let questions = [
+        "Do you want to save the changes you made to \u{201c}{name}\u{201d} before closing?",
+        "Do you want to save the changes you made to \u{201c}{name}\u{201d} before quitting?",
+        "Revert \u{201c}{name}\u{201d} to the last saved version? Your changes will be lost.",
+    ];
+    for lang in Lang::all().filter(|l| l.code() != "en") {
+        for q in questions {
+            assert!(has(lang, q), "{} has no translation for {q:?}", lang.code());
+            assert!(tr(lang, q).contains("{name}"), "{} lost the {{name}} placeholder in {q:?}", lang.code());
+        }
+    }
+}
+
 /// A French catalog for the tests, in craft-i18n's format. Exact wording and plural forms are
 /// checked here, so a wording change in craft-i18n never fails a pin bump.
 const FR: &str = "@id\tlanguage.name\tFrançais
