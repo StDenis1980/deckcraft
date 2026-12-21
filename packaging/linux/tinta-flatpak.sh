@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Tinta Office Flatpak: the bundle manifest under this build's app id, and the single-file bundle.
 #
-#   packaging/linux/tinta-flatpak.sh generate            write flatpak/<brand id>.bundle.yml
+#   packaging/linux/tinta-flatpak.sh generate            write flatpak/<brand id>.bundle.yaml
 #   packaging/linux/tinta-flatpak.sh check               fail if that file is out of date
 #   packaging/linux/tinta-flatpak.sh bundle [--no-test] [--oci] [TARBALL]
 #                                                        $DIST/<slug>-<version>-linux-<arch>.flatpak
@@ -42,7 +42,7 @@ UPSTREAM_REPO="storytold/$APP_BIN"
 . "$HERE/tinta-brand.sh"
 
 UPSTREAM_MANIFEST="$HERE/flatpak/$UPSTREAM_ID.bundle.yml"
-MANIFEST="$HERE/flatpak/$BRAND_ID.bundle.yml"
+MANIFEST="$HERE/flatpak/$BRAND_ID.bundle.yaml"
 FLATHUB=https://dl.flathub.org/repo/flathub.flatpakrepo
 ARTCRAFT_GRANT='--filesystem=xdg-data/ArtCraft/versions:ro'
 
