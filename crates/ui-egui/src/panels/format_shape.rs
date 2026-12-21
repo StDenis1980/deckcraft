@@ -517,6 +517,22 @@ fn text_tab(app: &mut SlideApp, ui: &mut Ui, sh: &Shape) {
         if let Some(anchor) = choice_buttons(ui, "Vertical alignment", anchor, &[("Top", "top"), ("Middle", "middle"), ("Bottom", "bottom")]) {
             run(app, "format.anchor", json!({"anchor": anchor}));
         }
+        let direction = match body.vert {
+            Some(deckcraft_model::text::TextDir::Vertical) => "rotate90",
+            Some(deckcraft_model::text::TextDir::Vertical270) => "rotate270",
+            Some(deckcraft_model::text::TextDir::Stacked) => "stacked",
+            Some(deckcraft_model::text::TextDir::Horizontal) | None => "horizontal",
+            // East Asian and Mongolian directions the pane has no entry for: shown as they are stored.
+            Some(_) => "other",
+        };
+        let mut directions =
+            vec![("Horizontal", "horizontal"), ("Rotate all text 90°", "rotate90"), ("Rotate all text 270°", "rotate270"), ("Stacked", "stacked")];
+        if direction == "other" {
+            directions.push(("Other", "other"));
+        }
+        if let Some(dir) = select(ui, "Text direction", direction, &directions).filter(|dir| dir != "other") {
+            run(app, "format.direction", json!({"dir": dir}));
+        }
         let autofit = match body.autofit {
             Some(AutoFit::Shrink { .. }) => "shrink",
             Some(AutoFit::Shape) => "resize",
@@ -590,6 +606,19 @@ fn picture_tab(app: &mut SlideApp, ui: &mut Ui, sh: &Shape) {
     });
     for params in adjusts {
         run(app, "picture.adjust", params);
+    }
+    // The picture's crop, as a share of the picture each side hides.
+    let crop = fill.crop;
+    let mut crops = Vec::new();
+    Section::fixed(Word::plain(tl!("Crop"))).id_salt((sh.id.0, "crop")).show(ui, |ui, _| {
+        for (label, key, value) in [("Left", "left", crop[0]), ("Right", "right", crop[2]), ("Top", "top", crop[1]), ("Bottom", "bottom", crop[3])] {
+            if let Some(percent) = number(ui, label, value * 100.0, 1.0, UnitKind::Percent) {
+                crops.push(json!({key: (percent / 100.0).clamp(0.0, 0.95)}));
+            }
+        }
+    });
+    for params in crops {
+        run(app, "picture.crop", params);
     }
     if Button::new(Word::plain(tl!("Reset Picture"))).show(ui).clicked() {
         run(app, "picture.reset", json!({}));

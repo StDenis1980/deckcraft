@@ -35,6 +35,7 @@ pub(super) fn tab(app: &mut SlideApp, ui: &mut Ui, sh: &deckcraft_model::Shape, 
     let lengths = LengthUnits::new(UnitKind::Points, shown, 96.0);
     let (base_w, base_h) = *app.format_pane.scale_base.entry((uid, sh.id.0)).or_insert((x.w, x.h));
     let locked = app.format_pane.lock_aspect;
+    let all_locked = selected.iter().all(|shape| shape.locked);
 
     Section::fixed(Word::plain(tl!("Size"))).id_salt((uid, sh.id.0, "size")).show(ui, |ui, _| {
         for (label, value, key) in [("Height", x.h, "h"), ("Width", x.w, "w")] {
@@ -76,6 +77,12 @@ pub(super) fn tab(app: &mut SlideApp, ui: &mut Ui, sh: &deckcraft_model::Shape, 
             if let Some(value) = number(ui, label, value, Some(lengths), UnitKind::Points, true) {
                 run(app, "shape.move", json!({key: value - offset}));
             }
+        }
+    });
+    Section::fixed(Word::plain(tl!("Properties"))).id_salt((uid, sh.id.0, "properties")).show(ui, |ui, _| {
+        // A locked shape can still be selected and formatted, but not moved, resized or rotated; `shape.lock` also locks a group's members.
+        if let Some(on) = Checkbox::new(Bind::given(all_locked)).label(Word::plain(tl!("Locked"))).show(ui).events.committed() {
+            run(app, "shape.lock", json!({"locked": *on}));
         }
     });
     Section::fixed(Word::plain(tl!("Alt Text"))).id_salt((uid, sh.id.0, "altText")).show(ui, |ui, _| {
