@@ -196,7 +196,7 @@ Source: merged pull requests; not in a published build yet.
 - **B2 Animation Pane:** settings for the picked effect (#76) and change of type and effect through `animation.change` (#80).
 - **B3 chart data grid:** paste, copy, clear, remove rows and series, swap (#75); scatter charts edit their X values (#80). Not done: a range picker, an arbitrary X range.
 - **B4 Format Shape:** text direction, picture crop, locked (#74). "Do not rotate text" and overflow are skipped because the renderer ignores them.
-- **B5 macOS menu bar:** native menu bar from curated rows mapped to catalogue commands (#78). Not run on a Mac yet; keys shown are the catalogue defaults, not the user's rebindings.
+- **B5 macOS menu bar:** native menu bar from curated rows mapped to catalogue commands (#78). Tested on the MacBook on 2026-12-21: menus, shortcuts, the Window list, the quit dialog and the traffic lights passed; Redo moved to ⇧⌘Z and Replace to ⌥⌘F before the merge. Keys shown are the catalogue defaults, not the user's rebindings.
 - **B6 PDF export:** plain slide text as vector glyphs over the raster page (#73). Shapes, pictures, charts, tables and effect text stay raster; true vector shapes need a vector backend.
 - **Fonts:** substitutes for display, condensed and humanist families (#67), Google Fonts download with consent (#68) and the Download Missing Fonts dialog (#69).
 - Also merged: SVG-only pictures kept (#61), fuzz of the .pptx importer (#60), pt-BR interface (#66) and Portuguese starter text (#70), upstream sync (#77). GitHub Actions are enabled again (CI and Packaging lint only).
