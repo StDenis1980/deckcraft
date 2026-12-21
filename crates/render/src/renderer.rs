@@ -619,6 +619,9 @@ impl Renderer {
         st: &ShapeState,
         depth: usize,
     ) {
+        if self.skipped(f.opts.skip_shapes, s.id) {
+            return;
+        }
         let (geo, fades) = match self.paths.iter().find(|p| p.id == s.id) {
             Some(pm) => self.morphs.geometry(pm, s, w, h),
             None => (self.scaled_geometry(s, m, depth, w, h), Vec::new()),

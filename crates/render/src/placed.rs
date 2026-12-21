@@ -49,6 +49,29 @@ pub struct PlacedShape {
     pub rect: Rect,
     /// The shape's own action (Insert ▸ Action), not its text hyperlinks.
     pub link: Option<Hyperlink>,
+    /// The shape's outline and fill as plain paths in slide points, when a PDF export can draw them
+    /// as vector art instead of raster: see [`vector_shapes`].
+    pub vector: Option<Vec<VectorPath>>,
+    /// Slide-space box of everything the shape draws, line and effects included.
+    pub ink: Rect,
+}
+
+/// One filled and/or stroked path of a plain shape, in slide points.
+#[derive(Clone, Debug)]
+pub struct VectorPath {
+    pub path: kurbo::BezPath,
+    pub fill: Option<deckcraft_color::Rgba>,
+    pub even_odd: bool,
+    pub stroke: Option<VectorStroke>,
+}
+
+#[derive(Clone, Debug)]
+pub struct VectorStroke {
+    pub color: deckcraft_color::Rgba,
+    /// Width in points.
+    pub width: f64,
+    pub cap: deckcraft_model::style::LineCap,
+    pub join: deckcraft_model::style::LineJoin,
 }
 
 #[derive(Default)]
@@ -132,7 +155,15 @@ fn place(out: &mut Placed, rctx: &Ctx, fields: &SlideFields, s: &Shape, parent: 
         out.links.push(PlacedLink { rect, link: link.clone(), shape: s.id, text: false });
     }
     let me = if own {
-        out.shapes.push(PlacedShape { id: s.id, parent: group, is_group: matches!(s.kind, ShapeKind::Group { .. }), rect, link: s.click.clone() });
+        out.shapes.push(PlacedShape {
+            id: s.id,
+            parent: group,
+            is_group: matches!(s.kind, ShapeKind::Group { .. }),
+            rect,
+            link: s.click.clone(),
+            vector: None,
+            ink: rect,
+        });
         Some(out.shapes.len() - 1)
     } else {
         None
@@ -158,6 +189,11 @@ fn place(out: &mut Placed, rctx: &Ctx, fields: &SlideFields, s: &Shape, parent: 
         }
         ShapeKind::Chart(_) | ShapeKind::Ink { .. } => {}
         _ => {
+            if let Some(at) = me.filter(|_| group.is_none() && depth == 0 && matches!(s.kind, ShapeKind::Shape)) {
+                let (vector, ink) = vector_paths(rctx, s, m, x.w, x.h);
+                out.shapes[at].vector = vector;
+                out.shapes[at].ink = ink.unwrap_or(rect);
+            }
             let Some(body) = s.text.as_ref().filter(|b| !b.is_empty()) else { return };
             // Placed space is slide points, so `m` is also the shape's transform relative to them.
             let (tw, th, tm) = text_space(m, m, depth, x.w, x.h);
@@ -174,6 +210,84 @@ fn place(out: &mut Placed, rctx: &Ctx, fields: &SlideFields, s: &Shape, parent: 
             place_text(out, rctx, fields, s.id, s, body, tr, tm, own, vector);
         }
     }
+}
+
+/// A plain shape's paths in slide points, and the box it draws in (line and effects included).
+/// The paths are `None` unless the renderer draws the shape as nothing but a solid fill and a solid,
+/// undashed, single, centred line, with no effect, camera, arrowhead or placeholder prompt: what a
+/// PDF can hold as vector art and look the same.
+fn vector_paths(rctx: &Ctx, s: &Shape, m: Affine, w: f64, h: f64) -> (Option<Vec<VectorPath>>, Option<Rect>) {
+    use deckcraft_model::style::{Compound, Fill, Line, LineAlign, LineJoin};
+    let (fx, _) = resolve::effects(rctx, s);
+    let (fill, fill_ph) = resolve::fill(rctx, s);
+    let (line, line_ph) = resolve::line(rctx, s);
+    let reach = crate::extent::spill(Some(&line), fx.as_ref(), w, h);
+    let ink = m.transform_rect_bbox(Rect::new(0.0, 0.0, w, h).inflate(reach, reach));
+    let plain_fx = fx.as_ref().is_none_or(|e| e.is_empty());
+    let empty_ph = s.ph.is_some() && s.text.as_ref().is_none_or(TextBody::is_empty);
+    let line_on = line.fill.as_ref().is_some_and(|f| !f.is_none());
+    let fill_ok = fill.as_ref().is_none_or(|f| matches!(f, Fill::None | Fill::Solid { .. }));
+    let line_ok = !line_on
+        || (matches!(line.fill, Some(Fill::Solid { .. }))
+            && line.dash.as_ref().is_none_or(|d| d.pattern().is_empty())
+            && line.head.as_ref().is_none_or(|e| e.kind == "none")
+            && line.tail.as_ref().is_none_or(|e| e.kind == "none")
+            && line.compound.is_none_or(|c| c == Compound::Single)
+            && line.align.is_none_or(|a| a == LineAlign::Center));
+    if !plain_fx || empty_ph || !fill_ok || !line_ok || crate::camera_turn(rctx, s, w, h).is_some() || s.is_line() {
+        return (None, Some(ink));
+    }
+    let geo = shape_geometry(s, w, h);
+    if geo.is_open() || !geo.paths.iter().all(|p| p.path.is_finite()) || !ink.is_finite() || ink.width().max(ink.height()) > 20_000.0 {
+        return (None, Some(ink));
+    }
+    let line = match (&s.geom, line.join) {
+        (deckcraft_model::Geom::Preset { name, .. }, None) if deckcraft_geom::preset::mitred_by_default(name) => {
+            Line { join: Some(LineJoin::Miter), ..line }
+        }
+        _ => line,
+    };
+    let stroke = line_on.then(|| match &line.fill {
+        Some(Fill::Solid { color }) => Some(VectorStroke {
+            color: rctx.color(color, line_ph),
+            width: line.width.unwrap_or(0.75).max(0.0).max(0.2),
+            cap: line.cap.unwrap_or_default(),
+            join: line.join.unwrap_or_default(),
+        }),
+        _ => None,
+    });
+    let stroke = stroke.flatten();
+    let mut out = Vec::new();
+    for sp in &geo.paths {
+        let color = match (&fill, sp.fill) {
+            (Some(Fill::Solid { color }), mode) if mode != crate::FillMode::None => Some(crate::geometry::shade(rctx.color(color, fill_ph), mode)),
+            _ => None,
+        };
+        let stroked = if sp.stroke { stroke.clone() } else { None };
+        if color.is_none() && stroked.is_none() {
+            continue;
+        }
+        out.push(VectorPath { path: m * sp.path.clone(), fill: color.filter(|c| c.a > 0), even_odd: sp.even_odd, stroke: stroked });
+    }
+    (Some(out), Some(ink))
+}
+
+/// The indices into `placed.shapes` of the slide's own plain shapes a PDF export can draw as vector
+/// paths over the raster instead of in it. `vector_text` is [`vector_texts`]: a shape with text
+/// qualifies only when all of its text is vector too. The paths go over the whole raster, so a
+/// shape qualifies only if no shape drawn after it that stays in the raster reaches it.
+pub fn vector_shapes(placed: &Placed, vector_text: &[usize]) -> Vec<usize> {
+    let text_ok = |id: ShapeId| placed.texts.iter().enumerate().filter(|(_, t)| t.shape == id).all(|(i, _)| vector_text.contains(&i));
+    let mut ok = vec![false; placed.shapes.len()];
+    for i in (0..placed.shapes.len()).rev() {
+        let s = &placed.shapes[i];
+        if s.vector.is_none() || !text_ok(s.id) {
+            continue;
+        }
+        let reach = s.ink.inflate(2.0, 2.0);
+        ok[i] = !placed.shapes[i + 1..].iter().enumerate().any(|(k, o)| !o.is_group && !ok[i + 1 + k] && o.ink.intersect(reach).area() > 0.0);
+    }
+    ok.iter().enumerate().filter(|(_, v)| **v).map(|(i, _)| i).collect()
 }
 
 /// Whether a layout is plain filled text: glyphs of one solid colour with no outline, gradient, shadow

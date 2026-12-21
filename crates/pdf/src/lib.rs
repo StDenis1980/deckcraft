@@ -77,6 +77,9 @@ pub struct PdfOptions {
     /// of in the raster. Text with effects, gradients or outlines, text in groups, tables and charts,
     /// and the artwork stay raster.
     pub vector_text: bool,
+    /// Draw plain shapes (a solid fill and a solid line, no effects) as vector paths over the raster,
+    /// so their edges are sharp at any zoom. Pictures, gradients, effects and the rest stay raster.
+    pub vector_shapes: bool,
     /// Thin frame around each slide (notes/handouts).
     pub frame_slides: bool,
     /// Document title (defaults to the presentation title).
@@ -94,6 +97,7 @@ impl Default for PdfOptions {
             include_hidden: false,
             text_layer: true,
             vector_text: true,
+            vector_shapes: true,
             frame_slides: true,
             title: None,
             paper: (612.0, 792.0),
@@ -541,8 +545,10 @@ impl Exporter<'_> {
         // Plain texts drawn as vector glyphs below are left out of the content raster.
         let placed = deckcraft_render::place_slide_with(pres, i, &ropts);
         let vector: Vec<usize> = if self.opts.vector_text { deckcraft_render::vector_texts(&placed) } else { Vec::new() };
-        let vector_shapes: Vec<_> = vector.iter().map(|&n| placed.texts[n].shape).collect();
-        let content_opts = RenderOpts { skip_texts: &vector_shapes, ..ropts_copy(&ropts) };
+        let vector_text_ids: Vec<_> = vector.iter().map(|&n| placed.texts[n].shape).collect();
+        let shapes: Vec<usize> = if self.opts.vector_shapes { deckcraft_render::vector_shapes(&placed, &vector) } else { Vec::new() };
+        let vector_shape_ids: Vec<_> = shapes.iter().map(|&n| placed.shapes[n].id).collect();
+        let content_opts = RenderOpts { skip_texts: &vector_text_ids, skip_shapes: &vector_shape_ids, ..ropts_copy(&ropts) };
         let front = deckcraft_render::render_slide_part(pres, i, deckcraft_render::SlidePart::Content, &content_opts);
         let (w, h) = (back.width, back.height);
         if w > 0
@@ -577,6 +583,11 @@ impl Exporter<'_> {
             }
         }
         let view = Affine::translate((b.x0, b.y0)) * Affine::scale(k);
+        for &n in &shapes {
+            for vp in placed.shapes[n].vector.iter().flatten() {
+                vector_path(s, vp, view);
+            }
+        }
         for (n, pt) in placed.texts.iter().enumerate() {
             if vector.contains(&n) {
                 self.text_layer(s, pt, view, true)?;
@@ -806,6 +817,39 @@ fn glyph_text_ranges(text: &str, chars: (usize, usize), cells: &[(usize, char)],
     heads.dedup();
     let end = |ci: usize| heads.get(heads.partition_point(|&h| h <= ci)).copied().unwrap_or(chars.1);
     (0..n).map(|gi| cells.get(gi).map_or(text.len()..text.len(), |&(ci, _)| byte(ci)..byte(end(ci)))).collect()
+}
+
+/// A plain shape's fill and line drawn as PDF paths; `view` maps slide points to page points.
+fn vector_path(s: &mut Surface, vp: &deckcraft_render::VectorPath, view: Affine) {
+    use deckcraft_model::style::{LineCap, LineJoin};
+    let Some(path) = to_path(&(view * vp.path.clone())) else { return };
+    let unit = |a: u8| NormalizedF32::new(f32::from(a) / 255.0).unwrap_or(NormalizedF32::ONE);
+    let scale = view.as_coeffs()[0].abs();
+    s.set_fill(vp.fill.map(|c| Fill {
+        paint: krilla::color::rgb::Color::new(c.r, c.g, c.b).into(),
+        opacity: unit(c.a),
+        rule: if vp.even_odd { krilla::paint::FillRule::EvenOdd } else { krilla::paint::FillRule::NonZero },
+    }));
+    s.set_stroke(vp.stroke.as_ref().map(|st| krilla::paint::Stroke {
+        paint: krilla::color::rgb::Color::new(st.color.r, st.color.g, st.color.b).into(),
+        width: (st.width * scale) as f32,
+        miter_limit: 8.0,
+        line_cap: match st.cap {
+            LineCap::Flat => krilla::paint::LineCap::Butt,
+            LineCap::Round => krilla::paint::LineCap::Round,
+            LineCap::Square => krilla::paint::LineCap::Square,
+        },
+        line_join: match st.join {
+            LineJoin::Round => krilla::paint::LineJoin::Round,
+            LineJoin::Bevel => krilla::paint::LineJoin::Bevel,
+            LineJoin::Miter => krilla::paint::LineJoin::Miter,
+        },
+        opacity: unit(st.color.a),
+        dash: None,
+    }));
+    s.draw_path(&path);
+    s.set_fill(None);
+    s.set_stroke(None);
 }
 
 fn to_path(bp: &kurbo::BezPath) -> Option<krilla::geom::Path> {
