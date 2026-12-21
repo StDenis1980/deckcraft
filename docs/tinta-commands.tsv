@@ -69,6 +69,7 @@ file.close	reads_document
 file.errorReports	network,reads_document
 file.export	reads_document,writes_disk
 file.info	reads_document
+file.list	reads_document
 file.new	reads_document
 file.open	reads_disk,reads_document
 file.openBytes	reads_document

@@ -10,6 +10,7 @@ workspace = true
 
 [dependencies]
 deckcraft-brand = { workspace = true }
+craft-audio = { workspace = true, features = ["flac-decode"] }
 craft-pptx.workspace = true
 craft-opc.workspace = true
 craft-xml.workspace = true
@@ -21,6 +22,7 @@ deckcraft-color = { workspace = true }
 thiserror = { workspace = true }
 
 [dev-dependencies]
+craft-audio = { workspace = true, features = ["flac-encode"] }
 deckcraft-engine = { workspace = true }
 serde_json = { workspace = true }
 deckcraft-color = { workspace = true }
