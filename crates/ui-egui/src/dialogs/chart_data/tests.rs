@@ -233,3 +233,101 @@ fn chart_data_automation_refusal_keeps_the_draft_and_cancel_discards_the_replace
     press(&mut h, "Cancel");
     assert_eq!(active_values(&h), ORIGINAL);
 }
+
+/// Tinta Office: the chart data sheet's clipboard, removal and Switch Row/Column helpers.
+mod tinta_sheet {
+    use super::super::*;
+    use serde_json::json;
+
+    fn sheet() -> Vec<Vec<String>> {
+        [["", "Sales", "Costs"], ["Q1", "10", "4"], ["Q2", "12", "5"], ["Q3", "9", "6"]]
+            .iter()
+            .map(|r| r.iter().map(|c| (*c).to_owned()).collect())
+            .collect()
+    }
+
+    fn block(rows: (usize, usize), columns: (usize, usize)) -> Vec<Block> {
+        vec![Block { rows, columns }]
+    }
+
+    #[test]
+    fn a_pasted_block_lands_at_the_cell_and_grows_the_sheet() {
+        let mut cells = sheet();
+        assert!(paste(&mut cells, (3, 1), "7\t8\t9\n1\t2\t3\n"));
+        assert_eq!(cells[3][1..], ["7", "8", "9"], "overwrites from the active cell, growing a column");
+        assert_eq!(cells[4][1..], ["1", "2", "3"], "and a row");
+        assert!(cells.iter().all(|r| r.len() == cells[0].len()), "every row stays as wide as the sheet");
+        assert_eq!(cells[1][1], "10", "cells outside the block stay");
+        assert!(!paste(&mut cells, (3, 1), "7"), "the same text again changes nothing");
+    }
+
+    #[test]
+    fn a_huge_paste_stops_at_the_limits() {
+        let mut cells = sheet();
+        let wide = vec!["x"; 300].join("\t");
+        let text = vec![wide; 3000].join("\n");
+        paste(&mut cells, (0, 0), &text);
+        assert!(cells.len() <= MAX_ROWS && cells.iter().all(|r| r.len() <= MAX_COLUMNS));
+    }
+
+    #[test]
+    fn copy_and_clear_cover_the_selected_cells() {
+        let mut cells = sheet();
+        let b = block((1, 2), (1, 2));
+        assert_eq!(copy_text(&cells, &b), "10\t4\n12\t5");
+        assert!(clear(&mut cells, &b));
+        assert_eq!(copy_text(&cells, &b), "\t\n\t");
+        assert_eq!(cells[3][1], "9", "outside the selection nothing is cleared");
+    }
+
+    #[test]
+    fn rows_and_series_go_but_the_headers_stay() {
+        let mut cells = sheet();
+        assert!(!remove_rows(&mut cells, &block((0, 0), (0, 2))), "the series-name row is not removable");
+        assert!(remove_rows(&mut cells, &block((1, 2), (0, 0))));
+        assert_eq!(cells.len(), 2);
+        assert_eq!(cells[1][0], "Q3");
+        let mut cells = sheet();
+        assert!(!remove_series(&mut cells, &block((0, 3), (0, 0))), "the category column is not removable");
+        assert!(remove_series(&mut cells, &block((0, 0), (1, 1))));
+        assert_eq!(cells[0], ["", "Costs"]);
+    }
+
+    #[test]
+    fn switching_row_and_column_twice_gives_the_sheet_back() {
+        let cells = sheet();
+        let swapped = transpose(&cells);
+        assert_eq!((swapped.len(), swapped[0].len()), (3, 4));
+        assert_eq!(swapped[1], ["Sales", "10", "12", "9"]);
+        assert_eq!(transpose(&swapped), cells);
+    }
+
+    #[test]
+    fn switch_row_column_in_the_dialog_swaps_the_charts_series_and_categories() {
+        use egui_kittest::kittest::Queryable;
+        let mut session = deckcraft_engine::Session::with_new();
+        session.execute("slide.new", &json!({"layout": "blank"})).unwrap();
+        session.execute("insert.chart", &json!({})).unwrap();
+        let mut h = crate::test_harness::harness(session, crate::Services::default());
+        h.run_steps(3);
+        let chart = |h: &egui_kittest::Harness<'_, crate::SlideApp>| {
+            let doc = &h.state().session.active().unwrap().doc;
+            let slide = &doc.slides[h.state().session.active().unwrap().selection.slide];
+            slide.shapes.iter().find_map(|s| match &s.kind {
+                deckcraft_model::ShapeKind::Chart(c) => Some((c.categories.len(), c.series.len())),
+                _ => None,
+            })
+        };
+        let (categories, series) = chart(&h).expect("a chart");
+        assert!(categories != series, "the sample chart is not square: {categories}x{series}");
+        let ctx = h.ctx.clone();
+        crate::dialogs::control(h.state_mut(), &ctx, "ui.dialog.open", &json!({"id": "chartData"})).unwrap().unwrap();
+        h.run_steps(3);
+        h.get_by_label("Switch Row/Column").click();
+        h.run_steps(3);
+        let ctx = h.ctx.clone();
+        crate::dialogs::control(h.state_mut(), &ctx, "ui.dialog.confirm", &json!({"dialog": "top"})).unwrap().unwrap();
+        h.run_steps(3);
+        assert_eq!(chart(&h), Some((series, categories)), "rows and columns traded places");
+    }
+}

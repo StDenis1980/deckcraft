@@ -357,3 +357,77 @@ fn typed_picture_values_apply_to_every_selected_picture_once() -> TestResult {
     }
     Ok(())
 }
+
+fn picture_pane() -> TestResult<(Harness<'static, SlideApp>, u32)> {
+    let mut session = Session::with_new();
+    session.execute("slide.new", &json!({"layout": "blank"}))?;
+    let result = session.execute("insert.picture", &json!({"data": picture_data(), "name": "generated.png"}))?;
+    let id = u32::try_from(result["id"].as_u64().ok_or("no id")?)?;
+    session.execute("edit.select", &json!({"ids": [id]}))?;
+    let mut h = pane(session);
+    h.state_mut().ui.format_tab = "picture".into();
+    h.run_steps(3);
+    Ok((h, id))
+}
+
+fn crop_of(h: &Harness<'_, SlideApp>, id: u32) -> TestResult<[f64; 4]> {
+    let shape = h.state().session.active().ok_or("no document")?.shape(ShapeId(id)).ok_or("no shape")?;
+    let ShapeKind::Picture { fill } = &shape.kind else { return Err("not a picture".into()) };
+    Ok(fill.crop)
+}
+
+#[test]
+fn the_picture_tab_crops_each_side_and_shows_the_crop() -> TestResult {
+    let (mut h, id) = picture_pane()?;
+    // The first side's own edit: the other three stay.
+    h.get_by_role_and_label(Role::SpinButton, "Left").click();
+    h.run_steps(2);
+    h.get_by_role_and_label(Role::SpinButton, "Left").type_text("10");
+    h.key_press(egui::Key::Enter);
+    h.run_steps(3);
+    let crop = crop_of(&h, id)?;
+    assert!((crop[0] - 0.1).abs() < 1e-6 && crop[1] == 0.0 && crop[2] == 0.0 && crop[3] == 0.0, "{crop:?}");
+    // A crop made elsewhere shows in the pane.
+    h.state_mut().session.execute("picture.crop", &json!({"bottom": 0.25}))?;
+    h.run_steps(3);
+    let shown = h.get_by_role_and_label(Role::SpinButton, "Bottom").accesskit_node().numeric_value().ok_or("no value")?;
+    assert!((shown - 25.0).abs() < 1e-6, "{shown}");
+    Ok(())
+}
+
+#[test]
+fn the_locked_box_follows_and_sets_the_selection_lock() -> TestResult {
+    let mut session = Session::with_new();
+    session.execute("slide.new", &json!({"layout": "blank"}))?;
+    let id = rectangle(&mut session)?;
+    session.execute("edit.select", &json!({"ids": [id]}))?;
+    let mut h = pane(session);
+    h.state_mut().ui.format_tab = "size".into();
+    h.run_steps(3);
+    let locked = |h: &Harness<'_, SlideApp>| h.state().session.active().and_then(|s| s.shape(ShapeId(id)).map(|sh| sh.locked));
+    assert_eq!(locked(&h), Some(false));
+    h.get_by_role_and_label(Role::CheckBox, "Locked").click();
+    h.run_steps(3);
+    assert_eq!(locked(&h), Some(true));
+    assert_eq!(h.get_by_role_and_label(Role::CheckBox, "Locked").accesskit_node().toggled(), Some(Toggled::True));
+    Ok(())
+}
+
+#[test]
+fn text_direction_in_the_text_tab_turns_the_text() -> TestResult {
+    let mut session = Session::with_new();
+    session.execute("slide.new", &json!({"layout": "blank"}))?;
+    let id = rectangle(&mut session)?;
+    session.execute("edit.select", &json!({"ids": [id]}))?;
+    session.execute("shape.text", &json!({"text": "Turned"})).ok();
+    let mut h = pane(session);
+    h.state_mut().ui.format_tab = "text".into();
+    h.run_steps(3);
+    h.get_by_role_and_label(Role::ComboBox, "Text direction").click();
+    h.run_steps(3);
+    h.get_by_label("Rotate all text 90°").click();
+    h.run_steps(3);
+    let vert = h.state().session.active().and_then(|s| s.shape(ShapeId(id))).and_then(|sh| sh.text.as_ref().and_then(|t| t.body.vert));
+    assert_eq!(vert, Some(deckcraft_model::text::TextDir::Vertical));
+    Ok(())
+}

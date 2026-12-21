@@ -29,8 +29,10 @@ fn deck(n: usize) -> Presentation {
     p
 }
 
+/// The options most tests export with: all of a slide in the raster, which is what they inspect.
+/// Vector text has its own test.
 fn opts(layout: PageLayout) -> PdfOptions {
-    PdfOptions { layout, dpi: 48.0, ..Default::default() }
+    PdfOptions { layout, dpi: 48.0, vector_text: false, ..Default::default() }
 }
 
 #[cfg_attr(target_arch = "wasm32", wasm_bindgen_test::wasm_bindgen_test)]
@@ -784,4 +786,67 @@ fn huge_paper_and_long_notes_export_in_bounded_work() {
     Arc::make_mut(&mut p.slides[0]).notes = TextBody::from_text(&"ab ".repeat(20_000));
     let bytes = export(&p, &opts(PageLayout::Notes)).expect("export");
     assert!(bytes.starts_with(b"%PDF-"));
+}
+
+/// How many images page `index` draws: the backdrop raster and, when something is left in the
+/// content raster, a second one.
+fn page_images(bytes: &[u8], index: usize) -> usize {
+    use hayro_syntax::object::Dict;
+    let pdf = hayro_syntax::Pdf::new(bytes.to_vec()).expect("pdf");
+    let page = &pdf.pages()[index];
+    page.raw().get::<Dict>(b"Resources").and_then(|r| r.get::<Dict>(b"XObject")).map_or(0, |x| x.keys().count())
+}
+
+#[cfg_attr(target_arch = "wasm32", wasm_bindgen_test::wasm_bindgen_test)]
+#[cfg_attr(not(target_arch = "wasm32"), test)]
+fn plain_slide_text_is_vector_glyphs_and_other_text_stays_in_the_raster() {
+    use deckcraft_model::text::Run;
+    use deckcraft_model::{Shape, ShapeId, Xfrm};
+    let plain = || ubuntu_runs(vec![Run::new("Sharp at any zoom")]);
+    let images = |p: &Presentation, vector_text: bool| {
+        let bytes = export(p, &PdfOptions { vector_text, ..opts(PageLayout::Slides) }).expect("export");
+        (page_images(&bytes, 0), page_text(&bytes, 0))
+    };
+
+    let p = deck_with_body(1, plain());
+    let (raster, raster_text) = images(&p, false);
+    let (vector, vector_text) = images(&p, true);
+    assert!(vector < raster, "the content raster is gone: {vector} images instead of {raster}");
+    assert!(vector_text.contains("Sharp at any zoom") && raster_text.contains("Sharp at any zoom"), "the text stays text: {vector_text:?}");
+
+    // Vector text is text even where the invisible text layer is off, and a deck of such slides
+    // shares one backdrop raster and has nothing else.
+    let bytes = export(&p, &PdfOptions { text_layer: false, vector_text: true, ..opts(PageLayout::Slides) }).expect("export");
+    assert!(page_text(&bytes, 0).contains("Sharp at any zoom"));
+    let bytes = export(&deck(3), &PdfOptions { vector_text: true, ..opts(PageLayout::Slides) }).expect("export");
+    assert!((0..3).all(|n| page_images(&bytes, n) == 1), "one backdrop per page, no content raster");
+
+    // A shadow is drawn by the renderer: that text stays in the raster.
+    let mut shadowed = plain();
+    shadowed.paragraphs[0].runs[0].props.shadow = Some(deckcraft_model::style::Shadow {
+        color: deckcraft_model::ColorRef::rgb(deckcraft_model::Rgba::BLACK),
+        blur: 2.0,
+        dist: 3.0,
+        dir: 45.0,
+        inner: false,
+        sx: 1.0,
+        sy: 1.0,
+        kx: 0.0,
+        ky: 0.0,
+        align: String::new(),
+        rotate_with_shape: true,
+    });
+    let (n, _) = images(&deck_with_body(1, shadowed), true);
+    assert_eq!(n, raster, "text with a shadow keeps its raster");
+
+    // A shape drawn after the text and over it would hide it in the raster, so the text stays there.
+    let mut covered = deck_with_body(1, plain());
+    Arc::make_mut(&mut covered.slides[0]).shapes.push(Shape {
+        id: ShapeId(9002),
+        xfrm: Some(Xfrm::new(20.0, 20.0, 400.0, 100.0)),
+        fill: Some(deckcraft_model::style::Fill::solid(deckcraft_model::ColorRef::rgb(deckcraft_model::Rgba::BLACK))),
+        ..Default::default()
+    });
+    let (n, _) = images(&covered, true);
+    assert!(n >= raster, "text under a later shape keeps its raster: {n} images");
 }

@@ -89,6 +89,121 @@ fn apply_grid_draft(fields: &DialogFields, cells: &mut [Vec<String>]) {
     }
 }
 
+/// The most rows and columns a pasted block can grow the sheet to.
+const MAX_ROWS: usize = 1000;
+const MAX_COLUMNS: usize = 100;
+
+/// A rectangle of cells: rows and columns, both inclusive, in sheet order.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+struct Block {
+    rows: (usize, usize),
+    columns: (usize, usize),
+}
+
+impl Block {
+    /// The blocks the selection covers.
+    fn of(selection: &craft::behavior::CellSelection<u32>) -> Vec<Block> {
+        selection
+            .ranges()
+            .iter()
+            .map(|r| Block {
+                rows: (r.first.min(r.last) as usize, r.first.max(r.last) as usize),
+                columns: (r.columns.start as usize, r.columns.end.saturating_sub(1).max(r.columns.start) as usize),
+            })
+            .collect()
+    }
+}
+
+/// The text of `blocks`' first block, tab between cells and a line break between rows: what a
+/// spreadsheet copies and pastes.
+fn copy_text(cells: &[Vec<String>], blocks: &[Block]) -> String {
+    let Some(b) = blocks.first() else { return String::new() };
+    (b.rows.0..=b.rows.1)
+        .map(|r| {
+            (b.columns.0..=b.columns.1).map(|c| cells.get(r).and_then(|row| row.get(c)).map_or("", String::as_str)).collect::<Vec<_>>().join("\t")
+        })
+        .collect::<Vec<_>>()
+        .join("\n")
+}
+
+/// Empties every selected cell.
+fn clear(cells: &mut [Vec<String>], blocks: &[Block]) -> bool {
+    let mut changed = false;
+    for b in blocks {
+        for row in cells.iter_mut().take(b.rows.1 + 1).skip(b.rows.0) {
+            for cell in row.iter_mut().take(b.columns.1 + 1).skip(b.columns.0) {
+                changed |= !cell.is_empty();
+                cell.clear();
+            }
+        }
+    }
+    changed
+}
+
+/// Writes pasted `text` (tab-separated cells, one row per line) with its top-left cell at (`row`,
+/// `column`), growing the sheet as needed up to [`MAX_ROWS`] by [`MAX_COLUMNS`]. Whether any cell changed.
+fn paste(cells: &mut Vec<Vec<String>>, (row, column): (usize, usize), text: &str) -> bool {
+    let mut changed = false;
+    let lines: Vec<&str> = text.lines().collect();
+    for (dr, line) in lines.iter().enumerate() {
+        let r = row + dr;
+        if r >= MAX_ROWS {
+            break;
+        }
+        for (dc, value) in line.split('\t').enumerate() {
+            let c = column + dc;
+            if c >= MAX_COLUMNS {
+                break;
+            }
+            let width = cells.iter().map(Vec::len).max().unwrap_or(0).max(c + 1);
+            while cells.len() <= r {
+                cells.push(vec![String::new(); width]);
+            }
+            for existing in cells.iter_mut() {
+                existing.resize(width, String::new());
+            }
+            let value = value.trim();
+            changed |= cells[r][c] != value;
+            cells[r][c] = value.to_owned();
+        }
+    }
+    changed
+}
+
+/// Removes the rows the selection touches (not the first, which holds the series names).
+fn remove_rows(cells: &mut Vec<Vec<String>>, blocks: &[Block]) -> bool {
+    let before = cells.len();
+    let gone = |r: usize| r > 0 && blocks.iter().any(|b| (b.rows.0..=b.rows.1).contains(&r));
+    let mut at = 0;
+    cells.retain(|_| {
+        at += 1;
+        !gone(at - 1)
+    });
+    cells.len() != before
+}
+
+/// Removes the series (columns) the selection touches (not the first, which holds the categories).
+fn remove_series(cells: &mut [Vec<String>], blocks: &[Block]) -> bool {
+    let gone = |c: usize| c > 0 && blocks.iter().any(|b| (b.columns.0..=b.columns.1).contains(&c));
+    let mut changed = false;
+    for row in cells {
+        let before = row.len();
+        let mut at = 0;
+        row.retain(|_| {
+            at += 1;
+            !gone(at - 1)
+        });
+        changed |= row.len() != before;
+    }
+    changed
+}
+
+/// Swaps rows and columns: the categories become the series and the other way round.
+fn transpose(cells: &[Vec<String>]) -> Vec<Vec<String>> {
+    let width = cells.iter().map(Vec::len).max().unwrap_or(0);
+    (0..width).map(|c| cells.iter().map(|row| row.get(c).cloned().unwrap_or_default()).collect()).collect()
+}
+
 struct ChartGrid {
     cells: Vec<Vec<String>>,
     rows: LineIndex,
@@ -182,6 +297,20 @@ pub(crate) fn open(app: &crate::SlideApp, ctx: &egui::Context, _params: &Value) 
                     .headings(false)
                     .natural_height(true)
                     .show_sheet(ui);
+                let blocks = Block::of(&editor.grid.selection);
+                let active = editor.grid.selection.active().map(|a| (a.row as usize, a.column as usize));
+                for edit in &out.edits {
+                    match edit {
+                        GridEdit::Clear => changed |= clear(&mut model.cells, &blocks),
+                        GridEdit::Copy => ui.ctx().copy_text(copy_text(&model.cells, &blocks)),
+                        GridEdit::Cut => {
+                            ui.ctx().copy_text(copy_text(&model.cells, &blocks));
+                            changed |= clear(&mut model.cells, &blocks);
+                        }
+                        GridEdit::Paste(text) => changed |= active.is_some_and(|at| paste(&mut model.cells, at, text)),
+                        _ => {}
+                    }
+                }
                 if let Some(edit) = &out.committed
                     && let Some(cell) = model.cells.get_mut(edit.cell.row as usize).and_then(|row| row.get_mut(edit.cell.column as usize))
                 {
@@ -201,6 +330,16 @@ pub(crate) fn open(app: &crate::SlideApp, ctx: &egui::Context, _params: &Value) 
                         for row in &mut model.cells {
                             row.push(String::new());
                         }
+                    }
+                    if clicked(&Button::new(Word::plain(tl!("− Row"))).show(ui)) {
+                        changed |= remove_rows(&mut model.cells, &blocks);
+                    }
+                    if clicked(&Button::new(Word::plain(tl!("− Series"))).show(ui)) {
+                        changed |= remove_series(&mut model.cells, &blocks);
+                    }
+                    if clicked(&Button::new(Word::plain(tl!("Switch Row/Column"))).show(ui)) {
+                        model.cells = transpose(&model.cells);
+                        changed = true;
                     }
                 });
                 if changed {
