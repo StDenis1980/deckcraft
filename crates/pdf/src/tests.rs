@@ -930,3 +930,79 @@ fn plain_pictures_are_embedded_images_and_the_rest_stays_in_the_raster() {
     Arc::make_mut(&mut b.slides[0]).shapes = vec![bordered.clone(), Shape { id: ShapeId(9004), ..bordered }];
     assert_eq!(images(&b, true), images(&b, false));
 }
+
+/// The RGB fill colours page `index` sets, in order.
+fn fill_colours(bytes: &[u8], index: usize) -> Vec<[f32; 3]> {
+    use hayro_syntax::content::ops::TypedInstruction;
+    let pdf = hayro_syntax::Pdf::new(bytes.to_vec()).expect("pdf");
+    let mut out = Vec::new();
+    let mut ops = pdf.pages()[index].typed_operations();
+    while let Some(op) = ops.next() {
+        if let TypedInstruction::NonStrokeColorDeviceRgb(c) = op {
+            out.push([c.0.as_f32(), c.1.as_f32(), c.2.as_f32()]);
+        }
+    }
+    out
+}
+
+#[cfg_attr(target_arch = "wasm32", wasm_bindgen_test::wasm_bindgen_test)]
+#[cfg_attr(not(target_arch = "wasm32"), test)]
+fn grayscale_turns_vector_colours_grey() {
+    use deckcraft_model::style::Fill;
+    use deckcraft_model::{ColorRef, Rgba, Shape, ShapeId, Xfrm};
+    let mut p = deck(1);
+    Arc::make_mut(&mut p.slides[0]).shapes = vec![Shape {
+        id: ShapeId(9001),
+        xfrm: Some(Xfrm::new(40.0, 40.0, 200.0, 120.0)),
+        fill: Some(Fill::solid(ColorRef::rgb(Rgba::rgb(30, 90, 200)))),
+        ..Default::default()
+    }];
+    let colours = |grayscale: bool| {
+        let bytes = export(&p, &PdfOptions { vector_shapes: true, grayscale, ..opts(PageLayout::Slides) }).expect("export");
+        fill_colours(&bytes, 0)
+    };
+    let grey = |c: &[f32; 3]| (c[0] - c[1]).abs() < 1e-4 && (c[1] - c[2]).abs() < 1e-4;
+    assert!(colours(false).iter().any(|c| !grey(c)), "the blue shape is coloured");
+    let printed = colours(true);
+    assert!(!printed.is_empty() && printed.iter().all(grey), "every colour is a grey: {printed:?}");
+}
+
+#[cfg_attr(target_arch = "wasm32", wasm_bindgen_test::wasm_bindgen_test)]
+#[cfg_attr(not(target_arch = "wasm32"), test)]
+fn jpeg_component_count_is_read_from_the_frame_header() {
+    // SOI, an APP0 segment of 4 bytes of payload, then a baseline frame header with `n` components.
+    let jpeg = |marker: u8, n: u8| {
+        let mut b = vec![0xFF, 0xD8, 0xFF, 0xE0, 0x00, 0x06, b'J', b'F', b'I', b'F', 0xFF, marker, 0x00, 0x11, 8, 0, 4, 0, 4, n];
+        b.extend([0u8; 12]);
+        b
+    };
+    assert_eq!(super::jpeg_components(&jpeg(0xC0, 3)), Some(3), "baseline");
+    assert_eq!(super::jpeg_components(&jpeg(0xC2, 1)), Some(1), "progressive");
+    assert_eq!(super::jpeg_components(&jpeg(0xC0, 4)), Some(4), "CMYK is left to the pixel path");
+    assert_eq!(super::jpeg_components(b"\x89PNG\r\n\x1a\n"), None);
+    assert_eq!(super::jpeg_components(&[0xFF, 0xD8]), None);
+}
+
+#[cfg_attr(target_arch = "wasm32", wasm_bindgen_test::wasm_bindgen_test)]
+#[cfg_attr(not(target_arch = "wasm32"), test)]
+fn embedding_a_jpeg_drops_exif_but_keeps_the_colour_profile_and_the_image() {
+    let segment = |marker: u8, body: &[u8]| {
+        let mut b = vec![0xFF, marker];
+        b.extend(((body.len() + 2) as u16).to_be_bytes());
+        b.extend_from_slice(body);
+        b
+    };
+    let mut jpeg = vec![0xFF, 0xD8];
+    jpeg.extend(segment(0xE1, b"Exif\0\0GPSLatitude"));
+    jpeg.extend(segment(0xE2, b"ICC_PROFILE\0data"));
+    jpeg.extend(segment(0xFE, b"a comment"));
+    jpeg.extend(segment(0xC0, &[8, 0, 4, 0, 4, 3, 1, 0x22, 0, 2, 0x11, 1, 3, 0x11, 1]));
+    jpeg.extend(segment(0xDA, &[3, 1, 0, 2, 0x11, 3, 0x11, 0, 63, 0]));
+    jpeg.extend([0x12, 0x34, 0xFF, 0xD9]);
+    let out = super::strip_jpeg_metadata(&jpeg);
+    let has = |needle: &[u8]| out.windows(needle.len()).any(|w| w == needle);
+    assert!(!has(b"GPSLatitude") && !has(b"a comment"), "metadata is gone");
+    assert!(has(b"ICC_PROFILE"), "the colour profile stays");
+    assert!(out.ends_with(&[0x12, 0x34, 0xFF, 0xD9]), "the scan is unchanged");
+    assert!(out.len() < jpeg.len());
+}

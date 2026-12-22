@@ -200,6 +200,8 @@ pub struct Backstage {
     pub print_hidden: bool,
     /// Draws a frame around slides in printed output.
     pub print_frame: bool,
+    /// Print in shades of grey.
+    pub print_grayscale: bool,
     /// Notes and handouts: a paper id from [`deckcraft_engine::cmd::file::PAPERS`] and its orientation.
     pub print_paper: &'static str,
     /// Uses landscape paper for notes and handouts.
@@ -236,6 +238,7 @@ impl Backstage {
             print_layout: "slides",
             print_hidden: false,
             print_frame: true,
+            print_grayscale: false,
             print_paper: "letter",
             print_landscape: false,
             preview_page: 0,

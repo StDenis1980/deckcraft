@@ -57,6 +57,7 @@ pub fn print_params(bs: &Backstage, slides: &[usize]) -> Value {
         "slides": slides,
         "includeHidden": true,
         "frame": bs.print_frame,
+        "grayscale": bs.print_grayscale,
         "paper": bs.print_paper,
         "orientation": if bs.print_landscape { "landscape" } else { "portrait" },
     })
@@ -139,6 +140,7 @@ pub(super) fn print(app: &mut SlideApp, ui: &mut Ui, _cx: &mut BodyCx<'_>, bs: &
             });
             range_changed |= Checkbox::new(Bind::bound(&mut bs.print_hidden)).label(tl!("Print Hidden Slides")).show(ui).value().is_some();
             Checkbox::new(Bind::bound(&mut bs.print_frame)).label(tl!("Frame Slides")).show(ui);
+            Checkbox::new(Bind::bound(&mut bs.print_grayscale)).label(tl!("Print in Grayscale")).show(ui);
             if Link::new("Edit Header & Footer").show(ui).clicked() {
                 let _ = app.run("app.dialog", json!({"id": "headerFooter"}));
             }

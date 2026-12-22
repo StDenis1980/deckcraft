@@ -835,6 +835,17 @@ pub fn base_style(style: &str) -> &str {
     style.split('{').next().unwrap_or(style).trim()
 }
 
+/// A family name that ends in one of the four basic style names: "Montserrat Bold" is
+/// ("Montserrat", "Bold"). Other weights ("Montserrat ExtraBold") are families of their own.
+fn split_style_suffix(family: &str) -> Option<(&str, &str)> {
+    let family = family.trim();
+    ["Bold Italic", "Bold", "Italic", "Regular"].iter().find_map(|suffix| {
+        let head = family.get(..family.len().checked_sub(suffix.len())?)?;
+        let tail = family.get(head.len()..)?;
+        (tail.eq_ignore_ascii_case(suffix) && head.ends_with(' ')).then(|| (head.trim_end(), tail))
+    })
+}
+
 fn norm(s: &str) -> String {
     s.chars().filter(|c| c.is_alphanumeric()).flat_map(char::to_lowercase).collect()
 }
@@ -1111,6 +1122,23 @@ impl FontDb {
     /// Monospaced families keep a monospaced substitute instead of falling back to Calibri.
     /// DeckCraft's own default family keeps [`FontDb::face`]'s fallbacks.
     pub fn document_face(&self, family: &str, style: &str) -> Arc<FontFace> {
+        // "Montserrat Bold" in a deck, where the family is installed as "Montserrat" with a Bold
+        // style (a variable font has no family of that name): the family and the bold style.
+        if !self.has_family(family)
+            && !style.contains('{')
+            && let Some((base, suffix)) = split_style_suffix(family)
+            && self.has_family(base)
+        {
+            let bold = style_weight(style) >= 700.0 || style_weight(suffix) >= 700.0;
+            let italic = style_italic(style) || style_italic(suffix);
+            let style = match (bold, italic) {
+                (true, true) => "Bold Italic",
+                (true, false) => "Bold",
+                (false, true) => "Italic",
+                (false, false) => "Regular",
+            };
+            return self.face(base, style);
+        }
         if family.eq_ignore_ascii_case(FALLBACK_FAMILY) || has_metric_twin(family) || is_office_cloud_font(family) || self.has_family(family) {
             return self.face(family, style);
         }

@@ -468,3 +468,21 @@ fn disabling_system_fallback_gates_automatic_family_loads() {
     db.set_system_fallback(false);
     assert!(!db.system_fallback_enabled());
 }
+
+#[test]
+fn a_document_family_named_with_a_basic_style_is_the_family_in_that_style() {
+    // Decks name "Montserrat Bold" as a family, but an installed Montserrat (a variable font) has
+    // no family of that name: Bold is a style of "Montserrat". Without this the text fell back to
+    // the stand-in font.
+    let db = FontDb::with_font_dirs(Vec::new());
+    db.set_system_fallback(false);
+    assert_eq!(db.add_font(include_bytes!("../tests/fixtures/legacy-regular.ttf").to_vec()), 1);
+    assert_eq!(db.add_font(include_bytes!("../tests/fixtures/legacy-semibold.ttf").to_vec()), 1);
+    let regular = db.document_face("DeckCraft Legacy", "Regular");
+    assert!(!db.has_family("DeckCraft Legacy Bold"));
+    let bold = db.document_face("DeckCraft Legacy Bold", "Regular");
+    assert_eq!(bold.family, "DeckCraft Legacy", "the installed family, not the stand-in");
+    assert!(bold.weight > regular.weight, "in a heavier style");
+    // A family that really is missing still falls back as before.
+    assert_ne!(db.document_face("No Such Family Bold", "Regular").family, "No Such Family");
+}

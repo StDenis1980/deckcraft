@@ -80,6 +80,9 @@ pub struct PdfOptions {
     /// Draw plain shapes (a solid fill and a solid line, no effects) as vector paths over the raster,
     /// so their edges are sharp at any zoom. Pictures, gradients, effects and the rest stay raster.
     pub vector_shapes: bool,
+    /// Print in shades of grey: every colour of the slides (raster, vector shapes and text,
+    /// pictures) becomes its luminance.
+    pub grayscale: bool,
     /// Thin frame around each slide (notes/handouts).
     pub frame_slides: bool,
     /// Document title (defaults to the presentation title).
@@ -98,6 +101,7 @@ impl Default for PdfOptions {
             text_layer: true,
             vector_text: true,
             vector_shapes: true,
+            grayscale: false,
             frame_slides: true,
             title: None,
             paper: (612.0, 792.0),
@@ -399,6 +403,77 @@ struct Exporter<'a> {
     backdrops: Backdrops,
 }
 
+/// `data` without the metadata segments before the scan: Exif (camera, time, GPS position),
+/// XMP, Photoshop and comment segments. Only the colour profile (APP2) and Adobe's colour
+/// transform (APP14) stay, because they change how the pixels look. The compressed image itself
+/// is untouched. Bytes that don't parse as segments come back as they are.
+fn strip_jpeg_metadata(data: &[u8]) -> Vec<u8> {
+    let mut out = Vec::with_capacity(data.len());
+    out.extend_from_slice(data.get(..2).unwrap_or_default());
+    let mut i = 2;
+    while i + 4 <= data.len() && data[i] == 0xFF {
+        let marker = data[i + 1];
+        if marker == 0xFF {
+            i += 1;
+            continue;
+        }
+        if marker == 0xDA || marker == 0xD9 {
+            break;
+        }
+        let len = usize::from(u16::from_be_bytes([data[i + 2], data[i + 3]]));
+        let end = (i + 2 + len).min(data.len());
+        if !matches!(marker, 0xE0 | 0xE1 | 0xE3..=0xED | 0xFE) {
+            out.extend_from_slice(&data[i..end]);
+        }
+        i = end;
+    }
+    out.extend_from_slice(&data[i.min(data.len())..]);
+    out
+}
+
+/// The number of colour components a JPEG file declares (1 grey, 3 colour, 4 CMYK), from its first
+/// frame header; `None` when the bytes aren't a JPEG.
+fn jpeg_components(data: &[u8]) -> Option<u8> {
+    if !data.starts_with(&[0xFF, 0xD8]) {
+        return None;
+    }
+    let mut i = 2;
+    while i + 4 <= data.len() {
+        if data[i] != 0xFF {
+            return None;
+        }
+        let marker = data[i + 1];
+        if marker == 0xFF {
+            i += 1;
+            continue;
+        }
+        let len = usize::from(u16::from_be_bytes([data[i + 2], data[i + 3]]));
+        // Frame headers: SOF0-15 except DHT (C4), JPG (C8) and DAC (CC).
+        if matches!(marker, 0xC0..=0xCF) && !matches!(marker, 0xC4 | 0xC8 | 0xCC) {
+            return data.get(i + 9).copied();
+        }
+        if marker == 0xDA {
+            return None;
+        }
+        i += 2 + len;
+    }
+    None
+}
+
+/// The luminance of `c` (Rec. 601 weights, as grey print drivers do), alpha kept.
+fn to_grey(c: deckcraft_model::Rgba) -> deckcraft_model::Rgba {
+    let y = ((299 * u32::from(c.r) + 587 * u32::from(c.g) + 114 * u32::from(c.b) + 500) / 1000) as u8;
+    deckcraft_model::Rgba { r: y, g: y, b: y, a: c.a }
+}
+
+/// RGBA pixels (straight or premultiplied: the weights are linear) turned grey.
+fn to_grey_pixels(rgba: &mut [u8]) {
+    for px in rgba.as_chunks_mut::<4>().0 {
+        let y = ((299 * u32::from(px[0]) + 587 * u32::from(px[1]) + 114 * u32::from(px[2]) + 500) / 1000) as u8;
+        px[..3].fill(y);
+    }
+}
+
 fn tf(a: Affine) -> Transform {
     let c = a.as_coeffs();
     Transform::from_row(c[0] as f32, c[1] as f32, c[2] as f32, c[3] as f32, c[4] as f32, c[5] as f32)
@@ -541,6 +616,9 @@ impl Exporter<'_> {
         // on every slide that shares its layout, so the writer stores it once, and the slide's own
         // shapes draw over it (#845).
         let mut back = deckcraft_render::render_slide_part(pres, i, deckcraft_render::SlidePart::Backdrop, &ropts);
+        if self.opts.grayscale {
+            to_grey_pixels(&mut back.pixels);
+        }
         opaque(&mut back.pixels);
         // Plain texts drawn as vector glyphs below are left out of the content raster.
         let placed = deckcraft_render::place_slide_with(pres, i, &ropts);
@@ -550,6 +628,10 @@ impl Exporter<'_> {
         let vector_shape_ids: Vec<_> = shapes.iter().map(|&n| placed.shapes[n].id).collect();
         let content_opts = RenderOpts { skip_texts: &vector_text_ids, skip_shapes: &vector_shape_ids, ..ropts_copy(&ropts) };
         let front = deckcraft_render::render_slide_part(pres, i, deckcraft_render::SlidePart::Content, &content_opts);
+        let mut front = front;
+        if self.opts.grayscale {
+            to_grey_pixels(&mut front.pixels);
+        }
         let (w, h) = (back.width, back.height);
         if w > 0
             && h > 0
@@ -585,7 +667,7 @@ impl Exporter<'_> {
         let view = Affine::translate((b.x0, b.y0)) * Affine::scale(k);
         for &n in &shapes {
             for vp in placed.shapes[n].vector.iter().flatten() {
-                vector_path(s, vp, view);
+                vector_path(s, vp, view, self.opts.grayscale);
             }
             if let Some(pic) = &placed.shapes[n].picture {
                 self.picture(s, pic, view);
@@ -609,17 +691,33 @@ impl Exporter<'_> {
         let c = m.as_coeffs();
         let k = c[0].hypot(c[1]).max(c[2].hypot(c[3]));
         let want = (pic.dest.width().max(pic.dest.height()) * k * self.opts.dpi / 72.0).clamp(16.0, 8000.0);
-        let Some(img) = deckcraft_render::picture_image(self.pres, pic.media, want) else { return };
-        let (w, h) = (img.width, img.height);
         let Some(size) = Size::from_wh(pic.dest.width() as f32, pic.dest.height() as f32) else { return };
         let Some(clip) = to_path(&kurbo::Shape::to_path(&pic.clip, 0.1)) else { return };
+        // A JPEG is embedded as it is: no decode, no second encode, no growth in file size or
+        // memory. The renderer decodes it without any rotation, so the pixels are the same ones.
+        let jpeg = (!self.opts.grayscale)
+            .then(|| self.pres.media(pic.media))
+            .flatten()
+            .filter(|item| matches!(jpeg_components(&item.data), Some(1 | 3)))
+            .and_then(|item| Image::from_jpeg(krilla::Data::from(strip_jpeg_metadata(&item.data)), true).ok());
+        let image = match jpeg {
+            Some(image) => image,
+            None => {
+                let Some(mut img) = deckcraft_render::picture_image(self.pres, pic.media, want) else { return };
+                if self.opts.grayscale {
+                    to_grey_pixels(&mut img.pixels);
+                }
+                let (w, h) = (img.width, img.height);
+                Image::from_rgba8(img.to_straight(), w, h)
+            }
+        };
         s.push_transform(&tf(m));
         s.push_clip_path(&clip, &krilla::paint::FillRule::NonZero);
         if pic.alpha < 0.999 {
             s.push_opacity(NormalizedF32::new(pic.alpha as f32).unwrap_or(NormalizedF32::ONE));
         }
         s.push_transform(&Transform::from_translate(pic.dest.x0 as f32, pic.dest.y0 as f32));
-        s.draw_image(Image::from_rgba8(img.to_straight(), w, h), size);
+        s.draw_image(image, size);
         s.pop();
         if pic.alpha < 0.999 {
             s.pop();
@@ -653,7 +751,7 @@ impl Exporter<'_> {
             let glyphs = text_layer_glyphs(run, &text, y0);
             s.push_transform(&tf(view * pt.transform * Affine::translate((x0, y0))));
             s.set_fill(Some(if visible {
-                let c = run.color;
+                let c = if self.opts.grayscale { to_grey(run.color) } else { run.color };
                 Fill {
                     paint: krilla::color::rgb::Color::new(c.r, c.g, c.b).into(),
                     opacity: NormalizedF32::new((f64::from(c.a) / 255.0 * run.alpha) as f32).unwrap_or(NormalizedF32::ONE),
@@ -676,8 +774,9 @@ impl Exporter<'_> {
     fn decos(&self, s: &mut Surface, pt: &PlacedText, view: Affine, behind: bool) {
         s.push_transform(&tf(view * pt.transform));
         for d in pt.layout.decos.iter().filter(|d| d.behind == behind && d.color.a > 0) {
+            let dc = if self.opts.grayscale { to_grey(d.color) } else { d.color };
             s.set_fill(Some(Fill {
-                paint: krilla::color::rgb::Color::new(d.color.r, d.color.g, d.color.b).into(),
+                paint: krilla::color::rgb::Color::new(dc.r, dc.g, dc.b).into(),
                 opacity: NormalizedF32::new(f32::from(d.color.a) / 255.0).unwrap_or(NormalizedF32::ONE),
                 ..Default::default()
             }));
@@ -849,18 +948,19 @@ fn glyph_text_ranges(text: &str, chars: (usize, usize), cells: &[(usize, char)],
 }
 
 /// A plain shape's fill and line drawn as PDF paths; `view` maps slide points to page points.
-fn vector_path(s: &mut Surface, vp: &deckcraft_render::VectorPath, view: Affine) {
+fn vector_path(s: &mut Surface, vp: &deckcraft_render::VectorPath, view: Affine, grayscale: bool) {
     use deckcraft_model::style::{LineCap, LineJoin};
     let Some(path) = to_path(&(view * vp.path.clone())) else { return };
     let unit = |a: u8| NormalizedF32::new(f32::from(a) / 255.0).unwrap_or(NormalizedF32::ONE);
     let scale = view.as_coeffs()[0].abs();
-    s.set_fill(vp.fill.map(|c| Fill {
+    let grey = |c: deckcraft_model::Rgba| if grayscale { to_grey(c) } else { c };
+    s.set_fill(vp.fill.map(grey).map(|c| Fill {
         paint: krilla::color::rgb::Color::new(c.r, c.g, c.b).into(),
         opacity: unit(c.a),
         rule: if vp.even_odd { krilla::paint::FillRule::EvenOdd } else { krilla::paint::FillRule::NonZero },
     }));
     s.set_stroke(vp.stroke.as_ref().map(|st| krilla::paint::Stroke {
-        paint: krilla::color::rgb::Color::new(st.color.r, st.color.g, st.color.b).into(),
+        paint: krilla::color::rgb::Color::new(grey(st.color).r, grey(st.color).g, grey(st.color).b).into(),
         width: (st.width * scale) as f32,
         miter_limit: 8.0,
         line_cap: match st.cap {
