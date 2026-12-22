@@ -456,4 +456,15 @@ mod tests {
             .with(|host| host.open_dialogs().iter().any(|d| d.key.as_deref() == Some(KEY)));
         assert!(open);
     }
+
+    /// A file written by version 1 of the format keeps loading: this text is frozen. If a change makes it fail, keep reading
+    /// the old shape (or raise the version) instead of editing the text.
+    #[test]
+    fn a_file_written_by_version_one_still_loads() {
+        let frozen =
+            r#"{"format":"craft-settings","version":1,"app":"deckcraft","settings":{"ui":{"shortcuts":{"file.save":["Mod+Shift+K"]}},"prefs":{}}}"#;
+        let (got, _, skipped) = import(&UiState::default(), &Prefs::default(), frozen).unwrap();
+        assert_eq!(got.shortcuts.shared().get("file.save"), Some(&["Mod+Shift+K".to_string()][..]));
+        assert_eq!(skipped, 0);
+    }
 }
