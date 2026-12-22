@@ -6,6 +6,12 @@ on:
   push:
     branches: [main]
   pull_request:
+    paths-ignore:
+      - '**/*.md'
+      - 'docs/**'
+      - 'ROADMAP.md'
+      - 'LICENSE*'
+    types: [opened, synchronize, reopened, ready_for_review]
   workflow_dispatch:
 
 permissions:
@@ -21,6 +27,7 @@ jobs:
   # also runs with require-craft-fonts: true, so the build script enforces actual required faces.
   # Keep this pin identical to gate, freebsd.yml and release.yml.
   font-pin:
+    if: (github.event_name != 'pull_request' || !github.event.pull_request.draft)
     runs-on: ubuntu-latest
     env:
       # Same craft-fonts commit as release.yml.
@@ -54,6 +61,7 @@ jobs:
 
   gate:
     needs: font-pin
+    if: (github.event_name != 'pull_request' || !github.event.pull_request.draft)
     # Tracks @main so suite-wide CI fixes reach every app without a PR in each repository.
     uses: storytold/craft-common-actions/.github/workflows/gate.yml@main
     with:
