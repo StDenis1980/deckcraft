@@ -53,9 +53,17 @@ because it mostly follows from hardware use.
 
 ## Performance
 
-Nothing is measured against PowerPoint yet: no benchmark of open time, render time per slide,
-show frame rate or memory exists in `xtask`. Known: slides rasterize on the CPU, Morph's outline
-alignment runs once per transition (#67), and the decoders run in software.
+First baseline, 2026-12-22 (release build of `deckcraft-cli`, Windows 11, Intel Core i5-12600, 6 cores, 32 GB; median of 3 runs of the whole process, so start-up and PNG encoding are included; other builds were running on the machine, so these are upper bounds):
+
+| What | Time | Peak memory |
+|---|---|---|
+| Render the 8-slide sample, 1920×1080 | 0.79 s (0.10 s a slide) | 205 MB |
+| Render the 8-slide sample, 3840×2160 | 1.29 s (0.16 s a slide) | 252 MB |
+| Open a 100-slide deck, save `.pptx` | 0.78 s | 189 MB |
+| Open that `.pptx`, save `.deckcraft` | 0.68 s | 190 MB |
+| Open that `.pptx`, export PDF at 200 dpi | 2.87 s | 350 MB |
+
+The 100 slides are the sample's eight, duplicated, so they are small (0.26 MB) and share their pictures: decks with large photos will be slower and heavier, and are not measured. No comparison with PowerPoint, no show frame rate and no memory over a long editing session yet. Known: slides rasterize on the CPU, Morph's outline alignment runs once per transition (#67), and the decoders run in software.
 
 ## Estimates
 
