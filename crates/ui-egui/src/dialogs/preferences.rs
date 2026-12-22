@@ -330,6 +330,10 @@ impl PreferencesModel for PreferencesDialog {
             let label = crate::i18n::t(crate::tinta_reports_ui::SECTION);
             page.groups.push(GroupSpec::new(Some(label), vec![RowSpec::new("tintaReports", label, RowKind::CustomRows)]));
         }
+        page.groups.push(GroupSpec::new(
+            Some(tl!("Keyboard and settings")),
+            vec![RowSpec::new("tintaKeys", tl!("Keyboard and settings"), RowKind::CustomRows)],
+        ));
         #[cfg_attr(target_arch = "wasm32", allow(unused_mut))]
         let mut pages = vec![page];
         #[cfg(not(target_arch = "wasm32"))]
@@ -377,6 +381,10 @@ impl PreferencesModel for PreferencesDialog {
                     }
                 });
                 before != self.draft.autocorrect
+            }
+            "tintaKeys" => {
+                crate::tinta_keys::prefs_ui(ui, &mut self.actions);
+                false
             }
             "tintaReports" => {
                 if let Some(row) = &self.tinta_reports {
@@ -577,7 +585,7 @@ pub(crate) fn open_autocorrect(app: &mut SlideApp, ctx: &Context, host: &mut Dia
 /// Applies live settings and restores opening values for every external or window Cancel path.
 pub(crate) fn pump(app: &mut SlideApp, _ctx: &Context, host: &mut DialogHost) {
     for action in host.take_actions(dialog_id("preferences")) {
-        if crate::tinta_reports_ui::prefs_action(app, &action) {
+        if crate::tinta_reports_ui::prefs_action(app, &action) || crate::tinta_keys::prefs_action(app, &action) {
             continue;
         }
         match app.run("text.autocorrect", action) {

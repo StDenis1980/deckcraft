@@ -240,6 +240,7 @@ pub(crate) fn open_now(app: &mut SlideApp, ctx: &Context, host: &mut DialogHost,
         "quit" => closing::open(app, ctx, host, craft::quit::CloseScope::Quit),
         "close" => closing::open(app, ctx, host, craft::quit::CloseScope::Close),
         "about" => about::open(app, ctx, host, params),
+        "keyboard" => crate::tinta_keys::open(app, ctx, host, params),
         "preferences" => preferences::open(app, ctx, host, params),
         "autocorrect" => preferences::open_autocorrect(app, ctx, host, params),
         _ => Err(format!("no dialog {id}")),
@@ -295,6 +296,7 @@ fn settle(app: &mut SlideApp, ctx: &Context, host: &mut DialogHost, spelled: &mu
     closing::pump(app, ctx, host);
     save_failure::pump(app, ctx, host);
     about::pump(app, ctx, host);
+    crate::tinta_keys::pump(app, ctx, host);
 }
 
 /// Advances dialogs inside the main window's single host lock for this pass.
