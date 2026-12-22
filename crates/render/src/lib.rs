@@ -52,12 +52,20 @@ use vello_cpu::{RenderContext, Resources, peniko};
 pub use deckcraft_anim::{transition_frame, transition_layers, uses_slide_parts};
 pub use extent::{Region, TILE, layout_extent, pasteboard_region, slide_extent};
 pub use images::{decode as decode_image, gif_frame};
+
+/// The picture `media` as premultiplied RGBA with its longer side near `want` px (never magnified), for
+/// a PDF export to embed.
+pub fn picture_image(pres: &Presentation, media: deckcraft_model::MediaId, want: f64) -> Option<Image> {
+    let item = pres.media(media)?;
+    let pm = images::decode_for(&item.data, want, &deckcraft_model::style::PictureAdjust::default())?;
+    Some(Image { width: u32::from(pm.width()), height: u32::from(pm.height()), pixels: pm.data_as_u8_slice().to_vec() })
+}
 pub use morph_path::PathMorph;
 pub use morph_text::TextMorph;
 pub use pattern::{is_fg as pattern_is_fg, presets as pattern_presets, tile as pattern_tile};
 pub use placed::{
-    Placed, PlacedLink, PlacedShape, PlacedText, VectorPath, VectorStroke, place_master_texts, place_slide, place_slide_with, text_outline,
-    vector_shapes, vector_texts,
+    Placed, PlacedLink, PlacedShape, PlacedText, VectorPath, VectorPicture, VectorStroke, place_master_texts, place_slide, place_slide_with,
+    text_outline, vector_shapes, vector_texts,
 };
 pub use svg::{is_svg, natural_size as svg_natural_size, to_png as svg_to_png};
 pub use table::cell_body as table_cell_body;

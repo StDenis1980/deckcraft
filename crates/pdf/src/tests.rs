@@ -895,3 +895,38 @@ fn plain_shapes_are_vector_paths_and_the_rest_stays_in_the_raster() {
     dashed.line.as_mut().expect("line").dash = Some(Dash::Preset { name: "dash".into() });
     assert_eq!(images(vec![dashed.clone()], true), images(vec![dashed], false));
 }
+
+#[cfg_attr(target_arch = "wasm32", wasm_bindgen_test::wasm_bindgen_test)]
+#[cfg_attr(not(target_arch = "wasm32"), test)]
+fn plain_pictures_are_embedded_images_and_the_rest_stays_in_the_raster() {
+    use deckcraft_model::style::{Line, PictureFill};
+    use deckcraft_model::{ColorRef, Rgba, Shape, ShapeId, ShapeKind, Xfrm};
+    let mut p = deck(1);
+    let png = deckcraft_render::Image { width: 2, height: 2, pixels: vec![200, 30, 30, 255, 30, 200, 30, 255, 30, 30, 200, 255, 250, 250, 20, 255] }
+        .to_png();
+    let media = p.add_media("pic.png", "image/png", png).expect("media");
+    let other = deckcraft_render::Image { width: 1, height: 1, pixels: vec![10, 20, 30, 255] }.to_png();
+    let other = p.add_media("other.png", "image/png", other).expect("media");
+    let picture = |id: u32, x: f64| Shape {
+        id: ShapeId(id),
+        kind: ShapeKind::Picture {
+            fill: PictureFill { media: if id.is_multiple_of(2) { other } else { media }, crop: [0.1, 0.0, 0.0, 0.2], ..Default::default() },
+        },
+        xfrm: Some(Xfrm::new(x, 40.0, 150.0, 100.0)),
+        ..Default::default()
+    };
+    let images = |p: &Presentation, vector_shapes: bool| {
+        let bytes = export(p, &PdfOptions { vector_shapes, ..opts(PageLayout::Slides) }).expect("export");
+        page_images(&bytes, 0)
+    };
+    // Two pictures are two images of their own, not part of one content raster.
+    Arc::make_mut(&mut p.slides[0]).shapes = vec![picture(9001, 40.0), picture(9002, 300.0)];
+    assert!(images(&p, true) > images(&p, false), "each picture is embedded");
+
+    // A border is drawn by the renderer: the picture stays in the raster.
+    let mut bordered = picture(9003, 40.0);
+    bordered.line = Some(Line::solid(ColorRef::rgb(Rgba::BLACK), 3.0));
+    let mut b = p.clone();
+    Arc::make_mut(&mut b.slides[0]).shapes = vec![bordered.clone(), Shape { id: ShapeId(9004), ..bordered }];
+    assert_eq!(images(&b, true), images(&b, false));
+}
