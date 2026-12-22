@@ -406,7 +406,11 @@ fn main() -> eframe::Result {
     };
     #[cfg(not(all(unix, not(target_os = "macos"))))]
     let backend = Backend::from_env();
-    let decision = decide_for(PREFIX, backend, if cfg!(target_os = "macos") { TitleBarPref::Integrated } else { TitleBarPref::System });
+    // macOS and Linux/BSD draw the app's own title bar like Tinta PDF does (the craft window policy
+    // picks the caption style of the desktop); `DECKCRAFT_TITLEBAR` still asks for the system frame.
+    // Windows keeps the system frame until the borderless guard PdfCraft has is ported (see its
+    // `window_frame.rs`).
+    let decision = decide_for(PREFIX, backend, if cfg!(target_os = "windows") { TitleBarPref::System } else { TitleBarPref::Integrated });
     let spec = AppSpec::new(
         deckcraft_ui_egui::os_window::app_id(),
         deckcraft_ui_egui::os_window::name_for(deckcraft_ui_egui::os_window::identity()),
