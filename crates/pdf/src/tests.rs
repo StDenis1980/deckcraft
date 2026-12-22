@@ -930,3 +930,39 @@ fn plain_pictures_are_embedded_images_and_the_rest_stays_in_the_raster() {
     Arc::make_mut(&mut b.slides[0]).shapes = vec![bordered.clone(), Shape { id: ShapeId(9004), ..bordered }];
     assert_eq!(images(&b, true), images(&b, false));
 }
+
+/// The RGB fill colours page `index` sets, in order.
+fn fill_colours(bytes: &[u8], index: usize) -> Vec<[f32; 3]> {
+    use hayro_syntax::content::ops::TypedInstruction;
+    let pdf = hayro_syntax::Pdf::new(bytes.to_vec()).expect("pdf");
+    let mut out = Vec::new();
+    let mut ops = pdf.pages()[index].typed_operations();
+    while let Some(op) = ops.next() {
+        if let TypedInstruction::NonStrokeColorDeviceRgb(c) = op {
+            out.push([c.0.as_f32(), c.1.as_f32(), c.2.as_f32()]);
+        }
+    }
+    out
+}
+
+#[cfg_attr(target_arch = "wasm32", wasm_bindgen_test::wasm_bindgen_test)]
+#[cfg_attr(not(target_arch = "wasm32"), test)]
+fn grayscale_turns_vector_colours_grey() {
+    use deckcraft_model::style::Fill;
+    use deckcraft_model::{ColorRef, Rgba, Shape, ShapeId, Xfrm};
+    let mut p = deck(1);
+    Arc::make_mut(&mut p.slides[0]).shapes = vec![Shape {
+        id: ShapeId(9001),
+        xfrm: Some(Xfrm::new(40.0, 40.0, 200.0, 120.0)),
+        fill: Some(Fill::solid(ColorRef::rgb(Rgba::rgb(30, 90, 200)))),
+        ..Default::default()
+    }];
+    let colours = |grayscale: bool| {
+        let bytes = export(&p, &PdfOptions { vector_shapes: true, grayscale, ..opts(PageLayout::Slides) }).expect("export");
+        fill_colours(&bytes, 0)
+    };
+    let grey = |c: &[f32; 3]| (c[0] - c[1]).abs() < 1e-4 && (c[1] - c[2]).abs() < 1e-4;
+    assert!(colours(false).iter().any(|c| !grey(c)), "the blue shape is coloured");
+    let printed = colours(true);
+    assert!(!printed.is_empty() && printed.iter().all(grey), "every colour is a grey: {printed:?}");
+}
