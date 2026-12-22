@@ -368,7 +368,7 @@ mod tests {
 mod upright_tests {
     use super::upright_jpeg;
 
-    fn jpeg_with_orientation(w: u32, h: u32, tag: Option<u16>) -> Vec<u8> {
+    pub(super) fn jpeg_with_orientation(w: u32, h: u32, tag: Option<u16>) -> Vec<u8> {
         let img = image::RgbImage::from_pixel(w, h, image::Rgb([200, 30, 30]));
         let mut out = Vec::new();
         image::codecs::jpeg::JpegEncoder::new_with_quality(&mut out, 90).encode_image(&img).unwrap();
@@ -405,5 +405,28 @@ mod upright_tests {
         let plain = jpeg_with_orientation(60, 40, None);
         assert_eq!(upright_jpeg(plain.clone()), plain);
         assert_eq!(upright_jpeg(b"not a picture".to_vec()), b"not a picture");
+    }
+}
+
+#[cfg(test)]
+mod upright_album_tests {
+    #[test]
+    fn the_photo_album_places_a_turned_photo_by_its_upright_shape() {
+        let mut s = crate::Session::with_new();
+        let sideways = super::upright_tests::jpeg_with_orientation(60, 40, Some(6));
+        let r = s.execute(
+            "insert.photoAlbum",
+            &serde_json::json!({"layout": "1", "pictures": [{"name": "p.jpg", "data": crate::cmd::base64_encode(&sideways)}]}),
+        );
+        assert!(r.is_ok(), "{r:?}");
+        let doc = &s.active().unwrap().doc;
+        let pic = doc
+            .slides
+            .iter()
+            .flat_map(|sl| sl.shapes.iter())
+            .find(|x| matches!(x.kind, deckcraft_model::ShapeKind::Picture { .. }))
+            .expect("a picture");
+        let b = pic.xfrm.unwrap();
+        assert!(b.h > b.w, "portrait frame: {}x{}", b.w, b.h);
     }
 }

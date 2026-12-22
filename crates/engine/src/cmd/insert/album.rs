@@ -329,6 +329,8 @@ fn album_items(p: &Value) -> Result<Vec<AlbumItem>> {
         if ct != "image/svg+xml" && deckcraft_render::decode_image(&bytes).is_none() {
             return Err(bad("insert.photoAlbum", format!("{name}: the picture can't be read")));
         }
+        // A phone photo tagged as turned is stored upright first, so its size here is the shown one.
+        let bytes = super::picture::upright_jpeg(bytes);
         let (px_w, px_h) = image_px(&bytes);
         items.push(AlbumItem::Picture(AlbumPic {
             name,
