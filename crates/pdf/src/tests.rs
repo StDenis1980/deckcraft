@@ -982,3 +982,27 @@ fn jpeg_component_count_is_read_from_the_frame_header() {
     assert_eq!(super::jpeg_components(b"\x89PNG\r\n\x1a\n"), None);
     assert_eq!(super::jpeg_components(&[0xFF, 0xD8]), None);
 }
+
+#[cfg_attr(target_arch = "wasm32", wasm_bindgen_test::wasm_bindgen_test)]
+#[cfg_attr(not(target_arch = "wasm32"), test)]
+fn embedding_a_jpeg_drops_exif_but_keeps_the_colour_profile_and_the_image() {
+    let segment = |marker: u8, body: &[u8]| {
+        let mut b = vec![0xFF, marker];
+        b.extend(((body.len() + 2) as u16).to_be_bytes());
+        b.extend_from_slice(body);
+        b
+    };
+    let mut jpeg = vec![0xFF, 0xD8];
+    jpeg.extend(segment(0xE1, b"Exif\0\0GPSLatitude"));
+    jpeg.extend(segment(0xE2, b"ICC_PROFILE\0data"));
+    jpeg.extend(segment(0xFE, b"a comment"));
+    jpeg.extend(segment(0xC0, &[8, 0, 4, 0, 4, 3, 1, 0x22, 0, 2, 0x11, 1, 3, 0x11, 1]));
+    jpeg.extend(segment(0xDA, &[3, 1, 0, 2, 0x11, 3, 0x11, 0, 63, 0]));
+    jpeg.extend([0x12, 0x34, 0xFF, 0xD9]);
+    let out = super::strip_jpeg_metadata(&jpeg);
+    let has = |needle: &[u8]| out.windows(needle.len()).any(|w| w == needle);
+    assert!(!has(b"GPSLatitude") && !has(b"a comment"), "metadata is gone");
+    assert!(has(b"ICC_PROFILE"), "the colour profile stays");
+    assert!(out.ends_with(&[0x12, 0x34, 0xFF, 0xD9]), "the scan is unchanged");
+    assert!(out.len() < jpeg.len());
+}

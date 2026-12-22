@@ -403,6 +403,34 @@ struct Exporter<'a> {
     backdrops: Backdrops,
 }
 
+/// `data` without the metadata segments before the scan: Exif (camera, time, GPS position),
+/// XMP, Photoshop and comment segments. Only the colour profile (APP2) and Adobe's colour
+/// transform (APP14) stay, because they change how the pixels look. The compressed image itself
+/// is untouched. Bytes that don't parse as segments come back as they are.
+fn strip_jpeg_metadata(data: &[u8]) -> Vec<u8> {
+    let mut out = Vec::with_capacity(data.len());
+    out.extend_from_slice(data.get(..2).unwrap_or_default());
+    let mut i = 2;
+    while i + 4 <= data.len() && data[i] == 0xFF {
+        let marker = data[i + 1];
+        if marker == 0xFF {
+            i += 1;
+            continue;
+        }
+        if marker == 0xDA || marker == 0xD9 {
+            break;
+        }
+        let len = usize::from(u16::from_be_bytes([data[i + 2], data[i + 3]]));
+        let end = (i + 2 + len).min(data.len());
+        if !matches!(marker, 0xE0 | 0xE1 | 0xE3..=0xED | 0xFE) {
+            out.extend_from_slice(&data[i..end]);
+        }
+        i = end;
+    }
+    out.extend_from_slice(&data[i.min(data.len())..]);
+    out
+}
+
 /// The number of colour components a JPEG file declares (1 grey, 3 colour, 4 CMYK), from its first
 /// frame header; `None` when the bytes aren't a JPEG.
 fn jpeg_components(data: &[u8]) -> Option<u8> {
@@ -671,7 +699,7 @@ impl Exporter<'_> {
             .then(|| self.pres.media(pic.media))
             .flatten()
             .filter(|item| matches!(jpeg_components(&item.data), Some(1 | 3)))
-            .and_then(|item| Image::from_jpeg(krilla::Data::from(item.data.clone()), true).ok());
+            .and_then(|item| Image::from_jpeg(krilla::Data::from(strip_jpeg_metadata(&item.data)), true).ok());
         let image = match jpeg {
             Some(image) => image,
             None => {
