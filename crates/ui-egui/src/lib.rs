@@ -61,6 +61,7 @@ mod services;
 mod state;
 pub mod tinta_convert;
 pub mod tinta_feedback;
+pub mod tinta_keys;
 mod tinta_reports_ui;
 pub mod tinta_share;
 pub mod tinta_theme;
@@ -239,6 +240,8 @@ pub struct SlideApp {
     pub tinta_feedback: tinta_feedback::Feedback,
     /// Tinta Office: File › Info › Share Tinta Office copies the website's link ([`tinta_share`]).
     pub tinta_share: tinta_share::Share,
+    /// Tinta Office: settings files waiting for their picker ([`tinta_keys`]).
+    pub tinta_keys: tinta_keys::State,
     /// Tinta Presenta: converting clips this build can't play to WebM ([`tinta_convert`]).
     pub tinta_convert: tinta_convert::Converter,
     /// Tinta Office: what the desktop app lends the fork's features ([`TintaHost`]).

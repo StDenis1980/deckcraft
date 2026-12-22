@@ -189,6 +189,7 @@ impl SlideApp {
             thesaurus_query: String::new(),
             tinta_feedback: Default::default(),
             tinta_share: Default::default(),
+            tinta_keys: Default::default(),
             tinta_convert: Default::default(),
             tinta: Default::default(),
             presenter_disabled: false,
@@ -389,6 +390,7 @@ impl SlideApp {
             }
             let states = Tracked::new(catalog::command_states(self));
             let commands = CommandInput::new()
+                .overrides(self.ui.shortcuts.shared())
                 .catalog(self.catalog.clone())
                 .states(&states)
                 .gate(CommandGate::new(self.session.active().is_some(), |has_doc, command| {
