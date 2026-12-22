@@ -52,8 +52,25 @@ pub struct PlacedShape {
     /// The shape's outline and fill as plain paths in slide points, when a PDF export can draw them
     /// as vector art instead of raster: see [`vector_shapes`].
     pub vector: Option<Vec<VectorPath>>,
+    /// The shape's picture, when a PDF export can embed it as an image instead of raster: see
+    /// [`vector_shapes`].
+    pub picture: Option<VectorPicture>,
     /// Slide-space box of everything the shape draws, line and effects included.
     pub ink: Rect,
+}
+
+/// A plain picture: stretched (and cropped) in a rectangle, nothing done to its pixels.
+#[derive(Clone, Debug)]
+pub struct VectorPicture {
+    pub media: deckcraft_model::MediaId,
+    /// Where the whole image goes, in shape-local points (a crop makes it larger than `clip`).
+    pub dest: Rect,
+    /// The shape's box, in shape-local points: the picture shows only inside it.
+    pub clip: Rect,
+    /// Shape-local → slide points.
+    pub transform: Affine,
+    /// 0–1.
+    pub alpha: f64,
 }
 
 /// One filled and/or stroked path of a plain shape, in slide points.
@@ -162,6 +179,7 @@ fn place(out: &mut Placed, rctx: &Ctx, fields: &SlideFields, s: &Shape, parent: 
             rect,
             link: s.click.clone(),
             vector: None,
+            picture: None,
             ink: rect,
         });
         Some(out.shapes.len() - 1)
@@ -189,6 +207,11 @@ fn place(out: &mut Placed, rctx: &Ctx, fields: &SlideFields, s: &Shape, parent: 
         }
         ShapeKind::Chart(_) | ShapeKind::Ink { .. } => {}
         _ => {
+            if let Some(at) = me.filter(|_| group.is_none() && depth == 0 && matches!(s.kind, ShapeKind::Picture { .. })) {
+                let (picture, ink) = vector_picture(rctx, s, m, x.w, x.h);
+                out.shapes[at].picture = picture;
+                out.shapes[at].ink = ink;
+            }
             if let Some(at) = me.filter(|_| group.is_none() && depth == 0 && matches!(s.kind, ShapeKind::Shape)) {
                 let (vector, ink) = vector_paths(rctx, s, m, x.w, x.h);
                 out.shapes[at].vector = vector;
@@ -272,6 +295,49 @@ fn vector_paths(rctx: &Ctx, s: &Shape, m: Affine, w: f64, h: f64) -> (Option<Vec
     (Some(out), Some(ink))
 }
 
+/// A picture shape's image placement when the renderer draws it as the image alone: a plain
+/// rectangle, stretched, no effect, line, fill, recolouring, artistic effect, SVG or metafile.
+fn vector_picture(rctx: &Ctx, s: &Shape, m: Affine, w: f64, h: f64) -> (Option<VectorPicture>, Rect) {
+    use deckcraft_model::style::{Fill, PictureAdjust, PictureMode};
+    let (fx, _) = resolve::effects(rctx, s);
+    let (line, _) = resolve::line(rctx, s);
+    let (fill, _) = resolve::fill(rctx, s);
+    let reach = crate::extent::spill(Some(&line), fx.as_ref(), w, h);
+    let ink = m.transform_rect_bbox(Rect::new(0.0, 0.0, w, h).inflate(reach, reach));
+    let ShapeKind::Picture { fill: pf } = &s.kind else { return (None, ink) };
+    let plain_geom = matches!(&s.geom, deckcraft_model::Geom::Preset { name, .. } if name == "rect");
+    let bare = fx.as_ref().is_none_or(|e| e.is_empty())
+        && line.fill.as_ref().is_none_or(Fill::is_none)
+        && fill.as_ref().is_none_or(Fill::is_none)
+        && s.fill.is_none();
+    let PictureMode::Stretch { fill_rect } = &pf.mode else { return (None, ink) };
+    let Some(item) = rctx.pres.media(pf.media) else { return (None, ink) };
+    let raster = !crate::svg::is_svg(&item.data) && !crate::metafile::is_metafile(&item.data);
+    let alpha = pf.alpha.unwrap_or(1.0).clamp(0.0, 1.0);
+    if !(plain_geom
+        && bare
+        && raster
+        && pf.adjust == PictureAdjust::default()
+        && pf.artistic.is_none()
+        && pf.svg.is_none()
+        && !pf.upright
+        && crate::camera_turn(rctx, s, w, h).is_none()
+        && w > 0.0
+        && h > 0.0
+        && m.as_coeffs().iter().all(|c| c.is_finite()))
+    {
+        return (None, ink);
+    }
+    let [l, t, r, b] = *fill_rect;
+    let clip = Rect::new(0.0, 0.0, w, h);
+    let inner = Rect::new(l * w, t * h, w - r * w, h - b * h);
+    let dest = crate::crop_dest(inner, pf.crop);
+    if !dest.is_finite() || dest.width() <= 0.0 || dest.height() <= 0.0 {
+        return (None, ink);
+    }
+    (Some(VectorPicture { media: pf.media, dest, clip, transform: m, alpha }), ink)
+}
+
 /// The indices into `placed.shapes` of the slide's own plain shapes a PDF export can draw as vector
 /// paths over the raster instead of in it. `vector_text` is [`vector_texts`]: a shape with text
 /// qualifies only when all of its text is vector too. The paths go over the whole raster, so a
@@ -281,7 +347,7 @@ pub fn vector_shapes(placed: &Placed, vector_text: &[usize]) -> Vec<usize> {
     let mut ok = vec![false; placed.shapes.len()];
     for i in (0..placed.shapes.len()).rev() {
         let s = &placed.shapes[i];
-        if s.vector.is_none() || !text_ok(s.id) {
+        if (s.vector.is_none() && s.picture.is_none()) || !text_ok(s.id) {
             continue;
         }
         let reach = s.ink.inflate(2.0, 2.0);

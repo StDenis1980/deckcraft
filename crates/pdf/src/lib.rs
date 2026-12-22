@@ -587,6 +587,9 @@ impl Exporter<'_> {
             for vp in placed.shapes[n].vector.iter().flatten() {
                 vector_path(s, vp, view);
             }
+            if let Some(pic) = &placed.shapes[n].picture {
+                self.picture(s, pic, view);
+            }
         }
         for (n, pt) in placed.texts.iter().enumerate() {
             if vector.contains(&n) {
@@ -597,6 +600,32 @@ impl Exporter<'_> {
         }
         let _ = sh;
         Ok(())
+    }
+
+    /// A plain picture embedded as an image, clipped to its shape's box. A picture whose bytes don't
+    /// decode draws nothing here (the raster would show a "missing picture" box).
+    fn picture(&mut self, s: &mut Surface, pic: &deckcraft_render::VectorPicture, view: Affine) {
+        let m = view * pic.transform;
+        let c = m.as_coeffs();
+        let k = c[0].hypot(c[1]).max(c[2].hypot(c[3]));
+        let want = (pic.dest.width().max(pic.dest.height()) * k * self.opts.dpi / 72.0).clamp(16.0, 8000.0);
+        let Some(img) = deckcraft_render::picture_image(self.pres, pic.media, want) else { return };
+        let (w, h) = (img.width, img.height);
+        let Some(size) = Size::from_wh(pic.dest.width() as f32, pic.dest.height() as f32) else { return };
+        let Some(clip) = to_path(&kurbo::Shape::to_path(&pic.clip, 0.1)) else { return };
+        s.push_transform(&tf(m));
+        s.push_clip_path(&clip, &krilla::paint::FillRule::NonZero);
+        if pic.alpha < 0.999 {
+            s.push_opacity(NormalizedF32::new(pic.alpha as f32).unwrap_or(NormalizedF32::ONE));
+        }
+        s.push_transform(&Transform::from_translate(pic.dest.x0 as f32, pic.dest.y0 as f32));
+        s.draw_image(Image::from_rgba8(img.to_straight(), w, h), size);
+        s.pop();
+        if pic.alpha < 0.999 {
+            s.pop();
+        }
+        s.pop();
+        s.pop();
     }
 
     /// Invisible glyphs exactly over the rasterised text.
