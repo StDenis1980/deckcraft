@@ -966,3 +966,19 @@ fn grayscale_turns_vector_colours_grey() {
     let printed = colours(true);
     assert!(!printed.is_empty() && printed.iter().all(grey), "every colour is a grey: {printed:?}");
 }
+
+#[cfg_attr(target_arch = "wasm32", wasm_bindgen_test::wasm_bindgen_test)]
+#[cfg_attr(not(target_arch = "wasm32"), test)]
+fn jpeg_component_count_is_read_from_the_frame_header() {
+    // SOI, an APP0 segment of 4 bytes of payload, then a baseline frame header with `n` components.
+    let jpeg = |marker: u8, n: u8| {
+        let mut b = vec![0xFF, 0xD8, 0xFF, 0xE0, 0x00, 0x06, b'J', b'F', b'I', b'F', 0xFF, marker, 0x00, 0x11, 8, 0, 4, 0, 4, n];
+        b.extend([0u8; 12]);
+        b
+    };
+    assert_eq!(super::jpeg_components(&jpeg(0xC0, 3)), Some(3), "baseline");
+    assert_eq!(super::jpeg_components(&jpeg(0xC2, 1)), Some(1), "progressive");
+    assert_eq!(super::jpeg_components(&jpeg(0xC0, 4)), Some(4), "CMYK is left to the pixel path");
+    assert_eq!(super::jpeg_components(b"\x89PNG\r\n\x1a\n"), None);
+    assert_eq!(super::jpeg_components(&[0xFF, 0xD8]), None);
+}

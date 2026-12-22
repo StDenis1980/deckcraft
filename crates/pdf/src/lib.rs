@@ -403,6 +403,35 @@ struct Exporter<'a> {
     backdrops: Backdrops,
 }
 
+/// The number of colour components a JPEG file declares (1 grey, 3 colour, 4 CMYK), from its first
+/// frame header; `None` when the bytes aren't a JPEG.
+fn jpeg_components(data: &[u8]) -> Option<u8> {
+    if !data.starts_with(&[0xFF, 0xD8]) {
+        return None;
+    }
+    let mut i = 2;
+    while i + 4 <= data.len() {
+        if data[i] != 0xFF {
+            return None;
+        }
+        let marker = data[i + 1];
+        if marker == 0xFF {
+            i += 1;
+            continue;
+        }
+        let len = usize::from(u16::from_be_bytes([data[i + 2], data[i + 3]]));
+        // Frame headers: SOF0-15 except DHT (C4), JPG (C8) and DAC (CC).
+        if matches!(marker, 0xC0..=0xCF) && !matches!(marker, 0xC4 | 0xC8 | 0xCC) {
+            return data.get(i + 9).copied();
+        }
+        if marker == 0xDA {
+            return None;
+        }
+        i += 2 + len;
+    }
+    None
+}
+
 /// The luminance of `c` (Rec. 601 weights, as grey print drivers do), alpha kept.
 fn to_grey(c: deckcraft_model::Rgba) -> deckcraft_model::Rgba {
     let y = ((299 * u32::from(c.r) + 587 * u32::from(c.g) + 114 * u32::from(c.b) + 500) / 1000) as u8;
@@ -634,21 +663,33 @@ impl Exporter<'_> {
         let c = m.as_coeffs();
         let k = c[0].hypot(c[1]).max(c[2].hypot(c[3]));
         let want = (pic.dest.width().max(pic.dest.height()) * k * self.opts.dpi / 72.0).clamp(16.0, 8000.0);
-        let Some(img) = deckcraft_render::picture_image(self.pres, pic.media, want) else { return };
-        let mut img = img;
-        if self.opts.grayscale {
-            to_grey_pixels(&mut img.pixels);
-        }
-        let (w, h) = (img.width, img.height);
         let Some(size) = Size::from_wh(pic.dest.width() as f32, pic.dest.height() as f32) else { return };
         let Some(clip) = to_path(&kurbo::Shape::to_path(&pic.clip, 0.1)) else { return };
+        // A JPEG is embedded as it is: no decode, no second encode, no growth in file size or
+        // memory. The renderer decodes it without any rotation, so the pixels are the same ones.
+        let jpeg = (!self.opts.grayscale)
+            .then(|| self.pres.media(pic.media))
+            .flatten()
+            .filter(|item| matches!(jpeg_components(&item.data), Some(1 | 3)))
+            .and_then(|item| Image::from_jpeg(krilla::Data::from(item.data.clone()), true).ok());
+        let image = match jpeg {
+            Some(image) => image,
+            None => {
+                let Some(mut img) = deckcraft_render::picture_image(self.pres, pic.media, want) else { return };
+                if self.opts.grayscale {
+                    to_grey_pixels(&mut img.pixels);
+                }
+                let (w, h) = (img.width, img.height);
+                Image::from_rgba8(img.to_straight(), w, h)
+            }
+        };
         s.push_transform(&tf(m));
         s.push_clip_path(&clip, &krilla::paint::FillRule::NonZero);
         if pic.alpha < 0.999 {
             s.push_opacity(NormalizedF32::new(pic.alpha as f32).unwrap_or(NormalizedF32::ONE));
         }
         s.push_transform(&Transform::from_translate(pic.dest.x0 as f32, pic.dest.y0 as f32));
-        s.draw_image(Image::from_rgba8(img.to_straight(), w, h), size);
+        s.draw_image(image, size);
         s.pop();
         if pic.alpha < 0.999 {
             s.pop();
