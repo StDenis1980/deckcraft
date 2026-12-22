@@ -398,7 +398,10 @@ impl SlideApp {
                         || *command == craft::ui::runtime::commands::CommandRef::from(craft::menu::ribbon::BackstageCommands::Back)
                         || catalog::START_SCREEN.contains(&command.id.as_str())
                 }))
-                .paste_reads_clipboard(true);
+                // The web can read the clipboard only inside its own paste event. Native builds read it at any time
+                // (`SlideApp::paste`), and waiting for a paste event would swallow a clipboard that holds only files:
+                // the platform delivers none, so the ribbon's Paste did nothing.
+                .paste_reads_clipboard(cfg!(target_arch = "wasm32"));
             // PLAN: plan error: InterfaceScale::apply is absent; runtime::frame::set_input applies this root Scale.
             let mut root = self.root.clone().scale(Scale::new(self.ui.ui_scale));
             root.mode = match self.ui.brightness {

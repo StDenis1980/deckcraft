@@ -2139,3 +2139,33 @@ fn a_standing_notice_survives_opening_a_file_and_yields_to_a_fresh_status() {
     app.note_recent("/tmp/talk.pptx");
     assert_eq!(app.shown_status().as_deref(), Some("move me to Applications"));
 }
+
+/// Picture files copied in a file manager reach the slide through the ribbon's Paste too: the platform delivers no
+/// paste event for a clipboard that holds only files, so the command must not wait for one.
+#[test]
+fn paste_from_the_menu_inserts_picture_files_copied_in_the_file_manager() {
+    let dir = std::env::temp_dir().join(format!("deckcraft-paste-files-{}", std::process::id()));
+    std::fs::create_dir_all(&dir).unwrap();
+    // A 1x1 PNG.
+    let png = [
+        0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A, 0x00, 0x00, 0x00, 0x0D, 0x49, 0x48, 0x44, 0x52, 0x00, 0x00, 0x00, 0x01, 0x00, 0x00, 0x00,
+        0x01, 0x08, 0x06, 0x00, 0x00, 0x00, 0x1F, 0x15, 0xC4, 0x89, 0x00, 0x00, 0x00, 0x0D, 0x49, 0x44, 0x41, 0x54, 0x78, 0x9C, 0x63, 0xF8, 0xCF,
+        0xC0, 0xF0, 0x1F, 0x00, 0x05, 0x00, 0x01, 0xFF, 0x89, 0x99, 0x3D, 0x1D, 0x00, 0x00, 0x00, 0x00, 0x49, 0x45, 0x4E, 0x44, 0xAE, 0x42, 0x60,
+        0x82,
+    ];
+    let (picture, note) = (dir.join("a.png"), dir.join("notes.txt"));
+    std::fs::write(&picture, png).unwrap();
+    std::fs::write(&note, b"not a picture").unwrap();
+
+    let mut h = crate::test_harness::harness(Session::with_new(), Services::default());
+    h.run_steps(2);
+    let before = h.state().session.active().unwrap().doc.slides[0].shapes.len();
+    let list = format!("file://{}\r\nfile://{}\r\n", picture.display(), note.display());
+    let clipboard = ClipboardHandle::of(&h.ctx);
+    clipboard.put(&[ClipItem::custom("text/uri-list", list.into_bytes())]);
+    assert!(craft::ui::runtime::commands::fire(&h.ctx, "edit.paste", craft::ui::runtime::commands::FireSource::Menu));
+    h.run_steps(3);
+    let after = h.state().session.active().unwrap().doc.slides[0].shapes.len();
+    std::fs::remove_dir_all(&dir).ok();
+    assert_eq!(after, before + 1, "the picture file is inserted and the text file is not");
+}
