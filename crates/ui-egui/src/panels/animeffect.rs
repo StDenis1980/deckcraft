@@ -29,6 +29,21 @@ fn repeat_key(repeat: u32) -> u32 {
     if repeat == 0 { 1 } else { repeat }
 }
 
+/// The After Animation choices, as (label, stored value). A dim colour stays a grey; any other
+/// colour set by a command shows as "Dim to Gray" only when it is that grey (see `after_key`).
+const AFTERS: [(&str, &str); 4] =
+    [("Don't Dim", "none"), ("Hide After Animation", "hide"), ("Hide on Next Click", "hideOnNextClick"), ("Dim to Gray", "#808080")];
+
+/// The list entry for a stored `after`; a colour other than the offered grey shows as dimming too.
+fn after_key(after: Option<&str>) -> &'static str {
+    match after {
+        None => "none",
+        Some("hide") => "hide",
+        Some("hideOnNextClick") => "hideOnNextClick",
+        Some(_) => "#808080",
+    }
+}
+
 fn select(ui: &mut Ui, label: &'static str, current: &str, items: &[(String, String)]) -> Option<String> {
     let entries: Vec<_> = items.iter().map(|(name, value)| Entry::new(value.clone(), name.clone())).collect();
     let mut field = Field::new(Word::plain(crate::i18n::t(label)))
@@ -113,6 +128,15 @@ pub(super) fn details(app: &mut SlideApp, ui: &mut Ui, i: usize, a: &Animation, 
             if let Some(percent) = number(ui, label, value * 100.0, true) {
                 run(app, "animation.timing", json!({"index": i, (key): (percent / 100.0).clamp(0.0, 1.0)}));
             }
+        }
+        let current = after_key(a.after.as_deref());
+        let afters: Vec<_> = AFTERS.iter().map(|(name, value)| (crate::i18n::t(name).to_owned(), (*value).to_owned())).collect();
+        if let Some(after) = select(ui, "After Animation", current, &afters) {
+            run(app, "animation.timing", json!({"index": i, "after": after}));
+        }
+        if a.after.is_some() {
+            // craft-pptx has no reader or writer for it yet, so say so rather than lose it silently.
+            ui.label(egui::RichText::new(tl!("Saved in .deckcraft files only; a .pptx file does not keep it yet.")).small().weak());
         }
         Row::new().wrap(true).show(ui, |ui, _| {
             if Button::new(Word::plain(tl!("▲ Move Earlier"))).enabled(i > 0).show(ui).clicked() {

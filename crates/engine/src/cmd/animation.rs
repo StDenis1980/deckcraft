@@ -26,7 +26,7 @@ pub fn specs() -> Vec<CommandSpec> {
             "Add Animation",
             ["Animations", "Advanced Animation"],
             None,
-            "{effect, class?, option?, path?: [[x,y],…] or OOXML string, closed?: bool, start?: onClick|withPrevious|afterPrevious, duration?: ms, delay?: ms, smoothStart?: number (0–1), smoothEnd?: number (0–1), bounceEnd?: number (0–1), ids?} → {count, path?}",
+            "{effect, class?, option?, path?: [[x,y],…] or OOXML string, closed?: bool, start?: onClick|withPrevious|afterPrevious, duration?: ms, delay?: ms, smoothStart?: number (0–1), smoothEnd?: number (0–1), bounceEnd?: number (0–1), after?: none|hide|hideOnNextClick|#RRGGBB (dim to that colour), ids?} → {count, path?}",
             has_selection,
             add
         ),
@@ -46,7 +46,7 @@ pub fn specs() -> Vec<CommandSpec> {
             "Timing",
             ["Animations", "Timing"],
             None,
-            "{index? (else selected shapes), start?: onClick|withPrevious|afterPrevious, duration?: ms, delay?: ms, repeat?: n, rewind?: bool, trigger?: shape id | null, smoothStart?: number (0–1), smoothEnd?: number (0–1), bounceEnd?: number (0–1)}",
+            "{index? (else selected shapes), start?: onClick|withPrevious|afterPrevious, duration?: ms, delay?: ms, repeat?: n, rewind?: bool, trigger?: shape id | null, smoothStart?: number (0–1), smoothEnd?: number (0–1), bounceEnd?: number (0–1), after?: none|hide|hideOnNextClick|#RRGGBB (dim to that colour)}",
             has_slide,
             timing
         ),
@@ -329,12 +329,29 @@ fn easing_fraction(p: &Value, key: &str, cmd: &str) -> Result<Option<f64>> {
         .transpose()
 }
 
+/// `after`: what the shape does once its effect has played. `None` leaves the value alone;
+/// `Some(None)` means "no after-animation".
+fn after_param(p: &Value, cmd: &str) -> Result<Option<Option<String>>> {
+    let Some(v) = p.get("after") else { return Ok(None) };
+    if v.is_null() {
+        return Ok(Some(None));
+    }
+    let text = v.as_str().ok_or_else(|| bad(cmd, "`after` must be none, hide, hideOnNextClick or a colour like #808080"))?;
+    match text {
+        "none" | "" => Ok(Some(None)),
+        "hide" | "hideOnNextClick" => Ok(Some(Some(text.to_owned()))),
+        c if deckcraft_color::Rgba::from_hex(c).is_some() => Ok(Some(Some(c.to_owned()))),
+        _ => Err(bad(cmd, "`after` must be none, hide, hideOnNextClick or a colour like #808080")),
+    }
+}
+
 fn add(s: &mut Session, p: &Value) -> Result<Value> {
     let ids = targets(s, p)?;
     let a = Animation {
         smooth_start: easing_fraction(p, "smoothStart", "animation.add")?.unwrap_or_default(),
         smooth_end: easing_fraction(p, "smoothEnd", "animation.add")?.unwrap_or_default(),
         bounce_end: easing_fraction(p, "bounceEnd", "animation.add")?.unwrap_or_default(),
+        after: after_param(p, "animation.add")?.flatten(),
         ..build(p, slide_extent(s)?)?
     };
     let path = a.path.clone();
@@ -440,6 +457,7 @@ fn timing(s: &mut Session, p: &Value) -> Result<Value> {
     let smooth_start = easing_fraction(p, "smoothStart", "animation.timing")?;
     let smooth_end = easing_fraction(p, "smoothEnd", "animation.timing")?;
     let bounce_end = easing_fraction(p, "bounceEnd", "animation.timing")?;
+    let after = after_param(p, "animation.timing")?;
     each_target(s, p, |a| {
         if let Some(x) = start {
             a.start = x;
@@ -467,6 +485,9 @@ fn timing(s: &mut Session, p: &Value) -> Result<Value> {
         }
         if let Some(x) = bounce_end {
             a.bounce_end = x;
+        }
+        if let Some(x) = &after {
+            a.after = x.clone();
         }
     })
 }
@@ -629,6 +650,23 @@ mod tests {
         let reopened = deckcraft_pptx::import(&bytes).unwrap();
         let effect = &reopened.slides[0].animations[0];
         assert_eq!((effect.smooth_start, effect.smooth_end, effect.bounce_end), (0.25, 0.0, 0.75));
+    }
+
+    #[test]
+    fn after_animation_is_set_changed_and_cleared_and_bad_values_are_refused() {
+        let mut s = Session::with_new();
+        let id = shape(&mut s);
+        s.execute("animation.add", &json!({"effect": "fade", "ids": [id], "after": "hide"})).unwrap();
+        let after = |s: &mut Session| s.execute("animation.get", &json!({})).unwrap()[0]["after"].clone();
+        assert_eq!(after(&mut s), "hide");
+        s.execute("animation.timing", &json!({"index": 0, "duration": 900})).unwrap();
+        assert_eq!(after(&mut s), "hide", "an unrelated timing change keeps it");
+        s.execute("animation.timing", &json!({"index": 0, "after": "#808080"})).unwrap();
+        assert_eq!(after(&mut s), "#808080");
+        assert!(s.execute("animation.timing", &json!({"index": 0, "after": "sideways"})).is_err());
+        assert_eq!(after(&mut s), "#808080", "a refused value changes nothing");
+        s.execute("animation.timing", &json!({"index": 0, "after": "none"})).unwrap();
+        assert!(after(&mut s).is_null());
     }
 
     #[test]

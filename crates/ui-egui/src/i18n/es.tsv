@@ -1308,3 +1308,9 @@ animation	Custom Path	Trayectoria personalizada
 animation	Play	Reproducir
 animation	Pause	Pausa
 animation	Stop	Detener
+	After Animation	Después de la animación
+	Don't Dim	No atenuar
+	Hide After Animation	Ocultar después de la animación
+	Hide on Next Click	Ocultar al hacer clic siguiente
+	Dim to Gray	Atenuar a gris
+	Saved in .deckcraft files only; a .pptx file does not keep it yet.	Solo se guarda en archivos .deckcraft; un archivo .pptx aún no lo conserva.
