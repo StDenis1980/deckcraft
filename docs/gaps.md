@@ -172,10 +172,13 @@ canvas (Escape or a click stops them); with an effect selected the pane's button
 and starts at that effect; its Type and Effect selects change a picked effect (`animation.change`). The pane has an advanced timeline with draggable bars
 (`crates/ui-egui/src/panels/animtimeline.rs`). Still open: most of the effect gallery. Detail in
 [animation-parity.md](animation-parity.md). 7–13 h; the pane is a
-**beta blocker**. The After Animation choices (dim, hide, hide on next click) are played by
-`crates/anim` and carried in `Animation.after`, but craft-pptx neither reads nor writes them and no
-command or pane field sets them, so a deck's "hide after animation" is lost on open (no PowerPoint
-reference file to learn the encoding from yet).
+**beta blocker**. After Animation (dim, hide, hide on next click) is set in the Animation Pane and
+by `animation.add`/`animation.timing` (`after`), and `crates/anim` plays it, but craft-pptx neither reads
+nor writes it, so a .pptx loses it and the pane says so. What is missing: ECMA-376 gives only the
+`p:subTnLst` shape (`p:set` with `override="childStyle"`, a `p:cTn` with `masterRel="nextClick"`
+and `afterEffect="1"`) for "Dim After", without the target, attribute name and values, and nothing for
+dim-to-colour or hide-at-once. A reference .pptx with the three variants, made in the real program by
+the owner, is needed before writing it.
 
 ### Interactive decks: media-action links, audio-triggered effects and click boxes
 - **Evidence:** the slide show plays click-triggered animations, keeps each slide's state across
