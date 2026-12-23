@@ -501,4 +501,17 @@ mod tests {
         assert_eq!(tr("pt-BR", CLOSE), "Fechar");
         assert_ne!(tr("pt-BR", TITLE), tr("pt-PT", TITLE), "Brazilian wording is its own");
     }
+
+    /// The window is a modal layer: keys do not reach the slides under it.
+    #[test]
+    fn keys_under_the_window_do_not_change_the_slide() {
+        use crate::tinta_reports_ui::tests::{press_next_slide, slide_turning_harness};
+        let mut h = slide_turning_harness();
+        let moved = press_next_slide(&mut h);
+        assert!(moved > 0, "the key changes the slide when nothing is open");
+        open(&h.ctx);
+        h.run_steps(3);
+        assert!(is_open(&h.ctx));
+        assert_eq!(press_next_slide(&mut h), moved, "a key changed the slide under the window");
+    }
 }

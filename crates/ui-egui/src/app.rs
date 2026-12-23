@@ -525,7 +525,7 @@ impl SlideApp {
                 app.shell_body_end(ui);
             })
             .show(ui, self);
-        self.tinta_ui(&ctx);
+        self.tinta_ui(ui, &ctx);
         // The native menu bar (macOS): its clicks fire as commands and it takes this pass's command states, last.
         menus::frame(self, &ctx);
         self.perf.frame_ms = craft::platform::clock::monotonic_ms() - started;
@@ -534,11 +534,11 @@ impl SlideApp {
 
     /// Tinta Office: the fork's windows (error-report consent, feedback, share, What's new, clip
     /// conversion), drawn over the shell.
-    fn tinta_ui(&mut self, ctx: &egui::Context) {
+    fn tinta_ui(&mut self, ui: &mut egui::Ui, ctx: &egui::Context) {
         let code = crate::i18n::current().code();
-        crate::tinta_reports_ui::first_start(self, ctx);
+        crate::tinta_reports_ui::first_start(self, ui);
         self.poll_font_download(ctx);
-        self.tinta_feedback.show(ctx, code);
+        self.tinta_feedback.show(ui, code);
         if let Some(said) = self.tinta_share.take(ctx, code) {
             self.notify(said);
         }
