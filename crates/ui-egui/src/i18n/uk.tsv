@@ -396,7 +396,7 @@
 	Number of rows:	Кількість рядків:
 	Number:	Кількість:
 	Numbering	Нумерація
-	OK	OK
+	OK	ОК
 	On Click of… (none)	Після клацання… (немає)
 	On Mouse Click	Після клацання мишею
 	Open a presentation from a folder (Ctrl+O)	Відкрити презентацію з папки (Ctrl+O)
@@ -416,8 +416,8 @@
 	Paste and Match Formatting	Вставити з форматуванням призначення
 	Paste Formatting	Вставити форматування
 	Paste or type an outline. Unindented lines become slide titles; tab-indented lines become bullets.	Вставте або введіть структуру. Рядки без відступу стають заголовками слайдів, рядки з відступом табуляції — пунктами списку.
-	Paste Special	Спеціальне вставлення
-	Paste Special…	Спеціальне вставлення…
+	Paste Special	Спеціальна вставка
+	Paste Special…	Спеціальна вставка…
 	Pattern	Візерунок
 	Pen Color	Колір пера
 	Pen Style	Стиль пера
@@ -431,9 +431,9 @@
 	Pick a graphic; type one item per line.	Виберіть рисунок і введіть по одному пункту в рядку.
 	Picture	Зображення
 	Picture Border	Межа зображення
-	Picture Format	Формат рисунка
+	Picture Format	Формат зображення
 	Picture layout	Макет рисунків
-	Picture source	Джерело рисунків
+	Picture source	Джерело зображень
 	Pictures	Зображення
 	Pictures in album	Рисунки в альбомі
 	Play Across Slides	Відтворювати на всіх слайдах
@@ -751,7 +751,7 @@
 	Handouts (9 slides per page)	Роздаткові матеріали (9 слайдів на сторінку)
 	DeckCraft prints through a PDF: it opens in your PDF viewer, where you choose the printer.	DeckCraft друкує через PDF: файл відкривається у вашому переглядачі PDF, де ви вибираєте принтер.
 	DeckCraft prints through a PDF: it downloads, ready to print from your browser or PDF viewer.	DeckCraft друкує через PDF: файл завантажується, і його можна надрукувати з браузера чи переглядача PDF.
-	Settings	Параметри
+	Settings	Налаштування
 	Print All Slides	Друкувати всі слайди
 	Print Current Slide	Друкувати поточний слайд
 	Custom Range	Власний діапазон
@@ -815,10 +815,10 @@
 	Choose a Diagram Graphic	Вибір діаграми
 	Convert to Diagram	Перетворити на діаграму
 	Select a Diagram graphic to edit its text.	Виберіть діаграму, щоб змінити її текст.
-	Diagram	Діаграма
-	Diagram Design	Конструктор діаграм
+	Diagram	Схема
+	Diagram Design	Оформлення схеми
 	Diagram items	Елементи діаграми
-	Diagram Styles	Стилі діаграм
+	Diagram Styles	Стилі схеми
 	Diagram text	Текст діаграми
 	Tinta\nlook	Вигляд\nTinta
 	File name	Ім’я файлу
@@ -831,7 +831,7 @@
 	Adjust Shape	Налаштувати фігуру
 	After	Після
 	Align Cell Text	Вирівняти текст у комірці
-	All caps	Усі великі
+	All caps	Усі великі літери
 	Animation Styles	Стилі анімації
 	Apply Animation	Застосувати анімацію
 	Apply Design Idea	Застосувати ідею дизайну
@@ -861,14 +861,14 @@
 	Date & Time	Дата й час
 	Decrease {label}	Зменшити: {label}
 	Delay	Затримка
-	Delete Comment	Видалити примітку
+	Delete Comment	Видалити коментар
 	Delete cropped areas of pictures	Видаляти обрізані частини рисунків
 	Delete Guide	Видалити напрямну
 	Delete Layout	Видалити макет
 	Delete Text	Видалити текст
 	Distributed	Розподілений
 	Double	Подвійний
-	Edit Data	Змінити дані
+	Edit Data	Редагувати дані
 	Edit SmartArt Text	Змінити текст SmartArt
 	Effect Options	Параметри ефектів
 	End Show	Завершити показ
@@ -915,7 +915,7 @@
 	Outline View	Режим структури
 	Pause animated GIF	Призупинити GIF
 	Picture from File…	Рисунок з файлу…
-	Picture Styles	Стилі рисунків
+	Picture Styles	Стилі зображень
 	Play animated GIF	Відтворити GIF
 	Point Type	Тип точки
 	Position and Size	Розташування й розмір
@@ -950,7 +950,7 @@
 	Show/Hide	Показати або приховати
 	Single	Одинарний
 	Slide Number	Номер слайда
-	Small caps	Малі великі
+	Small caps	Малі прописні
 	Smooth Corners	Згладжені кути
 	Split Cells	Розділити комірки
 	System language	Мова системи
@@ -1023,8 +1023,8 @@
 	Picture Style Gallery	Колекція стилів рисунків
 	Recolor Gallery	Колекція перефарбування
 	List Slides to Reuse	Список слайдів для повторного використання
-	Next Comment	Наступна примітка
-	Previous Comment	Попередня примітка
+	Next Comment	Наступний коментар
+	Previous Comment	Попередній коментар
 	Reject Revision	Відхилити виправлення
 	Spelling Dictionary	Словник правопису
 	Connection Sites	Точки з’єднання
