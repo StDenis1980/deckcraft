@@ -99,12 +99,7 @@ impl SlideApp {
             // The HTML flavour is a bonus on top of the text. A backend may fail to read it instead of saying
             // it is absent (Windows reports "failed to read clipboard string" for a text-only clipboard), and
             // that must not stop the plain text from being pasted.
-            let html = clipboard
-                .read(&[HTML])
-                .ok()
-                .flatten()
-                .and_then(|flavor| String::from_utf8(flavor.data).ok())
-                .filter(|html| !html.is_empty());
+            let html = clipboard.read(&[HTML]).ok().flatten().and_then(|flavor| String::from_utf8(flavor.data).ok()).filter(|html| !html.is_empty());
             if event_text.as_deref().is_some_and(|text| names_a_picture(text, html.as_deref()))
                 && let Some(image) = read_image()?
             {
