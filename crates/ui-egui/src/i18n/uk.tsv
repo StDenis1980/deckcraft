@@ -24,8 +24,8 @@
 	Accept\nAll	Прийняти\nвсе
 	Accessibility Checker	Перевірка доступності
 	Action	Дія
-	Action Settings	Настройки дії
-	Action Settings…	Настройки дії…
+	Action Settings	Налаштування дії
+	Action Settings…	Налаштування дії…
 	Add	Додати
 	Add a title with a picture or some text to get layout ideas.	Додайте заголовок із рисунком або текстом, щоб отримати ідеї макета.
 	Add Pictures…	Додати рисунки…
@@ -95,7 +95,7 @@
 	Capitalize names of days	Назви днів із великої літери
 	Caps	Кінці
 	Captions under pictures	Підписи під рисунками
-	Cell Margins	Поля клітинки
+	Cell Margins	Поля комірки
 	Center	По центру
 	Centimeters	Сантиметри
 	Change Case	Змінити регістр
@@ -108,13 +108,13 @@
 	Change\nChart Type	Змінити тип\nдіаграми
 	Character Spacing	Інтервал між символами
 	Chart	Діаграма
-	Chart cell	Клітинка діаграми
+	Chart cell	Комірка діаграми
 	Chart Data	Дані діаграми
 	Chart Design	Конструктор діаграм
 	Check\nAccessibility	Перевірити\nдоступність
 	Choose a SmartArt Graphic	Вибір рисунка SmartArt
-	Choosing a presentation to reuse needs the desktop app	Щоб вибрати презентацію для повторного використання, потрібна настільна програма
-	Choosing a sound file needs the desktop app	Щоб вибрати звуковий файл, потрібна настільна програма
+	Choosing a presentation to reuse needs the desktop app	Щоб вибрати презентацію для повторного використання, потрібна настільний застосунок
+	Choosing a sound file needs the desktop app	Щоб вибрати звуковий файл, потрібна настільний застосунок
 	Clear All	Очистити все
 	Clear All Formatting	Очистити все форматування
 	Click a colour in the picture to make it transparent	Клацніть колір на рисунку, щоб зробити його прозорим
@@ -160,8 +160,8 @@
 	Custom character:	Власний символ:
 	Custom Shows	Довільні покази
 	Custom\nShow	Довільний\nпоказ
-	Customize Colors…	Настроїти кольори…
-	Customize Fonts…	Настроїти шрифти…
+	Customize Colors…	Налаштувати кольори…
+	Customize Fonts…	Налаштувати шрифти…
 	Customize Quick Access Toolbar	Налаштувати панель швидкого доступу
 	Cut	Вирізати
 	Dark appearance	Темний вигляд
@@ -351,7 +351,7 @@
 	Maximize content (else ensure fit)	Максимізувати вміст (інакше припасувати)
 	Measurement units:	Одиниці виміру:
 	Merge Shapes	Об’єднати фігури
-	Merge\nCells	Об’єднати\nклітинки
+	Merge\nCells	Об’єднати\nкомірки
 	Merge\nShapes	Об’єднати\nфігури
 	Mirror	Дзеркало
 	Month names and AM/PM are listed for English. Other languages list the numeric date and 24-hour time.	Назви місяців і AM/PM подано для англійської. Для інших мов показано числову дату й 24-годинний час.
@@ -469,7 +469,7 @@
 	Recover Unsaved Presentations	Відновити незбережені презентації
 	Reflection	Відбиття
 	Regroup	Перегрупувати
-	Rehearse\nTimings	Настройка\nчасу
+	Rehearse\nTimings	Налаштування\nчасу
 	Remove	Видалити
 	Remove All Sections	Видалити всі розділи
 	Remove bullets and numbering	Прибрати маркери й нумерацію
@@ -597,9 +597,9 @@
 	Spacing (in):	Інтервал (дюйми):
 	Spacing (pt):	Інтервал (пункти):
 	Special	Спеціальний
-	Spelling	Орфографія
+	Spelling	Правопис
 	Spelling is checked for languages marked (dictionary).	Правопис перевіряється для мов, позначених «(словник)».
-	Split\nCells	Розділити\nклітинки
+	Split\nCells	Розділити\nкомірки
 	Standard (4:3)	Стандартний (4:3)
 	Standard Colors	Стандартні кольори
 	Start at:	Почати з:
@@ -657,7 +657,7 @@
 	Use timings, if present	Використовувати час показу, якщо задано
 	Vertical alignment	Вертикальне вирівнювання
 	Video	Відео
-	View	Подання
+	View	Вигляд
 	Volume	Гучність
 	Warp	Деформація
 	Web Page or File	Веб-сторінка або файл
@@ -795,9 +795,9 @@
 	Can't play {codec} video here.	Тут не можна відтворити відео {codec}.
 	Open in the system player	Відкрити в системному програвачі
 	Couldn't open the media: {error}	Не вдалося відкрити медіафайл: {error}
-	This build can't open media in another app.	Ця версія не може відкрити медіафайл в іншій програмі.
+	This build can't open media in another app.	Ця версія не може відкрити медіафайл в іншому застосунку.
 	Send error reports automatically?	Надсилати звіти про помилки автоматично?
-	When the app crashes or stops responding, it can send a report so the problem gets fixed without you writing to us. A report holds the app version, the system, the language, where in the code the error happened and the last lines of the technical log. Never the text of your documents, file names, folders, e-mail addresses or passwords.	Коли програма аварійно завершується або перестає відповідати, вона може надіслати звіт, щоб проблему виправили без вашого листа нам. У звіті є версія програми, система, мова, місце в коді, де сталася помилка, і останні рядки технічного журналу. Ніколи — текст ваших документів, назви файлів, папки, адреси email чи паролі.
+	When the app crashes or stops responding, it can send a report so the problem gets fixed without you writing to us. A report holds the app version, the system, the language, where in the code the error happened and the last lines of the technical log. Never the text of your documents, file names, folders, e-mail addresses or passwords.	Коли застосунок аварійно завершується або перестає відповідати, він може надіслати звіт, щоб проблему виправили без вашого листа нам. У звіті є версія програми, система, мова, місце в коді, де сталася помилка, і останні рядки технічного журналу. Ніколи — текст ваших документів, назви файлів, папки, адреси email чи паролі.
 	Reports go to Tinta Office (report.tintaoffice.com, stored in the EU) and are deleted after 90 days. You can change this at any time in File › Options › General and delete your reports from the server there. Details: tintaoffice.com/aviso-legal	Звіти надходять до Tinta Office (report.tintaoffice.com, зберігаються в ЄС) і видаляються через 90 днів. Змінити це можна будь-коли в меню Файл › Параметри › Загальні, там само можна видалити свої звіти із сервера. Докладніше: tintaoffice.com/uk/pravova-informatsiia
 	Yes, send reports	Так, надсилати звіти
 	No	Ні
@@ -805,10 +805,10 @@
 	Send error reports automatically	Надсилати звіти про помилки автоматично
 	Installation id: {id}	Ідентифікатор встановлення: {id}
 	Delete my reports from the server	Видалити мої звіти із сервера
-	Deletion requested: it completes the next time the app is online.	Видалення запитано: воно завершиться, коли програма наступного разу буде в мережі.
+	Deletion requested: it completes the next time the app is online.	Видалення запитано: воно завершиться, коли застосунок наступного разу буде в мережі.
 	Open the reports folder	Відкрити папку звітів
 # About page (upstream sync 2026-11-09; AI-assisted, not yet native-reviewed)
-	About	Про програму
+	About	Про застосунок
 	Credits	Подяки
 	The people and models who built DeckCraft.	Люди й моделі, що створили DeckCraft.
 	Save to the page	Зберегти на сторінку
@@ -830,7 +830,7 @@
 	Add Animation	Додати анімацію
 	Adjust Shape	Налаштувати фігуру
 	After	Після
-	Align Cell Text	Вирівняти текст у клітинці
+	Align Cell Text	Вирівняти текст у комірці
 	All caps	Усі великі
 	Animation Styles	Стилі анімації
 	Apply Animation	Застосувати анімацію
@@ -945,14 +945,14 @@
 	Select a word on the slide, or type one above.	Виділіть слово на слайді або введіть його вгорі.
 	Select None	Зняти виділення
 	Set Text	Задати текст
-	Set Up Slide Show…	Настроїти показ слайдів…
+	Set Up Slide Show…	Налаштувати показ слайдів…
 	Set Zoom	Задати масштаб
 	Show/Hide	Показати або приховати
 	Single	Одинарний
 	Slide Number	Номер слайда
 	Small caps	Малі великі
 	Smooth Corners	Згладжені кути
-	Split Cells	Розділити клітинки
+	Split Cells	Розділити комірки
 	System language	Мова системи
 	Table Eraser	Гумка таблиці
 	Table Style Options	Параметри стилю таблиці
@@ -1037,7 +1037,7 @@
 	Select Slides	Виділити слайди
 	Edit Diagram Text	Змінити текст схеми
 	Insert Picture in Diagram	Вставити рисунок у схему
-	Select Cells	Виділити клітинки
+	Select Cells	Виділити комірки
 	AutoCorrect Options	Параметри автозаміни
 	Commit Composition	Підтвердити введення
 	Fonts in Presentation	Шрифти презентації
@@ -1322,7 +1322,7 @@ animation	Stop	Зупинка
 	Light appearance, switch to dark	Світлий вигляд, перемкнути на темний
 	Download Missing Fonts	Завантажити відсутні шрифти
 	Download and Install	Завантажити й встановити
-	The fonts are free and openly licensed. They come from Google Fonts and are installed for every Craft app.	Шрифти безкоштовні й мають відкриту ліцензію. Вони походять із Google Fonts і встановлюються для всіх програм Craft.
+	The fonts are free and openly licensed. They come from Google Fonts and are installed for every Craft app.	Шрифти безкоштовні й мають відкриту ліцензію. Вони походять із Google Fonts і встановлюються для всіх застосунків Craft.
 	None of the missing fonts is available from Google Fonts.	Жодного з відсутніх шрифтів немає в Google Fonts.
 	These fonts are missing on this computer. Downloading them connects to the internet.	Цих шрифтів на цьому комп’ютері немає. Для завантаження потрібне підключення до інтернету.
 	Published by {publisher}.	Видавець: {publisher}.
