@@ -87,10 +87,19 @@ pub struct RenderOpts<'a> {
     pub show_hidden: bool,
     /// Per-shape animation state.
     pub state: Option<&'a dyn Fn(ShapeId) -> ShapeState>,
+    /// Editor view: the placeholder prompts in the interface language. Called with the English
+    /// prompt (`Click to add title`); `None` draws the English. A layout's own prompt text is
+    /// presentation content and is drawn as authored.
+    pub prompt: Option<&'a dyn Fn(&str) -> String>,
     /// Don't draw these shapes (being edited in place, drawn by the UI).
     pub skip: &'a [ShapeId],
     /// Hide the text of this shape (the UI draws it while editing).
     pub skip_text: Option<ShapeId>,
+    /// Hide the text of these shapes: a PDF export draws it as vector glyphs over the raster.
+    pub skip_texts: &'a [ShapeId],
+    /// Leave these plain shapes out of the picture, outline, fill and text: a PDF export draws them
+    /// as vector paths over the raster (see `vector_shapes`).
+    pub skip_shapes: &'a [ShapeId],
     /// Text being edited: replace its prompt with gray markers on empty list paragraphs.
     /// Ignored outside editor rendering.
     pub editing_text: Option<ShapeId>,
@@ -120,8 +129,11 @@ impl Default for RenderOpts<'_> {
             edit: false,
             show_hidden: false,
             state: None,
+            prompt: None,
             skip: &[],
             skip_text: None,
+            skip_texts: &[],
+            skip_shapes: &[],
             editing_text: None,
             gif_times: &[],
             threads: 0,

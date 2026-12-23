@@ -29,8 +29,10 @@ fn deck(n: usize) -> Presentation {
     p
 }
 
+/// The options most tests export with: all of a slide in the raster, which is what they inspect.
+/// Vector text and vector shapes have their own tests.
 fn opts(layout: PageLayout) -> PdfOptions {
-    PdfOptions { layout, dpi: 48.0, ..Default::default() }
+    PdfOptions { layout, dpi: 48.0, vector_text: false, vector_shapes: false, ..Default::default() }
 }
 
 #[cfg_attr(target_arch = "wasm32", wasm_bindgen_test::wasm_bindgen_test)]
@@ -372,6 +374,49 @@ fn deck_with_body(n: usize, body: TextBody) -> Presentation {
             vec![Shape { id: ShapeId(9001), xfrm: Some(Xfrm::new(20.0, 20.0, 920.0, 100.0)), text: Some(body.clone()), ..Default::default() }];
     }
     p
+}
+
+#[cfg_attr(target_arch = "wasm32", wasm_bindgen_test::wasm_bindgen_test)]
+#[cfg_attr(not(target_arch = "wasm32"), test)]
+fn raster_text_layer_preserves_relative_glyph_baselines() {
+    use super::{Metadata, Writer, grey, krilla, text_layer_glyphs, write};
+    use deckcraft_model::text::Run;
+    use hayro_syntax::content::ops::TypedInstruction;
+    use krilla::geom::{Point, Size};
+    use krilla::page::PageSettings;
+
+    let text = "ABC";
+    let presentation = deck_with_body(1, ubuntu_runs(vec![Run::new(text)]));
+    let mut placed = deckcraft_render::place_slide(&presentation, 0);
+    let layout = &mut placed.texts.iter_mut().find(|placed| placed.body.text() == text).unwrap().layout;
+    let [run] = layout.runs.as_mut_slice() else { panic!("expected one font run") };
+    let [first, displaced, control] = run.glyphs.as_mut_slice() else { panic!("expected three glyphs") };
+    let baseline = first.2;
+    displaced.2 = baseline + 8.0;
+    control.2 = baseline;
+
+    let font = write::font(run.face.data(), run.face.index(), None).unwrap();
+    let mut writer = Writer::new(Default::default(), Metadata::default());
+    let mut page = writer.document_mut().start_page_with(PageSettings::new(Size::from_wh(120.0, 80.0).unwrap()));
+    let mut surface = page.surface();
+    surface.set_fill(Some(grey(0, 1.0)));
+    surface.draw_glyphs(Point::from_xy(12.0, 24.0), &text_layer_glyphs(run, text, baseline), font, text, run.size as f32, false);
+    surface.finish();
+    page.finish();
+    let bytes = writer.finish().unwrap();
+
+    let pdf = hayro_syntax::Pdf::new(bytes.clone()).unwrap();
+    let mut operations = pdf.pages()[0].typed_operations();
+    let mut baselines = Vec::new();
+    while let Some(operation) = operations.next() {
+        if let TypedInstruction::SetTextMatrix(matrix) = operation {
+            baselines.push(matrix.5.as_f64());
+        }
+    }
+    let [first, displaced, control] = baselines.as_slice() else { panic!("expected three glyph placements: {baselines:?}") };
+    assert!((displaced - first - 8.0).abs() < 0.01, "the second glyph should move down: {baselines:?}");
+    assert!((control - first).abs() < 0.01, "the third glyph should stay on the baseline: {baselines:?}");
+    assert_eq!(page_text(&bytes, 0), text);
 }
 
 #[cfg_attr(target_arch = "wasm32", wasm_bindgen_test::wasm_bindgen_test)]
@@ -741,4 +786,223 @@ fn huge_paper_and_long_notes_export_in_bounded_work() {
     Arc::make_mut(&mut p.slides[0]).notes = TextBody::from_text(&"ab ".repeat(20_000));
     let bytes = export(&p, &opts(PageLayout::Notes)).expect("export");
     assert!(bytes.starts_with(b"%PDF-"));
+}
+
+/// How many images page `index` draws: the backdrop raster and, when something is left in the
+/// content raster, a second one.
+fn page_images(bytes: &[u8], index: usize) -> usize {
+    use hayro_syntax::object::Dict;
+    let pdf = hayro_syntax::Pdf::new(bytes.to_vec()).expect("pdf");
+    let page = &pdf.pages()[index];
+    page.raw().get::<Dict>(b"Resources").and_then(|r| r.get::<Dict>(b"XObject")).map_or(0, |x| x.keys().count())
+}
+
+#[cfg_attr(target_arch = "wasm32", wasm_bindgen_test::wasm_bindgen_test)]
+#[cfg_attr(not(target_arch = "wasm32"), test)]
+fn plain_slide_text_is_vector_glyphs_and_other_text_stays_in_the_raster() {
+    use deckcraft_model::text::Run;
+    use deckcraft_model::{Shape, ShapeId, Xfrm};
+    let plain = || ubuntu_runs(vec![Run::new("Sharp at any zoom")]);
+    let images = |p: &Presentation, vector_text: bool| {
+        let bytes = export(p, &PdfOptions { vector_text, ..opts(PageLayout::Slides) }).expect("export");
+        (page_images(&bytes, 0), page_text(&bytes, 0))
+    };
+
+    let p = deck_with_body(1, plain());
+    let (raster, raster_text) = images(&p, false);
+    let (vector, vector_text) = images(&p, true);
+    assert!(vector < raster, "the content raster is gone: {vector} images instead of {raster}");
+    assert!(vector_text.contains("Sharp at any zoom") && raster_text.contains("Sharp at any zoom"), "the text stays text: {vector_text:?}");
+
+    // Vector text is text even where the invisible text layer is off, and a deck of such slides
+    // shares one backdrop raster and has nothing else.
+    let bytes = export(&p, &PdfOptions { text_layer: false, vector_text: true, ..opts(PageLayout::Slides) }).expect("export");
+    assert!(page_text(&bytes, 0).contains("Sharp at any zoom"));
+    let bytes = export(&deck(3), &PdfOptions { vector_text: true, ..opts(PageLayout::Slides) }).expect("export");
+    assert!((0..3).all(|n| page_images(&bytes, n) == 1), "one backdrop per page, no content raster");
+
+    // A shadow is drawn by the renderer: that text stays in the raster.
+    let mut shadowed = plain();
+    shadowed.paragraphs[0].runs[0].props.shadow = Some(deckcraft_model::style::Shadow {
+        color: deckcraft_model::ColorRef::rgb(deckcraft_model::Rgba::BLACK),
+        blur: 2.0,
+        dist: 3.0,
+        dir: 45.0,
+        inner: false,
+        sx: 1.0,
+        sy: 1.0,
+        kx: 0.0,
+        ky: 0.0,
+        align: String::new(),
+        rotate_with_shape: true,
+    });
+    let (n, _) = images(&deck_with_body(1, shadowed), true);
+    assert_eq!(n, raster, "text with a shadow keeps its raster");
+
+    // A shape drawn after the text and over it would hide it in the raster, so the text stays there.
+    let mut covered = deck_with_body(1, plain());
+    Arc::make_mut(&mut covered.slides[0]).shapes.push(Shape {
+        id: ShapeId(9002),
+        xfrm: Some(Xfrm::new(20.0, 20.0, 400.0, 100.0)),
+        fill: Some(deckcraft_model::style::Fill::solid(deckcraft_model::ColorRef::rgb(deckcraft_model::Rgba::BLACK))),
+        ..Default::default()
+    });
+    let (n, _) = images(&covered, true);
+    assert!(n >= raster, "text under a later shape keeps its raster: {n} images");
+}
+
+#[cfg_attr(target_arch = "wasm32", wasm_bindgen_test::wasm_bindgen_test)]
+#[cfg_attr(not(target_arch = "wasm32"), test)]
+fn plain_shapes_are_vector_paths_and_the_rest_stays_in_the_raster() {
+    use deckcraft_model::style::{Dash, Fill, Gradient, Line};
+    use deckcraft_model::{ColorRef, Rgba, Shape, ShapeId, Xfrm};
+    let solid = |id: u32, x: f64, fill: Fill| Shape {
+        id: ShapeId(id),
+        xfrm: Some(Xfrm::new(x, 40.0, 200.0, 120.0)),
+        fill: Some(fill),
+        line: Some(Line::solid(ColorRef::rgb(Rgba::BLACK), 2.0)),
+        ..Default::default()
+    };
+    let blue = || Fill::solid(ColorRef::rgb(Rgba::rgb(30, 90, 200)));
+    let images = |shapes: Vec<Shape>, vector_shapes: bool| {
+        let mut p = deck(1);
+        Arc::make_mut(&mut p.slides[0]).shapes = shapes;
+        let bytes = export(&p, &PdfOptions { vector_shapes, ..opts(PageLayout::Slides) }).expect("export");
+        page_images(&bytes, 0)
+    };
+
+    // A solid fill with a solid line leaves the content raster: only the shared backdrop is left.
+    let one = vec![solid(9001, 40.0, blue())];
+    assert!(images(one.clone(), true) < images(one, false), "the shape is vector now");
+
+    // A gradient is the renderer's: it stays, and so does a plain shape it covers.
+    let stop = |pos, c: Rgba| deckcraft_model::style::GradientStop { pos, color: ColorRef::rgb(c) };
+    let grad = Fill::Gradient(Gradient {
+        stops: vec![stop(0.0, Rgba::BLACK), stop(1.0, Rgba::WHITE)],
+        shape: deckcraft_model::style::GradientShape::Linear { angle: 0.0, scaled: false },
+        flip: None,
+        rotate_with_shape: true,
+        tile: [0.0; 4],
+    });
+    let under = vec![solid(9001, 40.0, blue()), solid(9002, 100.0, grad.clone())];
+    assert_eq!(images(under.clone(), true), images(under, false), "a later raster shape over it keeps it in the raster");
+    // The same shapes apart from each other: the plain one still goes vector.
+    let apart = vec![solid(9001, 40.0, blue()), solid(9002, 400.0, grad)];
+    assert!(images(apart.clone(), true) == images(apart, false), "the gradient keeps the content raster");
+
+    // A dashed line is not drawn as a path.
+    let mut dashed = solid(9003, 40.0, blue());
+    dashed.line.as_mut().expect("line").dash = Some(Dash::Preset { name: "dash".into() });
+    assert_eq!(images(vec![dashed.clone()], true), images(vec![dashed], false));
+}
+
+#[cfg_attr(target_arch = "wasm32", wasm_bindgen_test::wasm_bindgen_test)]
+#[cfg_attr(not(target_arch = "wasm32"), test)]
+fn plain_pictures_are_embedded_images_and_the_rest_stays_in_the_raster() {
+    use deckcraft_model::style::{Line, PictureFill};
+    use deckcraft_model::{ColorRef, Rgba, Shape, ShapeId, ShapeKind, Xfrm};
+    let mut p = deck(1);
+    let png = deckcraft_render::Image { width: 2, height: 2, pixels: vec![200, 30, 30, 255, 30, 200, 30, 255, 30, 30, 200, 255, 250, 250, 20, 255] }
+        .to_png();
+    let media = p.add_media("pic.png", "image/png", png).expect("media");
+    let other = deckcraft_render::Image { width: 1, height: 1, pixels: vec![10, 20, 30, 255] }.to_png();
+    let other = p.add_media("other.png", "image/png", other).expect("media");
+    let picture = |id: u32, x: f64| Shape {
+        id: ShapeId(id),
+        kind: ShapeKind::Picture {
+            fill: PictureFill { media: if id.is_multiple_of(2) { other } else { media }, crop: [0.1, 0.0, 0.0, 0.2], ..Default::default() },
+        },
+        xfrm: Some(Xfrm::new(x, 40.0, 150.0, 100.0)),
+        ..Default::default()
+    };
+    let images = |p: &Presentation, vector_shapes: bool| {
+        let bytes = export(p, &PdfOptions { vector_shapes, ..opts(PageLayout::Slides) }).expect("export");
+        page_images(&bytes, 0)
+    };
+    // Two pictures are two images of their own, not part of one content raster.
+    Arc::make_mut(&mut p.slides[0]).shapes = vec![picture(9001, 40.0), picture(9002, 300.0)];
+    assert!(images(&p, true) > images(&p, false), "each picture is embedded");
+
+    // A border is drawn by the renderer: the picture stays in the raster.
+    let mut bordered = picture(9003, 40.0);
+    bordered.line = Some(Line::solid(ColorRef::rgb(Rgba::BLACK), 3.0));
+    let mut b = p.clone();
+    Arc::make_mut(&mut b.slides[0]).shapes = vec![bordered.clone(), Shape { id: ShapeId(9004), ..bordered }];
+    assert_eq!(images(&b, true), images(&b, false));
+}
+
+/// The RGB fill colours page `index` sets, in order.
+fn fill_colours(bytes: &[u8], index: usize) -> Vec<[f32; 3]> {
+    use hayro_syntax::content::ops::TypedInstruction;
+    let pdf = hayro_syntax::Pdf::new(bytes.to_vec()).expect("pdf");
+    let mut out = Vec::new();
+    let mut ops = pdf.pages()[index].typed_operations();
+    while let Some(op) = ops.next() {
+        if let TypedInstruction::NonStrokeColorDeviceRgb(c) = op {
+            out.push([c.0.as_f32(), c.1.as_f32(), c.2.as_f32()]);
+        }
+    }
+    out
+}
+
+#[cfg_attr(target_arch = "wasm32", wasm_bindgen_test::wasm_bindgen_test)]
+#[cfg_attr(not(target_arch = "wasm32"), test)]
+fn grayscale_turns_vector_colours_grey() {
+    use deckcraft_model::style::Fill;
+    use deckcraft_model::{ColorRef, Rgba, Shape, ShapeId, Xfrm};
+    let mut p = deck(1);
+    Arc::make_mut(&mut p.slides[0]).shapes = vec![Shape {
+        id: ShapeId(9001),
+        xfrm: Some(Xfrm::new(40.0, 40.0, 200.0, 120.0)),
+        fill: Some(Fill::solid(ColorRef::rgb(Rgba::rgb(30, 90, 200)))),
+        ..Default::default()
+    }];
+    let colours = |grayscale: bool| {
+        let bytes = export(&p, &PdfOptions { vector_shapes: true, grayscale, ..opts(PageLayout::Slides) }).expect("export");
+        fill_colours(&bytes, 0)
+    };
+    let grey = |c: &[f32; 3]| (c[0] - c[1]).abs() < 1e-4 && (c[1] - c[2]).abs() < 1e-4;
+    assert!(colours(false).iter().any(|c| !grey(c)), "the blue shape is coloured");
+    let printed = colours(true);
+    assert!(!printed.is_empty() && printed.iter().all(grey), "every colour is a grey: {printed:?}");
+}
+
+#[cfg_attr(target_arch = "wasm32", wasm_bindgen_test::wasm_bindgen_test)]
+#[cfg_attr(not(target_arch = "wasm32"), test)]
+fn jpeg_component_count_is_read_from_the_frame_header() {
+    // SOI, an APP0 segment of 4 bytes of payload, then a baseline frame header with `n` components.
+    let jpeg = |marker: u8, n: u8| {
+        let mut b = vec![0xFF, 0xD8, 0xFF, 0xE0, 0x00, 0x06, b'J', b'F', b'I', b'F', 0xFF, marker, 0x00, 0x11, 8, 0, 4, 0, 4, n];
+        b.extend([0u8; 12]);
+        b
+    };
+    assert_eq!(super::jpeg_components(&jpeg(0xC0, 3)), Some(3), "baseline");
+    assert_eq!(super::jpeg_components(&jpeg(0xC2, 1)), Some(1), "progressive");
+    assert_eq!(super::jpeg_components(&jpeg(0xC0, 4)), Some(4), "CMYK is left to the pixel path");
+    assert_eq!(super::jpeg_components(b"\x89PNG\r\n\x1a\n"), None);
+    assert_eq!(super::jpeg_components(&[0xFF, 0xD8]), None);
+}
+
+#[cfg_attr(target_arch = "wasm32", wasm_bindgen_test::wasm_bindgen_test)]
+#[cfg_attr(not(target_arch = "wasm32"), test)]
+fn embedding_a_jpeg_drops_exif_but_keeps_the_colour_profile_and_the_image() {
+    let segment = |marker: u8, body: &[u8]| {
+        let mut b = vec![0xFF, marker];
+        b.extend(((body.len() + 2) as u16).to_be_bytes());
+        b.extend_from_slice(body);
+        b
+    };
+    let mut jpeg = vec![0xFF, 0xD8];
+    jpeg.extend(segment(0xE1, b"Exif\0\0GPSLatitude"));
+    jpeg.extend(segment(0xE2, b"ICC_PROFILE\0data"));
+    jpeg.extend(segment(0xFE, b"a comment"));
+    jpeg.extend(segment(0xC0, &[8, 0, 4, 0, 4, 3, 1, 0x22, 0, 2, 0x11, 1, 3, 0x11, 1]));
+    jpeg.extend(segment(0xDA, &[3, 1, 0, 2, 0x11, 3, 0x11, 0, 63, 0]));
+    jpeg.extend([0x12, 0x34, 0xFF, 0xD9]);
+    let out = super::strip_jpeg_metadata(&jpeg);
+    let has = |needle: &[u8]| out.windows(needle.len()).any(|w| w == needle);
+    assert!(!has(b"GPSLatitude") && !has(b"a comment"), "metadata is gone");
+    assert!(has(b"ICC_PROFILE"), "the colour profile stays");
+    assert!(out.ends_with(&[0x12, 0x34, 0xFF, 0xD9]), "the scan is unchanged");
+    assert!(out.len() < jpeg.len());
 }

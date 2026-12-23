@@ -242,7 +242,8 @@ fn options(s: &mut Session, p: &Value) -> Result<Value> {
 
 /// After inserting a clip that doesn't play: ask the UI to offer converting it.
 pub(crate) fn offer(s: &mut Session, shape: ShapeId) {
-    s.ui_requests.push(UiRequest::Media { action: OFFER.into(), shape, ms: None });
+    let selection = s.doc().map(|d| d.selection.clone()).unwrap_or_default();
+    s.ui_requests.push(UiRequest::Media { action: OFFER.into(), shape, ms: None, selection });
 }
 
 #[cfg(test)]
@@ -278,7 +279,8 @@ mod tests {
             return;
         }
         let (s, id) = session_with("clip.mp4", H264);
-        assert!(s.ui_requests.contains(&UiRequest::Media { action: OFFER.into(), shape: id, ms: None }), "{:?}", s.ui_requests);
+        let selection = s.doc().expect("doc").selection.clone();
+        assert!(s.ui_requests.contains(&UiRequest::Media { action: OFFER.into(), shape: id, ms: None, selection }), "{:?}", s.ui_requests);
         let (s, _) = session_with("clip.webm", VP9);
         assert!(!s.ui_requests.iter().any(|r| matches!(r, UiRequest::Media { action, .. } if action == OFFER)));
     }

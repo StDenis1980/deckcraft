@@ -4,7 +4,7 @@
 use deckcraft_engine::Session;
 use egui::Pos2;
 use egui_kittest::Harness;
-use egui_kittest::kittest::Queryable;
+use egui_kittest::kittest::{NodeT, Queryable};
 use serde_json::json;
 
 use crate::{Services, SlideApp};
@@ -223,4 +223,56 @@ fn preview_rejects_a_from_that_is_not_an_effect_index() {
         assert!(h.state().anim_preview_report().is_none(), "{from}");
     }
     assert_eq!(h.state_mut().run("animation.preview", json!({"from": 1})).unwrap()["from"], 1.0);
+}
+
+fn effects(h: &Harness<'_, SlideApp>) -> Vec<(String, u32, bool)> {
+    h.state().session.active().unwrap().current_slide().unwrap().animations.iter().map(|a| (a.effect.clone(), a.delay_ms, a.rewind)).collect()
+}
+
+#[test]
+fn the_effect_settings_edit_the_picked_effect_and_undo() {
+    use egui::accesskit::Role;
+    let mut h = harness();
+    // The second shape is selected, so its effect (Zoom) is the picked one.
+    let undo = |h: &Harness<'_, SlideApp>| h.state().session.active().unwrap().history.undo.len();
+    let before = undo(&h);
+    h.get_by_role_and_label(Role::SpinButton, "Delay").click();
+    h.run_steps(2);
+    h.get_by_role_and_label(Role::SpinButton, "Delay").type_text("2");
+    h.key_press(egui::Key::Enter);
+    h.run_steps(3);
+    assert_eq!(effects(&h)[1].1, 2000, "the picked effect's delay, not the first's: {:?}", effects(&h));
+    assert_eq!(effects(&h)[0].1, 0);
+    assert_eq!(undo(&h), before + 1, "one edit is one undo step");
+    h.get_by_role_and_label(Role::CheckBox, "Rewind when done playing").click();
+    h.run_steps(3);
+    assert!(effects(&h)[1].2, "rewind is on");
+}
+
+#[test]
+fn move_earlier_and_later_reorder_the_picked_effect() {
+    let mut h = harness();
+    assert_eq!(effects(&h).iter().map(|e| e.0.as_str()).collect::<Vec<_>>(), ["fade", "zoom"]);
+    assert!(h.query_by_label("▼ Move Later").is_some_and(|b| b.accesskit_node().is_disabled()), "the last effect can't go later");
+    h.get_by_label("▲ Move Earlier").click();
+    h.run_steps(3);
+    assert_eq!(effects(&h).iter().map(|e| e.0.as_str()).collect::<Vec<_>>(), ["zoom", "fade"]);
+}
+
+#[test]
+fn the_pane_changes_the_picked_effect_and_keeps_its_timing() {
+    use egui::accesskit::Role;
+    let mut h = harness();
+    let before = effects(&h);
+    assert_eq!(before[1].0, "zoom");
+    h.get_by_role_and_label(Role::ComboBox, "Effect").click();
+    h.run_steps(3);
+    h.get_by_label("Fly In").click();
+    h.run_steps(3);
+    let after = effects(&h);
+    assert_eq!(after[1].0, "fly", "the picked effect changed: {after:?}");
+    assert_eq!(after[0], before[0], "the other effect is untouched");
+    assert_eq!(after[1].1, before[1].1, "delay stays");
+    let duration = |h: &Harness<'_, SlideApp>| h.state().session.active().unwrap().current_slide().unwrap().animations[1].duration_ms;
+    assert_eq!(duration(&h), 2000, "duration stays");
 }

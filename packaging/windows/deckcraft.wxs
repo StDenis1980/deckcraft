@@ -40,6 +40,9 @@
     <Property Id="ARPURLINFOABOUT" Value="https://github.com/StDenis1980/deckcraft" />
     <Property Id="ARPURLUPDATEINFO" Value="https://github.com/StDenis1980/deckcraft/releases" />
     <Property Id="ARPHELPLINK" Value="https://github.com/StDenis1980/deckcraft/issues" />
+    <!-- A folder given on the command line (INSTALLFOLDER=...) must reach the elevated install; a
+         per-machine package would otherwise ignore it. -->
+    <Property Id="INSTALLFOLDER" Secure="yes" />
 
     <StandardDirectory Id="ProgramFiles6432Folder">
       <Directory Id="TintaOfficeFolder" Name="Tinta Office">

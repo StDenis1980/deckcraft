@@ -73,6 +73,16 @@ pub struct PdfOptions {
     pub include_hidden: bool,
     /// Invisible real-text layer (search, select, copy).
     pub text_layer: bool,
+    /// Draw plain slide text as vector glyphs over the raster, sharp at any zoom and in print, instead
+    /// of in the raster. Text with effects, gradients or outlines, text in groups, tables and charts,
+    /// and the artwork stay raster.
+    pub vector_text: bool,
+    /// Draw plain shapes (a solid fill and a solid line, no effects) as vector paths over the raster,
+    /// so their edges are sharp at any zoom. Pictures, gradients, effects and the rest stay raster.
+    pub vector_shapes: bool,
+    /// Print in shades of grey: every colour of the slides (raster, vector shapes and text,
+    /// pictures) becomes its luminance.
+    pub grayscale: bool,
     /// Thin frame around each slide (notes/handouts).
     pub frame_slides: bool,
     /// Document title (defaults to the presentation title).
@@ -89,6 +99,9 @@ impl Default for PdfOptions {
             slides: None,
             include_hidden: false,
             text_layer: true,
+            vector_text: true,
+            vector_shapes: true,
+            grayscale: false,
             frame_slides: true,
             title: None,
             paper: (612.0, 792.0),
@@ -390,6 +403,77 @@ struct Exporter<'a> {
     backdrops: Backdrops,
 }
 
+/// `data` without the metadata segments before the scan: Exif (camera, time, GPS position),
+/// XMP, Photoshop and comment segments. Only the colour profile (APP2) and Adobe's colour
+/// transform (APP14) stay, because they change how the pixels look. The compressed image itself
+/// is untouched. Bytes that don't parse as segments come back as they are.
+fn strip_jpeg_metadata(data: &[u8]) -> Vec<u8> {
+    let mut out = Vec::with_capacity(data.len());
+    out.extend_from_slice(data.get(..2).unwrap_or_default());
+    let mut i = 2;
+    while i + 4 <= data.len() && data[i] == 0xFF {
+        let marker = data[i + 1];
+        if marker == 0xFF {
+            i += 1;
+            continue;
+        }
+        if marker == 0xDA || marker == 0xD9 {
+            break;
+        }
+        let len = usize::from(u16::from_be_bytes([data[i + 2], data[i + 3]]));
+        let end = (i + 2 + len).min(data.len());
+        if !matches!(marker, 0xE0 | 0xE1 | 0xE3..=0xED | 0xFE) {
+            out.extend_from_slice(&data[i..end]);
+        }
+        i = end;
+    }
+    out.extend_from_slice(&data[i.min(data.len())..]);
+    out
+}
+
+/// The number of colour components a JPEG file declares (1 grey, 3 colour, 4 CMYK), from its first
+/// frame header; `None` when the bytes aren't a JPEG.
+fn jpeg_components(data: &[u8]) -> Option<u8> {
+    if !data.starts_with(&[0xFF, 0xD8]) {
+        return None;
+    }
+    let mut i = 2;
+    while i + 4 <= data.len() {
+        if data[i] != 0xFF {
+            return None;
+        }
+        let marker = data[i + 1];
+        if marker == 0xFF {
+            i += 1;
+            continue;
+        }
+        let len = usize::from(u16::from_be_bytes([data[i + 2], data[i + 3]]));
+        // Frame headers: SOF0-15 except DHT (C4), JPG (C8) and DAC (CC).
+        if matches!(marker, 0xC0..=0xCF) && !matches!(marker, 0xC4 | 0xC8 | 0xCC) {
+            return data.get(i + 9).copied();
+        }
+        if marker == 0xDA {
+            return None;
+        }
+        i += 2 + len;
+    }
+    None
+}
+
+/// The luminance of `c` (Rec. 601 weights, as grey print drivers do), alpha kept.
+fn to_grey(c: deckcraft_model::Rgba) -> deckcraft_model::Rgba {
+    let y = ((299 * u32::from(c.r) + 587 * u32::from(c.g) + 114 * u32::from(c.b) + 500) / 1000) as u8;
+    deckcraft_model::Rgba { r: y, g: y, b: y, a: c.a }
+}
+
+/// RGBA pixels (straight or premultiplied: the weights are linear) turned grey.
+fn to_grey_pixels(rgba: &mut [u8]) {
+    for px in rgba.as_chunks_mut::<4>().0 {
+        let y = ((299 * u32::from(px[0]) + 587 * u32::from(px[1]) + 114 * u32::from(px[2]) + 500) / 1000) as u8;
+        px[..3].fill(y);
+    }
+}
+
 fn tf(a: Affine) -> Transform {
     let c = a.as_coeffs();
     Transform::from_row(c[0] as f32, c[1] as f32, c[2] as f32, c[3] as f32, c[4] as f32, c[5] as f32)
@@ -498,6 +582,11 @@ const MAX_RASTER_PIXELS: f64 = 64_000_000.0;
 const MAX_NOTE_LINES: usize = 500;
 
 /// Render scale for a slide of `slide` units drawn `box_width` points wide at `dpi`, with the total pixel count capped.
+/// A copy of the options that draw a slide, for drawing it again with one more setting.
+fn ropts_copy<'a>(o: &RenderOpts<'a>) -> RenderOpts<'a> {
+    RenderOpts { scale: o.scale, threads: o.threads, now: o.now, ..Default::default() }
+}
+
 fn raster_scale(box_width: f64, slide: (f64, f64), dpi: f64) -> f64 {
     let scale = (box_width / 72.0 * dpi.clamp(36.0, 600.0)) / slide.0;
     let pixels = slide.0 * scale * slide.1 * scale;
@@ -527,8 +616,22 @@ impl Exporter<'_> {
         // on every slide that shares its layout, so the writer stores it once, and the slide's own
         // shapes draw over it (#845).
         let mut back = deckcraft_render::render_slide_part(pres, i, deckcraft_render::SlidePart::Backdrop, &ropts);
+        if self.opts.grayscale {
+            to_grey_pixels(&mut back.pixels);
+        }
         opaque(&mut back.pixels);
-        let front = deckcraft_render::render_slide_part(pres, i, deckcraft_render::SlidePart::Content, &ropts);
+        // Plain texts drawn as vector glyphs below are left out of the content raster.
+        let placed = deckcraft_render::place_slide_with(pres, i, &ropts);
+        let vector: Vec<usize> = if self.opts.vector_text { deckcraft_render::vector_texts(&placed) } else { Vec::new() };
+        let vector_text_ids: Vec<_> = vector.iter().map(|&n| placed.texts[n].shape).collect();
+        let shapes: Vec<usize> = if self.opts.vector_shapes { deckcraft_render::vector_shapes(&placed, &vector) } else { Vec::new() };
+        let vector_shape_ids: Vec<_> = shapes.iter().map(|&n| placed.shapes[n].id).collect();
+        let content_opts = RenderOpts { skip_texts: &vector_text_ids, skip_shapes: &vector_shape_ids, ..ropts_copy(&ropts) };
+        let front = deckcraft_render::render_slide_part(pres, i, deckcraft_render::SlidePart::Content, &content_opts);
+        let mut front = front;
+        if self.opts.grayscale {
+            to_grey_pixels(&mut front.pixels);
+        }
         let (w, h) = (back.width, back.height);
         if w > 0
             && h > 0
@@ -561,18 +664,73 @@ impl Exporter<'_> {
                 s.set_stroke(None);
             }
         }
-        if self.opts.text_layer {
-            let view = Affine::translate((b.x0, b.y0)) * Affine::scale(k);
-            for pt in deckcraft_render::place_slide_with(pres, i, &ropts).texts {
-                self.text_layer(s, &pt, view, false)?;
+        let view = Affine::translate((b.x0, b.y0)) * Affine::scale(k);
+        for &n in &shapes {
+            for vp in placed.shapes[n].vector.iter().flatten() {
+                vector_path(s, vp, view, self.opts.grayscale);
             }
-            let _ = sh;
+            if let Some(pic) = &placed.shapes[n].picture {
+                self.picture(s, pic, view);
+            }
         }
+        for (n, pt) in placed.texts.iter().enumerate() {
+            if vector.contains(&n) {
+                self.text_layer(s, pt, view, true)?;
+            } else if self.opts.text_layer {
+                self.text_layer(s, pt, view, false)?;
+            }
+        }
+        let _ = sh;
         Ok(())
+    }
+
+    /// A plain picture embedded as an image, clipped to its shape's box. A picture whose bytes don't
+    /// decode draws nothing here (the raster would show a "missing picture" box).
+    fn picture(&mut self, s: &mut Surface, pic: &deckcraft_render::VectorPicture, view: Affine) {
+        let m = view * pic.transform;
+        let c = m.as_coeffs();
+        let k = c[0].hypot(c[1]).max(c[2].hypot(c[3]));
+        let want = (pic.dest.width().max(pic.dest.height()) * k * self.opts.dpi / 72.0).clamp(16.0, 8000.0);
+        let Some(size) = Size::from_wh(pic.dest.width() as f32, pic.dest.height() as f32) else { return };
+        let Some(clip) = to_path(&kurbo::Shape::to_path(&pic.clip, 0.1)) else { return };
+        // A JPEG is embedded as it is: no decode, no second encode, no growth in file size or
+        // memory. The renderer decodes it without any rotation, so the pixels are the same ones.
+        let jpeg = (!self.opts.grayscale)
+            .then(|| self.pres.media(pic.media))
+            .flatten()
+            .filter(|item| matches!(jpeg_components(&item.data), Some(1 | 3)))
+            .and_then(|item| Image::from_jpeg(krilla::Data::from(strip_jpeg_metadata(&item.data)), true).ok());
+        let image = match jpeg {
+            Some(image) => image,
+            None => {
+                let Some(mut img) = deckcraft_render::picture_image(self.pres, pic.media, want) else { return };
+                if self.opts.grayscale {
+                    to_grey_pixels(&mut img.pixels);
+                }
+                let (w, h) = (img.width, img.height);
+                Image::from_rgba8(img.to_straight(), w, h)
+            }
+        };
+        s.push_transform(&tf(m));
+        s.push_clip_path(&clip, &krilla::paint::FillRule::NonZero);
+        if pic.alpha < 0.999 {
+            s.push_opacity(NormalizedF32::new(pic.alpha as f32).unwrap_or(NormalizedF32::ONE));
+        }
+        s.push_transform(&Transform::from_translate(pic.dest.x0 as f32, pic.dest.y0 as f32));
+        s.draw_image(image, size);
+        s.pop();
+        if pic.alpha < 0.999 {
+            s.pop();
+        }
+        s.pop();
+        s.pop();
     }
 
     /// Invisible glyphs exactly over the rasterised text.
     fn text_layer(&mut self, s: &mut Surface, pt: &PlacedText, view: Affine, visible: bool) -> Result<()> {
+        if visible {
+            self.decos(s, pt, view, true);
+        }
         // Each paragraph's characters, gathered once: a long paragraph wraps into many runs.
         let mut para_chars: HashMap<usize, Vec<char>> = HashMap::new();
         for run in &pt.layout.runs {
@@ -584,26 +742,16 @@ impl Exporter<'_> {
             });
             let (a, b) = (run.chars.0.min(chars.len()), run.chars.1.min(chars.len()));
             let text: String = chars.get(a..b.max(a)).unwrap_or_default().iter().collect();
-            if text.trim().is_empty() {
+            // A visible run keeps its bullets and spaces: they have glyphs to draw.
+            if text.trim().is_empty() && !visible {
                 continue;
             }
             let font = self.font(&run.face)?;
-            let n = run.glyphs.len();
-            let ranges = glyph_text_ranges(&text, run.chars, &run.cells, n);
             let (x0, y0) = (run.glyphs[0].1, run.glyphs[0].2);
-            let kg: Vec<KrillaGlyph> = run
-                .glyphs
-                .iter()
-                .enumerate()
-                .map(|(gi, g)| {
-                    let next = run.glyphs.get(gi + 1).map_or(g.1 + run.face.advance(g.0) * run.size / run.face.upem.max(1.0), |nx| nx.1);
-                    let range = ranges.get(gi).cloned().unwrap_or(text.len()..text.len());
-                    KrillaGlyph::new(GlyphId::new(g.0), ((next - g.1) / run.size) as f32, 0.0, ((g.2 - y0) / run.size) as f32, 0.0, range, None)
-                })
-                .collect();
+            let glyphs = text_layer_glyphs(run, &text, y0);
             s.push_transform(&tf(view * pt.transform * Affine::translate((x0, y0))));
             s.set_fill(Some(if visible {
-                let c = run.color;
+                let c = if self.opts.grayscale { to_grey(run.color) } else { run.color };
                 Fill {
                     paint: krilla::color::rgb::Color::new(c.r, c.g, c.b).into(),
                     opacity: NormalizedF32::new((f64::from(c.a) / 255.0 * run.alpha) as f32).unwrap_or(NormalizedF32::ONE),
@@ -612,11 +760,34 @@ impl Exporter<'_> {
             } else {
                 grey(0, 0.0)
             }));
-            s.draw_glyphs(Point::from_xy(0.0, 0.0), &kg, font, &text, run.size as f32, false);
+            s.draw_glyphs(Point::from_xy(0.0, 0.0), &glyphs, font, &text, run.size as f32, false);
             s.set_fill(None);
             s.pop();
         }
+        if visible {
+            self.decos(s, pt, view, false);
+        }
         Ok(())
+    }
+
+    /// The highlights (`behind`) or the underlines and strike-throughs of a visible text, as filled boxes.
+    fn decos(&self, s: &mut Surface, pt: &PlacedText, view: Affine, behind: bool) {
+        s.push_transform(&tf(view * pt.transform));
+        for d in pt.layout.decos.iter().filter(|d| d.behind == behind && d.color.a > 0) {
+            let dc = if self.opts.grayscale { to_grey(d.color) } else { d.color };
+            s.set_fill(Some(Fill {
+                paint: krilla::color::rgb::Color::new(dc.r, dc.g, dc.b).into(),
+                opacity: NormalizedF32::new(f32::from(d.color.a) / 255.0).unwrap_or(NormalizedF32::ONE),
+                ..Default::default()
+            }));
+            for piece in d.pieces() {
+                if let Some(path) = to_path(&kurbo::Shape::to_path(&piece, 0.1)) {
+                    s.draw_path(&path);
+                }
+            }
+        }
+        s.set_fill(None);
+        s.pop();
     }
 
     fn links(&self, i: usize, b: Rect, page_of: &HashMap<usize, usize>) -> Vec<Annotation> {
@@ -747,6 +918,21 @@ impl Exporter<'_> {
     }
 }
 
+fn text_layer_glyphs(run: &deckcraft_text::GlyphRun, text: &str, baseline: f64) -> Vec<KrillaGlyph> {
+    let ranges = glyph_text_ranges(text, run.chars, &run.cells, run.glyphs.len());
+    run.glyphs
+        .iter()
+        .enumerate()
+        .map(|(gi, g)| {
+            let next = run.glyphs.get(gi + 1).map_or(g.1 + run.face.advance(g.0) * run.size / run.face.upem.max(1.0), |nx| nx.1);
+            let range = ranges.get(gi).cloned().unwrap_or(text.len()..text.len());
+            // Layout y increases downward, while Krilla subtracts the offset from the baseline.
+            let y_offset = ((baseline - g.2) / run.size) as f32;
+            KrillaGlyph::new(GlyphId::new(g.0), ((next - g.1) / run.size) as f32, 0.0, y_offset, 0.0, range, None)
+        })
+        .collect()
+}
+
 /// Byte range in `text` (the run's characters `chars`) of each of `n` glyphs, for the ToUnicode map.
 /// `cells` holds each glyph's shaping-cluster head (paragraph character index); a cluster runs to the
 /// next head in the run, so a ligature maps to all its characters and every glyph of a cluster shares
@@ -759,6 +945,40 @@ fn glyph_text_ranges(text: &str, chars: (usize, usize), cells: &[(usize, char)],
     heads.dedup();
     let end = |ci: usize| heads.get(heads.partition_point(|&h| h <= ci)).copied().unwrap_or(chars.1);
     (0..n).map(|gi| cells.get(gi).map_or(text.len()..text.len(), |&(ci, _)| byte(ci)..byte(end(ci)))).collect()
+}
+
+/// A plain shape's fill and line drawn as PDF paths; `view` maps slide points to page points.
+fn vector_path(s: &mut Surface, vp: &deckcraft_render::VectorPath, view: Affine, grayscale: bool) {
+    use deckcraft_model::style::{LineCap, LineJoin};
+    let Some(path) = to_path(&(view * vp.path.clone())) else { return };
+    let unit = |a: u8| NormalizedF32::new(f32::from(a) / 255.0).unwrap_or(NormalizedF32::ONE);
+    let scale = view.as_coeffs()[0].abs();
+    let grey = |c: deckcraft_model::Rgba| if grayscale { to_grey(c) } else { c };
+    s.set_fill(vp.fill.map(grey).map(|c| Fill {
+        paint: krilla::color::rgb::Color::new(c.r, c.g, c.b).into(),
+        opacity: unit(c.a),
+        rule: if vp.even_odd { krilla::paint::FillRule::EvenOdd } else { krilla::paint::FillRule::NonZero },
+    }));
+    s.set_stroke(vp.stroke.as_ref().map(|st| krilla::paint::Stroke {
+        paint: krilla::color::rgb::Color::new(grey(st.color).r, grey(st.color).g, grey(st.color).b).into(),
+        width: (st.width * scale) as f32,
+        miter_limit: 8.0,
+        line_cap: match st.cap {
+            LineCap::Flat => krilla::paint::LineCap::Butt,
+            LineCap::Round => krilla::paint::LineCap::Round,
+            LineCap::Square => krilla::paint::LineCap::Square,
+        },
+        line_join: match st.join {
+            LineJoin::Round => krilla::paint::LineJoin::Round,
+            LineJoin::Bevel => krilla::paint::LineJoin::Bevel,
+            LineJoin::Miter => krilla::paint::LineJoin::Miter,
+        },
+        opacity: unit(st.color.a),
+        dash: None,
+    }));
+    s.draw_path(&path);
+    s.set_fill(None);
+    s.set_stroke(None);
 }
 
 fn to_path(bp: &kurbo::BezPath) -> Option<krilla::geom::Path> {

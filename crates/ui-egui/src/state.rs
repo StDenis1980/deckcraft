@@ -73,6 +73,8 @@ pub struct UiState {
     pub zoom: Option<f32>,
     pub sorter_zoom: f32,
     pub recent: Vec<String>,
+    /// Tinta Office: the user's keyboard shortcuts ([`crate::tinta_keys`]); empty when every key is at its default.
+    pub shortcuts: crate::tinta_keys::Shortcuts,
     pub presenter_view: bool,
     /// Set Up Slide Show ▸ Keep mouse cursor visible: full-screen shows never hide a still pointer,
     /// for decks with clickable choices (#1445).
@@ -114,6 +116,7 @@ impl Default for UiState {
             zoom: None,
             sorter_zoom: 1.0,
             recent: vec![],
+            shortcuts: Default::default(),
             presenter_view: true,
             show_keep_cursor: false,
             ui_scale: 1.0,

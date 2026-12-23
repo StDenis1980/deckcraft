@@ -17,7 +17,7 @@ use crate::{EngineError, Result, Session};
 mod album;
 mod chart;
 mod links;
-mod picture;
+pub(crate) mod picture;
 mod text_fields;
 
 pub use album::{
@@ -131,7 +131,7 @@ pub fn specs() -> Vec<CommandSpec> {
             "Edit Data",
             ["Chart Design", "Data"],
             None,
-            "{categories?: [..], levels?: [[..]] (outer category levels, innermost first), series?: [{name, values}], id?}",
+            "{categories?: [..], levels?: [[..]] (outer category levels, innermost first), series?: [{name, values, xValues? (scatter: the X of each point)}], id?}",
             has_selection,
             chart_data
         ),
@@ -149,7 +149,7 @@ pub fn specs() -> Vec<CommandSpec> {
             "Diagram",
             ["Insert", "Illustrations"],
             None,
-            "{kind: list|process|cycle|hierarchy|pyramid|matrix, items?: [text] (leading tabs = sub-points), nodes?: [{text, level}]} → {id}",
+            "{kind: list|process|cycle|hierarchy|pyramid|matrix, items?: [text] (leading tabs = sub-points), nodes?: [{text, level}]} → {id, ids: the generated shapes}",
             has_slide,
             smart_art
         ),

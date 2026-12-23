@@ -21,6 +21,7 @@ mod closing;
 mod columns;
 mod custom_shows;
 mod date_time;
+mod download_fonts;
 mod equation;
 mod export;
 mod find;
@@ -37,6 +38,7 @@ pub(crate) mod preferences;
 mod protocol_fields;
 mod replace_fonts;
 mod reuse_slides;
+pub(crate) mod save_failure;
 mod size_position;
 mod slide_size;
 mod spelling;
@@ -93,6 +95,8 @@ pub(crate) struct DialogState {
     pub find: find::FindProgress,
     /// The document closing transaction.
     pub closing: Option<closing::Closing>,
+    /// A native save failure awaiting an explicit retry or dismissal.
+    pub save_failures: std::collections::BTreeMap<u64, String>,
     /// Settings restored when Preferences closes with Cancel.
     pub preferences_opening: Option<preferences::PrefDraft>,
     /// The agent settings restored when Preferences closes with Cancel.
@@ -161,6 +165,7 @@ pub(crate) const FORMS: &[(&str, FormSpec)] = &[
     ("bullets", FormSpec::new(bullets::open, bullets::finish, true)),
     ("language", FormSpec::new(language::open, language::finish, true)),
     ("dateTime", FormSpec::new(date_time::open, date_time::finish, true)),
+    ("downloadFonts", FormSpec::new(download_fonts::open, download_fonts::finish, false)),
     ("replaceFonts", FormSpec::new(replace_fonts::open, replace_fonts::finish, true)),
     ("symbol", FormSpec { action: Some(symbol::action), ..FormSpec::new(symbol::open, symbol::finish, false) }),
     ("action", FormSpec::new(action::open, action::finish, true)),
@@ -235,6 +240,7 @@ pub(crate) fn open_now(app: &mut SlideApp, ctx: &Context, host: &mut DialogHost,
         "quit" => closing::open(app, ctx, host, craft::quit::CloseScope::Quit),
         "close" => closing::open(app, ctx, host, craft::quit::CloseScope::Close),
         "about" => about::open(app, ctx, host, params),
+        "keyboard" => crate::tinta_keys::open(app, ctx, host, params),
         "preferences" => preferences::open(app, ctx, host, params),
         "autocorrect" => preferences::open_autocorrect(app, ctx, host, params),
         _ => Err(format!("no dialog {id}")),
@@ -288,7 +294,9 @@ fn settle(app: &mut SlideApp, ctx: &Context, host: &mut DialogHost, spelled: &mu
     accessibility::pump(app, ctx, host);
     find::pump(app, ctx, host);
     closing::pump(app, ctx, host);
+    save_failure::pump(app, ctx, host);
     about::pump(app, ctx, host);
+    crate::tinta_keys::pump(app, ctx, host);
 }
 
 /// Advances dialogs inside the main window's single host lock for this pass.

@@ -18,6 +18,13 @@ pub struct PlacedText {
     /// draws it, so font sizes and insets stay in points.
     pub transform: Affine,
     pub body: TextBody,
+    /// The shape the text belongs to (a table for its cell text).
+    pub shape: ShapeId,
+    /// Whether the text sits in the slide's own shapes, not the layout's or master's graphics.
+    pub own: bool,
+    /// Whether the text can be drawn as vector glyphs over the raster in place of the renderer's
+    /// own drawing and look the same: plain filled glyphs in a plain shape, see [`vector_texts`].
+    pub vector: bool,
 }
 
 /// A clickable area: a shape action or a text hyperlink.
@@ -42,6 +49,46 @@ pub struct PlacedShape {
     pub rect: Rect,
     /// The shape's own action (Insert ▸ Action), not its text hyperlinks.
     pub link: Option<Hyperlink>,
+    /// The shape's outline and fill as plain paths in slide points, when a PDF export can draw them
+    /// as vector art instead of raster: see [`vector_shapes`].
+    pub vector: Option<Vec<VectorPath>>,
+    /// The shape's picture, when a PDF export can embed it as an image instead of raster: see
+    /// [`vector_shapes`].
+    pub picture: Option<VectorPicture>,
+    /// Slide-space box of everything the shape draws, line and effects included.
+    pub ink: Rect,
+}
+
+/// A plain picture: stretched (and cropped) in a rectangle, nothing done to its pixels.
+#[derive(Clone, Debug)]
+pub struct VectorPicture {
+    pub media: deckcraft_model::MediaId,
+    /// Where the whole image goes, in shape-local points (a crop makes it larger than `clip`).
+    pub dest: Rect,
+    /// The shape's box, in shape-local points: the picture shows only inside it.
+    pub clip: Rect,
+    /// Shape-local → slide points.
+    pub transform: Affine,
+    /// 0–1.
+    pub alpha: f64,
+}
+
+/// One filled and/or stroked path of a plain shape, in slide points.
+#[derive(Clone, Debug)]
+pub struct VectorPath {
+    pub path: kurbo::BezPath,
+    pub fill: Option<deckcraft_color::Rgba>,
+    pub even_odd: bool,
+    pub stroke: Option<VectorStroke>,
+}
+
+#[derive(Clone, Debug)]
+pub struct VectorStroke {
+    pub color: deckcraft_color::Rgba,
+    /// Width in points.
+    pub width: f64,
+    pub cap: deckcraft_model::style::LineCap,
+    pub join: deckcraft_model::style::LineJoin,
 }
 
 #[derive(Default)]
@@ -125,7 +172,16 @@ fn place(out: &mut Placed, rctx: &Ctx, fields: &SlideFields, s: &Shape, parent: 
         out.links.push(PlacedLink { rect, link: link.clone(), shape: s.id, text: false });
     }
     let me = if own {
-        out.shapes.push(PlacedShape { id: s.id, parent: group, is_group: matches!(s.kind, ShapeKind::Group { .. }), rect, link: s.click.clone() });
+        out.shapes.push(PlacedShape {
+            id: s.id,
+            parent: group,
+            is_group: matches!(s.kind, ShapeKind::Group { .. }),
+            rect,
+            link: s.click.clone(),
+            vector: None,
+            picture: None,
+            ink: rect,
+        });
         Some(out.shapes.len() - 1)
     } else {
         None
@@ -146,23 +202,204 @@ fn place(out: &mut Placed, rctx: &Ctx, fields: &SlideFields, s: &Shape, parent: 
                 let Some(cell) = t.cell(r, c).filter(|cell| !cell.text.is_empty()) else { continue };
                 let body = table::cell_body_with_def(rctx, def, t, r, c, cell);
                 let tmp = Shape::table_cell(body.clone());
-                place_text(out, rctx, fields, s.id, &tmp, &body, rect, m);
+                place_text(out, rctx, fields, s.id, &tmp, &body, rect, m, own, false);
             }
         }
         ShapeKind::Chart(_) | ShapeKind::Ink { .. } => {}
         _ => {
+            if let Some(at) = me.filter(|_| group.is_none() && depth == 0 && matches!(s.kind, ShapeKind::Picture { .. })) {
+                let (picture, ink) = vector_picture(rctx, s, m, x.w, x.h);
+                out.shapes[at].picture = picture;
+                out.shapes[at].ink = ink;
+            }
+            if let Some(at) = me.filter(|_| group.is_none() && depth == 0 && matches!(s.kind, ShapeKind::Shape)) {
+                let (vector, ink) = vector_paths(rctx, s, m, x.w, x.h);
+                out.shapes[at].vector = vector;
+                out.shapes[at].ink = ink.unwrap_or(rect);
+            }
             let Some(body) = s.text.as_ref().filter(|b| !b.is_empty()) else { return };
             // Placed space is slide points, so `m` is also the shape's transform relative to them.
             let (tw, th, tm) = text_space(m, m, depth, x.w, x.h);
             let tr = shape_geometry(s, tw, th).text_rect;
-            place_text(out, rctx, fields, s.id, s, body, tr, tm);
+            // Text the renderer draws on its own, in a layer or a transform of the shape's (a group, a
+            // shape effect, a 3-D camera, warped text), stays in the raster.
+            let (fx, _) = resolve::effects(rctx, s);
+            let vector = own
+                && group.is_none()
+                && matches!(s.kind, ShapeKind::Shape)
+                && fx.is_none_or(|e| e.is_empty())
+                && crate::camera_turn(rctx, s, x.w, x.h).is_none()
+                && crate::text_draw::text_warp(rctx, s, tr).is_none();
+            place_text(out, rctx, fields, s.id, s, body, tr, tm, own, vector);
         }
     }
 }
 
+/// A plain shape's paths in slide points, and the box it draws in (line and effects included).
+/// The paths are `None` unless the renderer draws the shape as nothing but a solid fill and a solid,
+/// undashed, single, centred line, with no effect, camera, arrowhead or placeholder prompt: what a
+/// PDF can hold as vector art and look the same.
+fn vector_paths(rctx: &Ctx, s: &Shape, m: Affine, w: f64, h: f64) -> (Option<Vec<VectorPath>>, Option<Rect>) {
+    use deckcraft_model::style::{Compound, Fill, Line, LineAlign, LineJoin};
+    let (fx, _) = resolve::effects(rctx, s);
+    let (fill, fill_ph) = resolve::fill(rctx, s);
+    let (line, line_ph) = resolve::line(rctx, s);
+    let reach = crate::extent::spill(Some(&line), fx.as_ref(), w, h);
+    let ink = m.transform_rect_bbox(Rect::new(0.0, 0.0, w, h).inflate(reach, reach));
+    let plain_fx = fx.as_ref().is_none_or(|e| e.is_empty());
+    let empty_ph = s.ph.is_some() && s.text.as_ref().is_none_or(TextBody::is_empty);
+    let line_on = line.fill.as_ref().is_some_and(|f| !f.is_none());
+    let fill_ok = fill.as_ref().is_none_or(|f| matches!(f, Fill::None | Fill::Solid { .. }));
+    let line_ok = !line_on
+        || (matches!(line.fill, Some(Fill::Solid { .. }))
+            && line.dash.as_ref().is_none_or(|d| d.pattern().is_empty())
+            && line.head.as_ref().is_none_or(|e| e.kind == "none")
+            && line.tail.as_ref().is_none_or(|e| e.kind == "none")
+            && line.compound.is_none_or(|c| c == Compound::Single)
+            && line.align.is_none_or(|a| a == LineAlign::Center));
+    if !plain_fx || empty_ph || !fill_ok || !line_ok || crate::camera_turn(rctx, s, w, h).is_some() || s.is_line() {
+        return (None, Some(ink));
+    }
+    let geo = shape_geometry(s, w, h);
+    if geo.is_open() || !geo.paths.iter().all(|p| p.path.is_finite()) || !ink.is_finite() || ink.width().max(ink.height()) > 20_000.0 {
+        return (None, Some(ink));
+    }
+    let line = match (&s.geom, line.join) {
+        (deckcraft_model::Geom::Preset { name, .. }, None) if deckcraft_geom::preset::mitred_by_default(name) => {
+            Line { join: Some(LineJoin::Miter), ..line }
+        }
+        _ => line,
+    };
+    let stroke = line_on.then(|| match &line.fill {
+        Some(Fill::Solid { color }) => Some(VectorStroke {
+            color: rctx.color(color, line_ph),
+            width: line.width.unwrap_or(0.75).max(0.0).max(0.2),
+            cap: line.cap.unwrap_or_default(),
+            join: line.join.unwrap_or_default(),
+        }),
+        _ => None,
+    });
+    let stroke = stroke.flatten();
+    let mut out = Vec::new();
+    for sp in &geo.paths {
+        let color = match (&fill, sp.fill) {
+            (Some(Fill::Solid { color }), mode) if mode != crate::FillMode::None => Some(crate::geometry::shade(rctx.color(color, fill_ph), mode)),
+            _ => None,
+        };
+        let stroked = if sp.stroke { stroke.clone() } else { None };
+        if color.is_none() && stroked.is_none() {
+            continue;
+        }
+        out.push(VectorPath { path: m * sp.path.clone(), fill: color.filter(|c| c.a > 0), even_odd: sp.even_odd, stroke: stroked });
+    }
+    (Some(out), Some(ink))
+}
+
+/// A picture shape's image placement when the renderer draws it as the image alone: a plain
+/// rectangle, stretched, no effect, line, fill, recolouring, artistic effect, SVG or metafile.
+fn vector_picture(rctx: &Ctx, s: &Shape, m: Affine, w: f64, h: f64) -> (Option<VectorPicture>, Rect) {
+    use deckcraft_model::style::{Fill, PictureAdjust, PictureMode};
+    let (fx, _) = resolve::effects(rctx, s);
+    let (line, _) = resolve::line(rctx, s);
+    let (fill, _) = resolve::fill(rctx, s);
+    let reach = crate::extent::spill(Some(&line), fx.as_ref(), w, h);
+    let ink = m.transform_rect_bbox(Rect::new(0.0, 0.0, w, h).inflate(reach, reach));
+    let ShapeKind::Picture { fill: pf } = &s.kind else { return (None, ink) };
+    let plain_geom = matches!(&s.geom, deckcraft_model::Geom::Preset { name, .. } if name == "rect");
+    let bare = fx.as_ref().is_none_or(|e| e.is_empty())
+        && line.fill.as_ref().is_none_or(Fill::is_none)
+        && fill.as_ref().is_none_or(Fill::is_none)
+        && s.fill.is_none();
+    let PictureMode::Stretch { fill_rect } = &pf.mode else { return (None, ink) };
+    let Some(item) = rctx.pres.media(pf.media) else { return (None, ink) };
+    let raster = !crate::svg::is_svg(&item.data) && !crate::metafile::is_metafile(&item.data);
+    let alpha = pf.alpha.unwrap_or(1.0).clamp(0.0, 1.0);
+    if !(plain_geom
+        && bare
+        && raster
+        && pf.adjust == PictureAdjust::default()
+        && pf.artistic.is_none()
+        && pf.svg.is_none()
+        && !pf.upright
+        && crate::camera_turn(rctx, s, w, h).is_none()
+        && w > 0.0
+        && h > 0.0
+        && m.as_coeffs().iter().all(|c| c.is_finite()))
+    {
+        return (None, ink);
+    }
+    let [l, t, r, b] = *fill_rect;
+    let clip = Rect::new(0.0, 0.0, w, h);
+    let inner = Rect::new(l * w, t * h, w - r * w, h - b * h);
+    let dest = crate::crop_dest(inner, pf.crop);
+    if !dest.is_finite() || dest.width() <= 0.0 || dest.height() <= 0.0 {
+        return (None, ink);
+    }
+    (Some(VectorPicture { media: pf.media, dest, clip, transform: m, alpha }), ink)
+}
+
+/// The indices into `placed.shapes` of the slide's own plain shapes a PDF export can draw as vector
+/// paths over the raster instead of in it. `vector_text` is [`vector_texts`]: a shape with text
+/// qualifies only when all of its text is vector too. The paths go over the whole raster, so a
+/// shape qualifies only if no shape drawn after it that stays in the raster reaches it.
+pub fn vector_shapes(placed: &Placed, vector_text: &[usize]) -> Vec<usize> {
+    let text_ok = |id: ShapeId| placed.texts.iter().enumerate().filter(|(_, t)| t.shape == id).all(|(i, _)| vector_text.contains(&i));
+    let mut ok = vec![false; placed.shapes.len()];
+    for i in (0..placed.shapes.len()).rev() {
+        let s = &placed.shapes[i];
+        if (s.vector.is_none() && s.picture.is_none()) || !text_ok(s.id) {
+            continue;
+        }
+        let reach = s.ink.inflate(2.0, 2.0);
+        ok[i] = !placed.shapes[i + 1..].iter().enumerate().any(|(k, o)| !o.is_group && !ok[i + 1 + k] && o.ink.intersect(reach).area() > 0.0);
+    }
+    ok.iter().enumerate().filter(|(_, v)| **v).map(|(i, _)| i).collect()
+}
+
+/// Whether a layout is plain filled text: glyphs of one solid colour with no outline, gradient, shadow
+/// or glow, no synthesised bold or italic, no upright vertical text, and only straight lines.
+fn plain_layout(l: &TextLayout) -> bool {
+    use deckcraft_text::DecoLine;
+    l.runs
+        .iter()
+        .all(|r| r.gradient.is_none() && r.outline.is_none() && r.effects.is_none() && !r.fake_bold && !r.fake_italic && !r.upright && r.alpha > 0.0)
+        && l.decos.iter().all(|d| !matches!(d.line, DecoLine::Wave { .. }))
+}
+
+/// The indices into `placed.texts` of the texts a PDF export can draw as vector glyphs instead of
+/// raster: the slide's own plain texts that no shape drawn after them reaches, since the glyphs go
+/// over the whole raster.
+pub fn vector_texts(placed: &Placed) -> Vec<usize> {
+    let mut out = Vec::new();
+    for (i, t) in placed.texts.iter().enumerate() {
+        if !t.own || !t.vector {
+            continue;
+        }
+        let Some(at) = placed.shapes.iter().position(|s| s.id == t.shape) else { continue };
+        let Some(bounds) = t.layout.lines.iter().filter_map(crate::text_draw::line_bounds).reduce(|a, b| a.union(b)) else { continue };
+        let bounds = t.transform.transform_rect_bbox(bounds).inflate(2.0, 2.0);
+        let covered = placed.shapes[at + 1..].iter().any(|s| !s.is_group && s.rect.intersect(bounds).area() > 0.0);
+        if !covered {
+            out.push(i);
+        }
+    }
+    out
+}
+
 /// Lay out `body` in text rect `tr` of shape `s` (text-local → slide `m`) and record it and its hyperlinks.
 #[allow(clippy::too_many_arguments)]
-fn place_text(out: &mut Placed, rctx: &Ctx, fields: &SlideFields, owner: ShapeId, s: &Shape, body: &TextBody, tr: Rect, m: Affine) {
+fn place_text(
+    out: &mut Placed,
+    rctx: &Ctx,
+    fields: &SlideFields,
+    owner: ShapeId,
+    s: &Shape,
+    body: &TextBody,
+    tr: Rect,
+    m: Affine,
+    own: bool,
+    vector: bool,
+) {
     let layout = deckcraft_text::layout(rctx, s, body, &Opts { rect: tr, fields, prompt_color: None, no_shrink: false });
     let m = crate::text_transform(m, tr, layout.rotation);
     // Field runs carry their saved text (`‹#›`); the layout drew their values, so the body that
@@ -190,7 +427,8 @@ fn place_text(out: &mut Placed, rctx: &Ctx, fields: &SlideFields, owner: ShapeId
         let r = Rect::new(x0, line.top, x1, line.bottom);
         out.links.push(PlacedLink { rect: m.transform_rect_bbox(r), link, shape: owner, text: true });
     }
-    out.texts.push(PlacedText { layout, transform: m, body: placed });
+    let vector = vector && plain_layout(&layout);
+    out.texts.push(PlacedText { layout, transform: m, body: placed, shape: owner, own, vector });
 }
 
 /// The size and transform a shape's text is set in. `rel` is the shape's transform relative to

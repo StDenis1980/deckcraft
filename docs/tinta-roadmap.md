@@ -1,6 +1,6 @@
 # Tinta Presenta — Tinta Office roadmap
 
-> **Status:** 2026-11-15 · approved by the owner (Denys) · **Revision history:** 2026-10-27 created; 2026-11-29 media presenter after the public beta (owner decision); 2026-10-27 stage 1 started: upstream sync (88c2cef), unplayable videos say why and open in the system player; 2026-11-03 Flatpak bundle manifest under the Tinta id; 2026-11-03 plan revision 2 (owner-approved): Preview 3 and a closed beta first, stage gates, next steps per stage; 2026-11-03 owner decisions recorded: Preview 3 on 12 November, Certum signing from January, beta sign-up form on tintaoffice.com/beta; 2026-11-12 Preview 4 work: media playback options kept in .pptx (#74); 2026-11-12 a .pptx test set written from the spec; 2026-11-12 MP4 → WebM conversion with the person's own FFmpeg (owner decision of 2026-11-05); 2026-11-12 agent permissions for Vilna OS: risk per command, `--allow-commands`, repeated roots, name snapshots; 2026-11-15 SVG pictures: kept in .pptx, drawn, insertable; #70 and #77 found already fixed.
+> **Status:** 2026-12-21 · approved by the owner (Denys) · **Revision history:** 2026-10-27 created; 2026-11-29 media presenter after the public beta (owner decision); 2026-10-27 stage 1 started: upstream sync (88c2cef), unplayable videos say why and open in the system player; 2026-11-03 Flatpak bundle manifest under the Tinta id; 2026-11-03 plan revision 2 (owner-approved): Preview 3 and a closed beta first, stage gates, next steps per stage; 2026-11-03 owner decisions recorded: Preview 3 on 12 November, Certum signing from January, beta sign-up form on tintaoffice.com/beta; 2026-11-12 Preview 4 work: media playback options kept in .pptx (#74); 2026-11-12 a .pptx test set written from the spec; 2026-11-12 MP4 → WebM conversion with the person's own FFmpeg (owner decision of 2026-11-05); 2026-11-12 agent permissions for Vilna OS: risk per command, `--allow-commands`, repeated roots, name snapshots; 2026-11-15 SVG pictures: kept in .pptx, drawn, insertable; #70 and #77 found already fixed.
 
 Tinta Presenta is the Tinta Office build of DeckCraft and replaces Microsoft PowerPoint. Upstream keeps the
 feature-parity roadmap ([ROADMAP.md](../ROADMAP.md), [roadmap.md](roadmap.md),
@@ -150,7 +150,7 @@ the most ready apps), **3** = 2027 (1.0). Dates are indicative.
 | GitHub Actions | 1 | GitHub disabled Actions in pdfcraft, wordcraft and deckcraft; ask GitHub Support. Until then, run the gates locally. |
 | Releases | 1 | A preview every month for all five apps, release notes in es/uk/en, one build script. |
 | Linux | 1 | AppImage + .deb with Tinta names for all five (built in the cloud); Flatpak in stage 2. |
-| Flatpak | 2 | Bundle manifest under the Tinta id (`packaging/linux/flatpak/io.github.stdenis1980.tintapresenta.bundle.yml`, generated from upstream's by `packaging/linux/tinta-flatpak.sh generate`; `tinta-flatpak.sh bundle` turns the Linux tarball into a `.flatpak`). Requested by Vilna OS (tintaoffice-web#14): bundles in releases by April 2027; Flathub only with Denys's approval. |
+| Flatpak | 2 | Bundle manifest under the Tinta id (`packaging/linux/flatpak/io.github.stdenis1980.tintapresenta.bundle.yaml`, generated from upstream's by `packaging/linux/tinta-flatpak.sh generate`; `tinta-flatpak.sh bundle` turns the Linux tarball into a `.flatpak`). Requested by Vilna OS (tintaoffice-web#14): bundles in releases by April 2027; Flathub only with Denys's approval. |
 | Windows installers | 1 | Desktop shortcuts for Texto and Calculo; Presenta registered for .pptx. |
 | Code signing | 2 | Windows: Certum Open Source (decided 2026-11-03), registration early January 2027, signed installers before the February public beta; scripts exist. macOS (Apple Developer + notarization) later. |
 | Automated tests | 1–2 | Coverage audit per app; tests for every fork change (brand, languages, installers); a smoke test of each release installer on Windows; investigate the flaky tests upstream. |
@@ -166,3 +166,38 @@ Rules: upstream first (fixes useful to everyone go to storytold as PRs); every c
 automated tests and updated docs in the same PR; files people exchange (.docx, .xlsx, .pptx, PDF)
 come first; Spain and Ukraine first (UI language, spelling, number/date formats, national
 certificates).
+
+## Road to 100% (2026-12-16, levels approved by the owner)
+
+Levels: **A** = public beta 4 Feb 2027, at least 90% of the essentials, signed builds. **B** = version 1.0, end of 2027, at least 90% of mainstream features. **C** = full parity, 2028 and later, mostly through upstream sync. Hours are upstream agent-hour estimates from `docs/gaps.md` where given. Task IDs match the owner's task board.
+
+Upstream full parity estimate: 365–650 h.
+
+- **A:** signed builds; real-PPTX corpus (PRS-A2, 20–35 h; 148 files already open without errors); media options check (#74); data-loss and crash checks (#60, #40, #59); printing (A5, 5–8 h); font weights and the hymn fonts on Windows (A6); image paste on Windows (A7); decision on the beta by 15 Jan (A8); pt-PT/pt-BR (A9).
+- **B:** presenter view on a second display (3–5 h); animation pane (7–13 h); chart data grid (12–20 h); format-shape pane (6–10 h); native macOS menu bar (3–5 h); vector PDF export (5–8 h).
+- **C:** GPU rasterisation (15–30 h); full `.ppt`/`.odp` import; video export (no `unsafe`; MP4 only through the user's ffmpeg); SmartArt; interactive decks; note and handout masters.
+
+### Level A status (2026-12-20)
+
+Checked against the code on `main`; `docs/gaps.md` (upstream's file, last reviewed 2026-10-30) still lists some of these as open.
+
+- **A2 real PPTX corpus:** 148 real decks open, save and reopen without an error or a panic, and every slide renders (run on the owner's PC; the files stay there and were deleted after). One loss found and fixed: a picture with an SVG and no PNG beside it vanished (#61). A fuzz test over the spec decks (#60) found nothing.
+- **A4 data loss:** closing a changed deck asks first (the unsaved-changes dialog covers File › Close). Windows GPU start-up crashes (#40, #59) are not reproducible without the hardware.
+- **A5 printing:** File › Print exists: the PDF is made with the Print page's layout, slides and options and opened in the system's PDF viewer, which has the printers (a download on the web). It is not checked on a printer.
+- **A6 font weights:** the font database reads Light, Medium, Semibold and other weights (static and variable faces) and has tests. The hymn decks looked different because Bebas Neue is not installed; the fonts decision of 2026-12-13 covers it.
+- **A7 image paste:** handled and tested in the window; to be checked by hand on Windows.
+- **A9 Portuguese:** interface in pt-PT and pt-BR (merged); starter-deck text in Portuguese (#70). AI-made, not reviewed by a native speaker.
+
+### Level B status (2026-12-21)
+
+Source: merged pull requests; not in a published build yet.
+
+- **PRS-B1 presenter view:** shows on another display, notes on the editor's (#72); accepted by the owner on two monitors.
+- **B2 Animation Pane:** settings for the picked effect (#76) and change of type and effect through `animation.change` (#80).
+- **B3 chart data grid:** paste, copy, clear, remove rows and series, swap (#75); scatter charts edit their X values (#80). Not done: a range picker, an arbitrary X range.
+- **B4 Format Shape:** text direction, picture crop, locked (#74). "Do not rotate text" and overflow are skipped because the renderer ignores them.
+- **B5 macOS menu bar:** native menu bar from curated rows mapped to catalogue commands (#78). Tested on the MacBook on 2026-12-21: menus, shortcuts, the Window list, the quit dialog and the traffic lights passed; Redo moved to ⇧⌘Z and Replace to ⌥⌘F before the merge. Keys shown are the catalogue defaults, not the user's rebindings.
+- **B6 PDF export:** plain slide text as vector glyphs over the raster page (#73). Shapes, pictures, charts, tables and effect text stay raster; true vector shapes need a vector backend.
+- **Fonts:** substitutes for display, condensed and humanist families (#67), Google Fonts download with consent (#68) and the Download Missing Fonts dialog (#69).
+- Also merged: SVG-only pictures kept (#61), fuzz of the .pptx importer (#60), pt-BR interface (#66) and Portuguese starter text (#70), upstream sync (#77). GitHub Actions are enabled again (CI and Packaging lint only).
+- Open: B-level items above marked "not done", the decision on Presenta in the beta (15 January), signed builds.

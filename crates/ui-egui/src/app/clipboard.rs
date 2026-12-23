@@ -96,12 +96,10 @@ impl SlideApp {
             {
                 return self.paste_picture(&image);
             }
-            let html = clipboard
-                .read(&[HTML])
-                .map_err(|e| e.to_string())?
-                .map(|flavor| String::from_utf8(flavor.data).map_err(|e| format!("invalid clipboard HTML: {e}")))
-                .transpose()?
-                .filter(|html| !html.is_empty());
+            // The HTML flavour is a bonus on top of the text. A backend may fail to read it instead of saying
+            // it is absent (Windows reports "failed to read clipboard string" for a text-only clipboard), and
+            // that must not stop the plain text from being pasted.
+            let html = clipboard.read(&[HTML]).ok().flatten().and_then(|flavor| String::from_utf8(flavor.data).ok()).filter(|html| !html.is_empty());
             if event_text.as_deref().is_some_and(|text| names_a_picture(text, html.as_deref()))
                 && let Some(image) = read_image()?
             {
@@ -119,6 +117,29 @@ impl SlideApp {
                 params["html"] = json!(html);
             }
             self.run("edit.paste", params).map(|_| ())
+        })();
+        if let Err(error) = result {
+            self.set_status(error);
+        }
+    }
+
+    /// Read the clipboard for this command only: no pending request can change a later Ctrl+V.
+    pub(crate) fn paste_text(&mut self, ctx: &egui::Context) {
+        let result = (|| -> Result<(), String> {
+            // The text last copied inside DeckCraft stands in for a host that has no readable system clipboard
+            // (the web app) and for DeckCraft's own sentinel, never for a picture or HTML the user copied elsewhere.
+            let clipboard = ClipboardHandle::of(ctx);
+            let system = clipboard.read_text().map_err(|e| e.to_string())?.filter(|text| !text.is_empty());
+            let text = match system {
+                Some(text) if text != "\u{2060}" => text,
+                Some(_) => self.session.clipboard.plain.clone(),
+                None if clipboard.formats().iter().all(|mime| mime.starts_with("text/plain")) => self.session.clipboard.plain.clone(),
+                None => String::new(),
+            };
+            if text.is_empty() {
+                return Ok(());
+            }
+            self.run("edit.pasteText", json!({"text": text})).map(|_| ())
         })();
         if let Err(error) = result {
             self.set_status(error);

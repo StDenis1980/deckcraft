@@ -50,7 +50,19 @@ pub fn substitutes(family: &str) -> &'static [&'static str] {
         "open sans" | "lato" | "roboto" | "montserrat" | "poppins" | "nunito sans" => &["Inter"],
         "playfair display" | "merriweather" | "source serif 4" | "source serif pro" => &["Merriweather", "Liberation Serif", "Georgia"],
         "source sans 3" | "source sans pro" => &["Open Sans", "Inter"],
-        "impact" | "arial black" => &["Montserrat", "Inter"],
+        "impact" | "arial black" => &["Oswald", "Anton", "Montserrat", "Inter"],
+        // Condensed display faces common in decks: the open Latin look-alikes from craft-fonts.
+        "bebas neue" | "bebas" | "league gothic" | "oswald" | "anton" | "haettenschweiler" => {
+            &["Bebas Neue", "Oswald", "Anton", "Roboto Condensed", "Inter"]
+        }
+        "arial narrow" | "helvetica condensed" | "franklin gothic condensed" => &["Roboto Condensed", "PT Sans Narrow", "Liberation Sans", "Inter"],
+        "raleway" | "josefin sans" | "quicksand" | "dm sans" | "work sans" | "rubik" | "manrope" | "jost" => {
+            &["Raleway", "Jost", "Montserrat", "Inter"]
+        }
+        "fira sans" | "pt sans" | "ubuntu" | "noto sans" | "segoe ui symbol" => &["Fira Sans", "PT Sans", "Open Sans", "Inter"],
+        "lora" | "pt serif" | "cormorant garamond" | "cormorant" | "libre baskerville" | "baskerville" | "bodoni mt" => {
+            &["Lora", "PT Serif", "Cormorant Garamond", "Merriweather", "Liberation Serif"]
+        }
         _ => &[],
     }
 }
@@ -823,6 +835,17 @@ pub fn base_style(style: &str) -> &str {
     style.split('{').next().unwrap_or(style).trim()
 }
 
+/// A family name that ends in one of the four basic style names: "Montserrat Bold" is
+/// ("Montserrat", "Bold"). Other weights ("Montserrat ExtraBold") are families of their own.
+fn split_style_suffix(family: &str) -> Option<(&str, &str)> {
+    let family = family.trim();
+    ["Bold Italic", "Bold", "Italic", "Regular"].iter().find_map(|suffix| {
+        let head = family.get(..family.len().checked_sub(suffix.len())?)?;
+        let tail = family.get(head.len()..)?;
+        (tail.eq_ignore_ascii_case(suffix) && head.ends_with(' ')).then(|| (head.trim_end(), tail))
+    })
+}
+
 fn norm(s: &str) -> String {
     s.chars().filter(|c| c.is_alphanumeric()).flat_map(char::to_lowercase).collect()
 }
@@ -1099,6 +1122,23 @@ impl FontDb {
     /// Monospaced families keep a monospaced substitute instead of falling back to Calibri.
     /// DeckCraft's own default family keeps [`FontDb::face`]'s fallbacks.
     pub fn document_face(&self, family: &str, style: &str) -> Arc<FontFace> {
+        // "Montserrat Bold" in a deck, where the family is installed as "Montserrat" with a Bold
+        // style (a variable font has no family of that name): the family and the bold style.
+        if !self.has_family(family)
+            && !style.contains('{')
+            && let Some((base, suffix)) = split_style_suffix(family)
+            && self.has_family(base)
+        {
+            let bold = style_weight(style) >= 700.0 || style_weight(suffix) >= 700.0;
+            let italic = style_italic(style) || style_italic(suffix);
+            let style = match (bold, italic) {
+                (true, true) => "Bold Italic",
+                (true, false) => "Bold",
+                (false, true) => "Italic",
+                (false, false) => "Regular",
+            };
+            return self.face(base, style);
+        }
         if family.eq_ignore_ascii_case(FALLBACK_FAMILY) || has_metric_twin(family) || is_office_cloud_font(family) || self.has_family(family) {
             return self.face(family, style);
         }
@@ -1779,8 +1819,8 @@ mod fallback_coverage_tests {
     fn preferred_fallback_skips_uncovered_family_and_rechecks_on_rescan() {
         const PREFERRED: &str = "Arial Unicode MS";
         const OTHER: &str = "Noto Color Emoji";
-        let dir = std::env::temp_dir().join(format!("dc-fallback-cov-{}", std::process::id()));
-        std::fs::create_dir(&dir).unwrap();
+        let scratch = craft::platform::temp::TempDir::new("dc-fallback-cov").unwrap();
+        let dir = scratch.path();
         let preferred = dir.join("z-preferred.ttf");
         let utf16 = |name: &str| name.encode_utf16().flat_map(u16::to_be_bytes).collect::<Vec<_>>();
         let fixture = |family: &str, map_b: bool| {
@@ -1803,7 +1843,7 @@ mod fallback_coverage_tests {
             bytes
         };
         std::fs::write(&preferred, fixture(PREFERRED, false)).unwrap();
-        let db = FontDb::with_font_dirs(vec![dir.clone()]);
+        let db = FontDb::with_font_dirs(vec![dir.to_path_buf()]);
         let accept = |face: &FontFace| face.family == PREFERRED || face.family == OTHER;
         assert!(db.catalog.families().iter().any(|f| f == PREFERRED));
         assert!(db.fallback_for_filtered('B', u32::MAX, accept).is_none());
@@ -1816,6 +1856,5 @@ mod fallback_coverage_tests {
         let selected = db.fallback_for_filtered('B', u32::MAX, accept).unwrap();
         assert_eq!(selected.family, PREFERRED);
         assert!(!db.is_loaded(OTHER));
-        std::fs::remove_dir_all(dir).unwrap();
     }
 }

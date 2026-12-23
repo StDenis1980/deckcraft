@@ -1,5 +1,5 @@
 # Tinta Office: translations of the desktop entry and AppStream metadata (packaging/linux/tinta-l10n.py).
-# language<TAB>release's English, exactly as in the files<TAB>translation. AI-made (Claude), not reviewed by native speakers.
+# language<TAB>release's English, exactly as in the files<TAB>translation. AI-made (Claude), not reviewed by native speakers. `pt` is European Portuguese (pt-PT); `pt_BR` is Brazilian.
 
 uk	Presentation	Презентації
 es	Presentation	Presentaciones
@@ -15,6 +15,7 @@ ca@valencia	Presentation	Presentacions
 gl	Presentation	Presentacións
 eu	Presentation	Aurkezpenak
 pt	Presentation	Apresentações
+pt_BR	Presentation	Apresentações
 uk	Create and present slide decks	Створюйте й показуйте презентації
 es	Create and present slide decks	Crea y presenta diapositivas
 pl	Create and present slide decks	Twórz i wyświetlaj prezentacje
@@ -29,6 +30,7 @@ ca@valencia	Create and present slide decks	Creeu i presenteu diapositives
 gl	Create and present slide decks	Crea e presenta diapositivas
 eu	Create and present slide decks	Sortu eta aurkeztu diapositiba-multzoak
 pt	Create and present slide decks	Crie e apresente diapositivos
+pt_BR	Create and present slide decks	Crie e apresente slides
 uk	presentation;slides;slide show;deck;pptx;keynote;powerpoint;	презентація;слайди;показ слайдів;доповідь;pptx;odp;powerpoint;
 es	presentation;slides;slide show;deck;pptx;keynote;powerpoint;	presentación;diapositivas;proyección;pptx;odp;powerpoint;
 pl	presentation;slides;slide show;deck;pptx;keynote;powerpoint;	prezentacja;slajdy;pokaz slajdów;pptx;odp;powerpoint;
@@ -43,6 +45,7 @@ ca@valencia	presentation;slides;slide show;deck;pptx;keynote;powerpoint;	present
 gl	presentation;slides;slide show;deck;pptx;keynote;powerpoint;	presentación;diapositivas;proxección;pptx;odp;powerpoint;
 eu	presentation;slides;slide show;deck;pptx;keynote;powerpoint;	aurkezpena;diapositibak;diapositiba-aurkezpena;pptx;odp;powerpoint;
 pt	presentation;slides;slide show;deck;pptx;keynote;powerpoint;	apresentação;diapositivos;slides;pptx;odp;powerpoint;
+pt_BR	presentation;slides;slide show;deck;pptx;keynote;powerpoint;	apresentação;slides;slide show;pptx;odp;powerpoint;
 uk	Slide editor with thumbnails, a process diagram and notes	Редактор слайдів з мініатюрами, схемою процесу й нотатками
 es	Slide editor with thumbnails, a process diagram and notes	Editor de diapositivas con miniaturas, un diagrama de proceso y notas
 pl	Slide editor with thumbnails, a process diagram and notes	Edytor slajdów z miniaturami, diagramem procesu i notatkami
@@ -57,6 +60,7 @@ ca@valencia	Slide editor with thumbnails, a process diagram and notes	Editor de 
 gl	Slide editor with thumbnails, a process diagram and notes	Editor de diapositivas con miniaturas, un diagrama de proceso e notas
 eu	Slide editor with thumbnails, a process diagram and notes	Diapositiba-editorea, miniaturekin, prozesu-diagrama batekin eta oharrekin
 pt	Slide editor with thumbnails, a process diagram and notes	Editor de diapositivos com miniaturas, um diagrama de processo e notas
+pt_BR	Slide editor with thumbnails, a process diagram and notes	Editor de slides com miniaturas, um diagrama de processo e anotações
 uk	DeckCraft builds presentations and slide shows: themes, layouts, shapes, pictures, tables, charts, transitions and animations. It opens and saves PowerPoint (.pptx) files and presents them full screen with a presenter view.	Tinta Presenta створює презентації й показ слайдів: теми, макети, фігури, зображення, таблиці, діаграми, переходи й анімації. Програма відкриває й зберігає файли PowerPoint (.pptx) і показує їх на весь екран з режимом доповідача.
 es	DeckCraft builds presentations and slide shows: themes, layouts, shapes, pictures, tables, charts, transitions and animations. It opens and saves PowerPoint (.pptx) files and presents them full screen with a presenter view.	Tinta Presenta crea presentaciones y proyecciones de diapositivas: temas, diseños, formas, imágenes, tablas, gráficos, transiciones y animaciones. Abre y guarda archivos de PowerPoint (.pptx) y los presenta a pantalla completa con vista del moderador.
 pl	DeckCraft builds presentations and slide shows: themes, layouts, shapes, pictures, tables, charts, transitions and animations. It opens and saves PowerPoint (.pptx) files and presents them full screen with a presenter view.	Tinta Presenta tworzy prezentacje i pokazy slajdów: motywy, układy, kształty, obrazy, tabele, wykresy, przejścia i animacje. Otwiera i zapisuje pliki PowerPoint (.pptx) oraz wyświetla je na pełnym ekranie z widokiem prezentera.
@@ -71,6 +75,7 @@ ca@valencia	DeckCraft builds presentations and slide shows: themes, layouts, sha
 gl	DeckCraft builds presentations and slide shows: themes, layouts, shapes, pictures, tables, charts, transitions and animations. It opens and saves PowerPoint (.pptx) files and presents them full screen with a presenter view.	Tinta Presenta crea presentacións e proxeccións de diapositivas: temas, deseños, formas, imaxes, táboas, gráficos, transicións e animacións. Abre e garda ficheiros de PowerPoint (.pptx) e preséntaos a pantalla completa coa vista do presentador.
 eu	DeckCraft builds presentations and slide shows: themes, layouts, shapes, pictures, tables, charts, transitions and animations. It opens and saves PowerPoint (.pptx) files and presents them full screen with a presenter view.	Tinta Presentak aurkezpenak eta diapositiba-aurkezpenak sortzen ditu: gaiak, diseinuak, formak, irudiak, taulak, diagramak, trantsizioak eta animazioak. PowerPoint (.pptx) fitxategiak ireki eta gordetzen ditu, eta pantaila osoan aurkezten ditu aurkezlearen ikuspegiarekin.
 pt	DeckCraft builds presentations and slide shows: themes, layouts, shapes, pictures, tables, charts, transitions and animations. It opens and saves PowerPoint (.pptx) files and presents them full screen with a presenter view.	O Tinta Presenta cria apresentações e projeções de diapositivos: temas, esquemas, formas, imagens, tabelas, gráficos, transições e animações. Abre e guarda ficheiros do PowerPoint (.pptx) e apresenta-os em ecrã inteiro com a vista de apresentador.
+pt_BR	DeckCraft builds presentations and slide shows: themes, layouts, shapes, pictures, tables, charts, transitions and animations. It opens and saves PowerPoint (.pptx) files and presents them full screen with a presenter view.	O Tinta Presenta cria apresentações e exibições de slides: temas, layouts, formas, imagens, tabelas, gráficos, transições e animações. Abre e salva arquivos do PowerPoint (.pptx) e os apresenta em tela cheia com a visualização do apresentador.
 uk	Every action is also a command that the command line and AI agents (through MCP) can drive.	Кожна дія — це також команда, яку можна виконати з командного рядка або доручити ШІ-агентам (через MCP).
 es	Every action is also a command that the command line and AI agents (through MCP) can drive.	Cada acción es también un comando que pueden ejecutar la línea de comandos y los agentes de IA (mediante MCP).
 pl	Every action is also a command that the command line and AI agents (through MCP) can drive.	Każda czynność jest też poleceniem, które można wywołać z wiersza poleceń lub przez agentów AI (przez MCP).
@@ -85,6 +90,7 @@ ca@valencia	Every action is also a command that the command line and AI agents (
 gl	Every action is also a command that the command line and AI agents (through MCP) can drive.	Cada acción é tamén unha orde que poden executar a liña de ordes e os axentes de IA (mediante MCP).
 eu	Every action is also a command that the command line and AI agents (through MCP) can drive.	Ekintza bakoitza komando bat ere bada, komando-lerroak eta AA agenteek (MCP bidez) exekuta dezaketena.
 pt	Every action is also a command that the command line and AI agents (through MCP) can drive.	Cada ação é também um comando que a linha de comandos e os agentes de IA (através do MCP) podem executar.
+pt_BR	Every action is also a command that the command line and AI agents (through MCP) can drive.	Cada ação também é um comando que a linha de comando e os agentes de IA (via MCP) podem executar.
 uk	presentation;slides;slide show;pptx;	презентація;слайди;показ слайдів;pptx;
 es	presentation;slides;slide show;pptx;	presentación;diapositivas;proyección;pptx;
 pl	presentation;slides;slide show;pptx;	prezentacja;slajdy;pokaz slajdów;pptx;
@@ -99,3 +105,4 @@ ca@valencia	presentation;slides;slide show;pptx;	presentació;diapositives;proje
 gl	presentation;slides;slide show;pptx;	presentación;diapositivas;proxección;pptx;
 eu	presentation;slides;slide show;pptx;	aurkezpena;diapositibak;diapositiba-aurkezpena;pptx;
 pt	presentation;slides;slide show;pptx;	apresentação;diapositivos;slides;pptx;
+pt_BR	presentation;slides;slide show;pptx;	apresentação;slides;slide show;pptx;

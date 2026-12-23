@@ -69,7 +69,12 @@ fn clipboard(app: &mut SlideApp, ui: &mut Ui) {
         .arrangement(Arrangement::Stacked)
         .show(ui);
     if let Some(command) = output.chosen {
-        let _ = app.run(command, json!({}));
+        if matches!(command, "edit.paste" | "edit.pasteText") {
+            // Through the fired-command pipeline, which reads the system clipboard.
+            commands::fire(ui.ctx(), command, commands::FireSource::Menu);
+        } else {
+            let _ = app.run(command, json!({}));
+        }
     }
     Stack::new().gap(Gap::None).show(ui, |ui, _| {
         Button::command("edit.cut").label(Word::plain(tl!("Cut"))).icon(Icon::Cut.id()).show(ui);
@@ -80,11 +85,14 @@ fn clipboard(app: &mut SlideApp, ui: &mut Ui) {
     });
 }
 
+/// The height the New Slide menu's actions take under its layout gallery.
+const NEW_SLIDE_ACTIONS_HEIGHT: f32 = 160.0;
+
 fn slides(app: &mut SlideApp, ui: &mut Ui) {
     SplitButton::<()>::command(
         "slide.new",
         SplitMenu::Body(Box::new(|ui, cx| {
-            layout_gallery(app, ui, cx, "slide.new");
+            layout_gallery(app, ui, cx, "slide.new", NEW_SLIDE_ACTIONS_HEIGHT);
             Divider::horizontal().show(ui);
             MenuItem::command("slide.duplicate").label(Word::plain(tl!("Duplicate Selected Slides"))).show(ui);
             if MenuItem::new(Word::plain(tl!("Slides from Outline…"))).show(ui).ran {
@@ -118,7 +126,7 @@ fn slides(app: &mut SlideApp, ui: &mut Ui) {
             .show(ui);
         Menu::new(Word::plain(tl!("Layout")))
             .opened_by(&layout.response, Trigger::Click)
-            .show(ui, |ui, cx| layout_gallery(app, ui, cx, "slide.layout"));
+            .show(ui, |ui, cx| layout_gallery(app, ui, cx, "slide.layout", 0.0));
         Button::command("slide.reset").label(Word::plain(tl!("Reset"))).icon(Icon::ResetSlide.id()).show(ui);
         let section = Button::new(Word::plain(tl!("Section")))
             .icon(Icon::Section.id())
@@ -139,7 +147,7 @@ fn font(app: &mut SlideApp, ui: &mut Ui, state: &Value) {
             let family = state["font"].as_str().unwrap_or_default().to_owned();
             let theme = fonts::theme_font_rows(app);
             let groups = [HostFontGroup::new(None, &theme)];
-            let actions = [Word::plain(tl!("Rescan Installed Fonts")).into()];
+            let actions = [Word::plain(tl!("Rescan Installed Fonts")).into(), Word::plain(tl!("Download Missing Fonts…")).into()];
             let picked = FontPicker::new(Word::plain(tl!("Font")), Bind::given(family), fonts::catalog())
                 .kind(FontPickerKind::Plain)
                 .name_click(NameClick::OpensList)
@@ -153,6 +161,9 @@ fn font(app: &mut SlideApp, ui: &mut Ui, state: &Value) {
             // Actions have their own index: action 0 is Rescan even with two theme faces and many families.
             if picked.action == Some(0) {
                 let _ = app.run("font.rescan", json!({}));
+            }
+            if picked.action == Some(1) {
+                app.open_dialog("downloadFonts", json!({}));
             }
             let presets: Vec<_> =
                 deckcraft_engine::cmd::format::SIZES.iter().map(|size| Entry::new(NumberPick::Number(*size), size.to_string())).collect();
@@ -230,6 +241,9 @@ impl TextColor {
             Self::Highlight => "format.highlight",
             Self::Font => "format.color",
         };
+        if let (Self::Font, Some(color)) = (self, &pick) {
+            app.last_font_color = Some(color.clone());
+        }
         let _ = app.run(command, json!({"color": pick.as_ref().map(cref_param)}));
     }
 }
@@ -239,9 +253,16 @@ fn text_color(app: &mut SlideApp, ui: &mut Ui, target: TextColor) {
         TextColor::Highlight => (HIGHLIGHT_KEY, "Text Highlight Color", "format.highlight", Icon::Highlight, Color32::YELLOW, Some(tl!("No Color"))),
         TextColor::Font => (FONT_COLOR_KEY, "Font Color", "format.color", Icon::FontColor, Color32::from_rgb(0xC0, 0, 0), None),
     };
-    let hex = format!("#{:02X}{:02X}{:02X}", color.r(), color.g(), color.b());
+    // Font Color's button applies the colour last picked from its menu, and its bar shows that colour.
+    let last = match target {
+        TextColor::Font => app.last_font_color.clone(),
+        TextColor::Highlight => None,
+    };
+    let scheme = app.slide_color_scheme();
+    let color = last.as_ref().map_or(color, |c| crate::theme::to_color32(c.resolve(&scheme, None)));
+    let param = last.as_ref().map_or_else(|| json!(format!("#{:02X}{:02X}{:02X}", color.r(), color.g(), color.b())), cref_param);
     SplitButton::<()>::command(
-        CommandRef::with_params(command, json!({"color": hex})),
+        CommandRef::with_params(command, json!({"color": param})),
         SplitMenu::Body(Box::new(|ui, cx| {
             if let Some(pick) = color_menu(app, ui, cx, key, none) {
                 target.apply(app, pick);

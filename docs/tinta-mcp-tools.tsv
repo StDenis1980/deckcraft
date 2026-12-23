@@ -14,6 +14,7 @@ inspect_document	read_only
 inspect_slide	read_only
 key	
 list_commands	read_only
+list_presentations	read_only
 new_presentation	
 open_presentation	
 pointer	

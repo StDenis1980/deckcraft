@@ -46,11 +46,19 @@ const READS_DISK: &[&str] = &[
 ];
 
 /// Commands that write files.
-const WRITES_DISK: &[&str] =
-    &["file.save", "file.saveAs", "file.saveTemplate", "file.export", "file.recovery.save", "file.recovery.discard", "review.addToDictionary"];
+const WRITES_DISK: &[&str] = &[
+    "file.save",
+    "file.saveAs",
+    "file.saveTemplate",
+    "file.export",
+    "file.recovery.save",
+    "file.recovery.discard",
+    "review.addToDictionary",
+    "font.install",
+];
 
 /// Commands that may reach the network.
-const NETWORK: &[&str] = &["file.errorReports"];
+const NETWORK: &[&str] = &["file.errorReports", "font.install"];
 
 /// Commands that print (Presenta prints from the window, not through a command).
 const PRINT: &[&str] = &[];

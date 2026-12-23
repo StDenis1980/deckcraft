@@ -6,7 +6,7 @@
 //! work (see `ATTRIBUTION.md`); nothing is copied from another product's templates or from a
 //! photograph of real tiles.
 //!
-//! The slide text is English, Spanish or Ukrainian: `file.new` takes the UI language as `lang`.
+//! The slide text is English, Spanish, Ukrainian or Portuguese: `file.new` takes the UI language as `lang`.
 //!
 //! The tiles take their colours from the theme's scheme slots (accent 1 and 2, background 1), so
 //! a later Design › Themes or Variants change recolours them. They are marked decorative, so
@@ -151,8 +151,9 @@ struct Local {
     slides: &'static [SlideSeed],
 }
 
-/// Spanish and Ukrainian text of the Tinta starters, written from the meaning of the English
-/// (AI-assisted, native-speaker review pending, as for the UI translations).
+/// Spanish, Ukrainian and Portuguese text of the Tinta starters, written from the meaning of the
+/// English (AI-assisted, native-speaker review pending, as for the UI translations). The Portuguese
+/// is one text for pt-PT and pt-BR (`pt`, `pt-PT`, `pt-BR` all find it): wording both varieties use.
 const LOCAL: &[Local] = &[
     Local {
         lang: "es",
@@ -384,6 +385,117 @@ const LOCAL: &[Local] = &[
                 "Ходіть між учасниками, поки вони працюють.",
             ),
             seed("title", "Перед тим як піти", &["Одна річ, яку спробуєте цього тижня, записана на картці"], ""),
+        ],
+    },
+    Local {
+        lang: "pt",
+        name: "Azulejo Talk",
+        summary: "Uma palestra ou apresentação com uma ideia clara, enquadrada em azulejos azul-cobalto",
+        slides: &[
+            seed("title", "Uma ideia clara, bem contada", &["Nome · Local · Data"], "Diga quem é e por que isto interessa a quem ouve."),
+            seed(
+                "titleAndContent",
+                "O que levar daqui",
+                &["Uma ideia que se possa repetir amanhã\n\tCom as próprias palavras\nUm exemplo que a mostre\nAlgo para experimentar esta semana"],
+                "",
+            ),
+            seed("sectionHeader", "A ideia", &["Dita com simplicidade, antes dos pormenores"], ""),
+            seed("twoContent", "Antes e depois", &["Antes\n\tO que se faz hoje\n\tO que custa", "Depois\n\tO que muda\n\tComo se vai notar"], ""),
+            seed("title", "Obrigado", &["Perguntas e onde nos encontrar"], "Deixe este diapositivo visível enquanto responde às perguntas."),
+        ],
+    },
+    Local {
+        lang: "pt",
+        name: "Azulejo Report",
+        summary: "Um relatório trimestral ou anual de receitas, trabalho e próximos passos, em azulejos ocre",
+        slides: &[
+            seed("title", "Relatório trimestral", &["Atividade, receitas e próximos passos"], ""),
+            seed(
+                "titleAndContent",
+                "De relance",
+                &["Receitas\n\tComparadas com o mesmo trimestre do ano passado\nClientes novos\n\tE os que voltaram\nTrabalhos entregues a tempo"],
+                "Três destaques. Os pormenores vêm depois.",
+            ),
+            seed("sectionHeader", "Os números", &["Só os que mudam uma decisão"], ""),
+            seed(
+                "comparison",
+                "Plano e resultado",
+                &["Previsto", "O que nos propusemos\nO orçamento acordado", "Alcançado", "O que se fez\nO que custou de verdade"],
+                "",
+            ),
+            seed(
+                "titleAndContent",
+                "Próximo trimestre",
+                &["Manter\n\tO que funcionou e se paga a si próprio\nMudar\n\tA única coisa que nos travou\nDeixar\n\tO trabalho que ninguém pediu"],
+                "",
+            ),
+            seed("title", "Perguntas", &["Obrigado pela atenção"], ""),
+        ],
+    },
+    Local {
+        lang: "pt",
+        name: "Azulejo Proposal",
+        summary: "Uma proposta para um cliente: a necessidade, o trabalho, os prazos e o preço, em azulejos verdes",
+        slides: &[
+            seed("title", "Proposta para Nome do cliente", &["Preparada por O seu negócio · Data"], ""),
+            seed(
+                "titleAndContent",
+                "O que precisa",
+                &[
+                    "O problema, nas suas palavras\n\tTal como o entendemos na primeira conversa\nO que seria um bom resultado\nPara quando é necessário",
+                ],
+                "Reveja primeiro este diapositivo com o cliente: se a necessidade não for a certa, o resto também não será.",
+            ),
+            seed(
+                "twoContent",
+                "A nossa proposta",
+                &[
+                    "Nós\n\tVamos estudar o que existe hoje\n\tFaremos o trabalho por etapas claras\n\tMostraremos cada etapa",
+                    "Recebe\n\tO trabalho concluído\n\tUm guia breve para o usar\n\tUm mês de suporte",
+                ],
+                "",
+            ),
+            seed(
+                "titleAndContent",
+                "Calendário",
+                &[
+                    "Semana 1\n\tInício e acordo dos pormenores\nSemanas 2 a 4\n\tO trabalho, com uma revisão por semana\nSemana 5\n\tEntrega e passagem",
+                ],
+                "",
+            ),
+            seed(
+                "titleAndContent",
+                "Preço e condições",
+                &[
+                    "Um preço fechado pelo trabalho descrito\n\tO IVA aparece à parte na fatura\nPagamento\n\tMetade no início, metade na entrega\nEsta proposta é válida durante 30 dias",
+                ],
+                "",
+            ),
+            seed("title", "Próximo passo", &["Responda a esta proposta e começamos na data que escolher"], ""),
+        ],
+    },
+    Local {
+        lang: "pt",
+        name: "Azulejo Workshop",
+        summary: "Uma aula ou oficina prática sobre fundo escuro, com azulejos azul-noite",
+        slides: &[
+            seed("title", "Título da oficina", &["Uma sessão prática · duas horas"], ""),
+            seed(
+                "titleAndContent",
+                "Hoje",
+                &[
+                    "Por que importa\n\tDez minutos\nPrimeiro vemos, depois experimenta\n\tUma hora, em pares\nO que fará a seguir\n\tDez minutos, no fim",
+                ],
+                "",
+            ),
+            seed("sectionHeader", "Primeira parte", &["Primeiro observe, depois faça"], ""),
+            seed(
+                "titleAndContent",
+                "A sua vez",
+                &["Trabalhem em pares\n\tUm faz, o outro observa e pergunta\nTrocar aos dez minutos\nAnote o passo que o surpreendeu"],
+                "Passe pelas mesas enquanto trabalham.",
+            ),
+            seed("title", "Antes de sair", &["Uma coisa que vai experimentar esta semana, escrita num cartão"], ""),
         ],
     },
 ];
@@ -714,7 +826,7 @@ mod tests {
 
     #[test]
     fn spanish_and_ukrainian_text_fills_the_same_slides() {
-        for lang in ["es", "uk", "es-ES"] {
+        for lang in ["es", "uk", "es-ES", "pt", "pt-PT", "pt-BR"] {
             for starter in STARTERS {
                 let local = slides(starter.name, lang).unwrap_or_else(|| panic!("{} has no {lang} text", starter.name));
                 assert_eq!(local.len(), starter.slides.len(), "{} {lang}", starter.name);

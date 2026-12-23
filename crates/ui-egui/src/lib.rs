@@ -61,6 +61,7 @@ mod services;
 mod state;
 pub mod tinta_convert;
 pub mod tinta_feedback;
+pub mod tinta_keys;
 mod tinta_reports_ui;
 pub mod tinta_share;
 pub mod tinta_theme;
@@ -144,6 +145,9 @@ struct InputTarget {
     ribbon_scroll: u64,
     show: Option<show::ShowInputState>,
     opening: Option<u64>,
+    /// The interface language the window is drawn in: translated labels have other widths, so
+    /// the ribbon's buttons move under a click when it changes.
+    language: &'static str,
 }
 
 /// Presentation sessions and the transient state of their window.
@@ -168,6 +172,8 @@ pub struct SlideApp {
     /// Guide selection scoped to the active document and its guide list.
     pub(crate) guide_selection: canvas::guides::GuideSelection,
     catalog: craft::ui::runtime::commands::AppCatalog,
+    /// The native menu bar (macOS), while it is installed.
+    pub(crate) native_menu: Option<craft::menu::NativeMenu>,
     injected_target: Option<InputTarget>,
     /// The frame a trackpad twist last turned the selection in; a repeat pass of that frame carries no
     /// twist and must not end the gesture.
@@ -216,6 +222,8 @@ pub struct SlideApp {
     pub last_fill: Value,
     /// Shape Outline's last command colour, initially Text 1.
     pub last_outline: Value,
+    /// The last colour picked from Font Color's menu, which its button applies again; `None` until one is picked.
+    pub last_font_color: Option<deckcraft_model::ColorRef>,
     /// Table border pen parameters for `table.borders`.
     pub table_pen: Value,
     /// The open presentations and their engine state.
@@ -232,10 +240,16 @@ pub struct SlideApp {
     pub tinta_feedback: tinta_feedback::Feedback,
     /// Tinta Office: File › Info › Share Tinta Office copies the website's link ([`tinta_share`]).
     pub tinta_share: tinta_share::Share,
+    /// Tinta Office: settings files waiting for their picker ([`tinta_keys`]).
+    pub tinta_keys: tinta_keys::State,
     /// Tinta Presenta: converting clips this build can't play to WebM ([`tinta_convert`]).
     pub tinta_convert: tinta_convert::Converter,
     /// Tinta Office: what the desktop app lends the fork's features ([`TintaHost`]).
     pub tinta: TintaHost,
+    /// Whether the embedding host has disabled Presenter View for this app instance.
+    pub(crate) presenter_disabled: bool,
+    /// Hide only the community link in the About dialog and File page for embedded Web startup.
+    pub(crate) hide_about_community_link: bool,
     /// The running slide show.
     pub show: Option<show::Show>,
     anim_preview: Option<AnimPreview>,
@@ -244,19 +258,32 @@ pub struct SlideApp {
     pub media: media::MediaHost,
     /// A transient status message and its monotonic timestamp in milliseconds.
     pub status: Option<(String, f64)>,
+    /// A notice that stays while nothing fresher is in `status` (opening a file clears `status`,
+    /// not this): the app runs where Finder can't make it the default app (#1305).
+    standing_status: Option<String>,
     /// A presentation being read in the background.
     pub opening: Option<opening::Opening>,
     fonts_noted: std::collections::HashSet<u64>,
+    /// A font download running in the background; its result arrives here.
+    font_download: Option<std::sync::mpsc::Receiver<Result<Vec<String>, String>>>,
     /// Frame and picture rendering measurements.
     pub perf: Perf,
     show_instance: u64,
+    /// Which display carries the show and Presenter View, and where the editor window goes back to.
+    show_displays: show::Displays,
     /// An eyedropper waiting for a sample from the slide.
     pub eyedropper: Option<eyedropper::Armed>,
     /// Whether the platform integrates its window controls into the title bar.
     pub integrated_titlebar: bool,
+    /// Whether the window has the macOS inset frame, where the status bar also moves the window.
+    pub inset_titlebar: bool,
     /// File view, or the start page when no presentation is open.
     pub backstage: Option<backstage::Backstage>,
     pending_urls: Vec<String>,
+    /// For each clip playing in the editor: the play that started it, the editor's slide when it
+    /// started, and its selected shapes (those it started with, then advanced each tick it plays
+    /// on). Leaving that slide, or a selection change that leaves the clip out, stops it.
+    media_seen: HashMap<deckcraft_model::ShapeId, (u64, Option<deckcraft_model::SlideId>, Vec<deckcraft_model::ShapeId>)>,
     #[cfg(not(target_arch = "wasm32"))]
     print_previews: craft::platform::temp::TempFiles,
     #[cfg(not(target_arch = "wasm32"))]
@@ -288,6 +315,8 @@ mod compare_tests;
 #[cfg(test)]
 #[path = "datetime_tests.rs"]
 mod datetime_tests;
+#[cfg(test)]
+mod downloadfonts_tests;
 #[cfg(test)]
 mod eyedropper_tests;
 #[cfg(test)]

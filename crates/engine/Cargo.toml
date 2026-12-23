@@ -31,12 +31,18 @@ thiserror = { workspace = true }
 log = { workspace = true }
 image = { workspace = true }
 chrono = { workspace = true }
+unicode-properties = { workspace = true }
 
 [dev-dependencies]
 deckcraft-anim = { workspace = true }
 memory-stats = "1.2.0"
 zip = { workspace = true }
 craft-metafile = { workspace = true, features = ["write"] }
+
+# Downloading missing fonts from Google Fonts, with the user's consent; native only.
+[target.'cfg(not(target_arch = "wasm32"))'.dependencies]
+craft-font-store = { workspace = true }
+craft-font-catalog = { workspace = true }
 
 # The browser clock for comment timestamps (wasm has no std::time::SystemTime).
 [target.'cfg(target_arch = "wasm32")'.dependencies]

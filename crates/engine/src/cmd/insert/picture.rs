@@ -92,23 +92,68 @@ fn audio_content_type(ct: &'static str) -> &'static str {
     }
 }
 
+/// Whether a metafile's parsed size is a frame in points. Only a placeable WMF's frame and an EMF
+/// frame with its device calibration are physical; any other metafile measures its drawing in
+/// logical or device units, which are not the picture's natural size.
+fn has_frame_in_points(bytes: &[u8]) -> bool {
+    matches!(
+        craft_metafile::unit_facts(bytes),
+        Some(craft_metafile::UnitFacts::WmfPlaceableFrame) | Some(craft_metafile::UnitFacts::Emf { has_frame: true, device: Some(_) })
+    )
+}
+
 /// Natural size of an image in points (96 dpi), fitted inside the slide.
 fn fitted(s: &Session, bytes: &[u8]) -> (f64, f64) {
-    let (w, h) = image::ImageReader::new(std::io::Cursor::new(bytes))
-        .with_guessed_format()
-        .ok()
-        .and_then(|r| r.into_dimensions().ok())
-        .map(|(w, h)| (w as f64, h as f64))
-        .or_else(|| deckcraft_render::svg_natural_size(bytes))
-        .map(|(w, h)| (w * 0.75, h * 0.75))
+    // A metafile's frame gives its size in points; the raster reader can't read EMF or WMF, so
+    // without it every metafile would take the 4:3 fallback size below, whatever its frame.
+    let metafile = has_frame_in_points(bytes)
+        .then(|| craft_metafile::parse(bytes))
+        .and_then(|parsed| parsed.ok())
+        .filter(|pic| pic.has_size())
+        .map(|pic| (f64::from(pic.width), f64::from(pic.height)));
+    let (w, h) = metafile
+        .or_else(|| {
+            image::ImageReader::new(std::io::Cursor::new(bytes))
+                .with_guessed_format()
+                .ok()
+                .and_then(|r| r.into_dimensions().ok())
+                .map(|(w, h)| (w as f64, h as f64))
+                .or_else(|| deckcraft_render::svg_natural_size(bytes))
+                .map(|(w, h)| (w * 0.75, h * 0.75))
+        })
         .unwrap_or((288.0, 216.0));
     let size = s.active().map(|d| d.doc.slide_size).unwrap_or(deckcraft_model::defaults::WIDE);
     let k = (size.width * 0.9 / w.max(1.0)).min(size.height * 0.9 / h.max(1.0)).min(1.0);
     (w * k, h * k)
 }
 
+/// A JPEG whose Exif orientation says "turn me" (phones store photos sideways and add the tag),
+/// turned upright and encoded again; the new file carries no Exif, so the tag can't be applied a
+/// second time. Any other bytes, and a JPEG that is already upright, come back as they are.
+pub(crate) fn upright_jpeg(bytes: Vec<u8>) -> Vec<u8> {
+    use image::ImageDecoder;
+    if !bytes.starts_with(&[0xFF, 0xD8]) {
+        return bytes;
+    }
+    let turned = (|| {
+        let mut decoder = image::ImageReader::with_format(std::io::Cursor::new(&bytes), image::ImageFormat::Jpeg).into_decoder().ok()?;
+        let orientation = decoder.orientation().ok()?;
+        if orientation == image::metadata::Orientation::NoTransforms {
+            return None;
+        }
+        let mut img = image::DynamicImage::from_decoder(decoder).ok()?;
+        img.apply_orientation(orientation);
+        let img = img.into_rgb8();
+        let mut out = Vec::new();
+        image::codecs::jpeg::JpegEncoder::new_with_quality(&mut out, 92).encode_image(&img).ok()?;
+        Some(out)
+    })();
+    turned.unwrap_or(bytes)
+}
+
 pub(super) fn picture(s: &mut Session, p: &Value) -> Result<Value> {
     let (name, bytes) = media_bytes(p, "insert.picture")?;
+    let bytes = upright_jpeg(bytes);
     let ct = content_type(&name, &bytes);
     if !ct.starts_with("image/") {
         return Err(bad("insert.picture", format!("{name} is not a picture")));
@@ -180,7 +225,7 @@ pub(super) fn picture(s: &mut Session, p: &Value) -> Result<Value> {
 }
 
 /// Longest side of the PNG stored beside an inserted SVG picture.
-const SVG_FALLBACK_SIDE: (u32, u32) = (256, 2048);
+pub(crate) const SVG_FALLBACK_SIDE: (u32, u32) = (256, 2048);
 
 /// Add a picture's bytes to the deck: the media to show, and for an SVG its SVG version. An SVG
 /// is kept as PowerPoint keeps one, beside a PNG of it for readers that can't draw SVG
@@ -193,6 +238,7 @@ pub(crate) fn add_picture_media(
     bytes: Vec<u8>,
 ) -> Result<(deckcraft_model::MediaId, Option<deckcraft_model::MediaId>)> {
     if ct != "image/svg+xml" {
+        let bytes = upright_jpeg(bytes);
         return s.edit(|doc, _| doc.add_media(name, ct, bytes).map(|m| (m, None)).ok_or_else(|| bad(cmd, NO_ID_SPACE)));
     }
     let (w, h) = deckcraft_render::svg_natural_size(&bytes).ok_or_else(|| EngineError::Other(format!("{name}: the picture can't be read")))?;
@@ -315,5 +361,72 @@ mod tests {
         }
         assert_eq!(audio_content_type("audio/mpeg"), "audio/mpeg");
         assert_eq!(audio_content_type("application/octet-stream"), "application/octet-stream");
+    }
+}
+
+#[cfg(test)]
+mod upright_tests {
+    use super::upright_jpeg;
+
+    pub(super) fn jpeg_with_orientation(w: u32, h: u32, tag: Option<u16>) -> Vec<u8> {
+        let img = image::RgbImage::from_pixel(w, h, image::Rgb([200, 30, 30]));
+        let mut out = Vec::new();
+        image::codecs::jpeg::JpegEncoder::new_with_quality(&mut out, 90).encode_image(&img).unwrap();
+        if let Some(t) = tag {
+            // APP1 Exif: big-endian TIFF with one IFD entry, Orientation (0x0112) = t.
+            let mut body = b"Exif\0\0MM\0\x2A\0\0\0\x08\0\x01\x01\x12\0\x03\0\0\0\x01".to_vec();
+            body.extend(t.to_be_bytes());
+            body.extend([0, 0, 0, 0, 0, 0]);
+            let mut seg = vec![0xFF, 0xE1];
+            seg.extend(((body.len() + 2) as u16).to_be_bytes());
+            seg.extend(body);
+            out.splice(2..2, seg);
+        }
+        out
+    }
+
+    fn size(bytes: &[u8]) -> (u32, u32) {
+        image::ImageReader::new(std::io::Cursor::new(bytes)).with_guessed_format().unwrap().into_dimensions().unwrap()
+    }
+
+    #[test]
+    fn a_photo_tagged_as_turned_is_stored_upright() {
+        let sideways = jpeg_with_orientation(60, 40, Some(6));
+        assert_eq!(size(&sideways), (60, 40), "the file itself is landscape");
+        let fixed = upright_jpeg(sideways);
+        let (w, h) = size(&fixed);
+        assert!(h > w, "turned to portrait: {w}x{h}");
+        assert!(!fixed.windows(4).any(|x| x == b"Exif"), "the tag is gone, so nothing turns it twice");
+        assert_eq!(upright_jpeg(fixed.clone()), fixed, "an upright photo is left alone");
+    }
+
+    #[test]
+    fn an_untagged_jpeg_and_other_bytes_are_untouched() {
+        let plain = jpeg_with_orientation(60, 40, None);
+        assert_eq!(upright_jpeg(plain.clone()), plain);
+        assert_eq!(upright_jpeg(b"not a picture".to_vec()), b"not a picture");
+    }
+}
+
+#[cfg(test)]
+mod upright_album_tests {
+    #[test]
+    fn the_photo_album_places_a_turned_photo_by_its_upright_shape() {
+        let mut s = crate::Session::with_new();
+        let sideways = super::upright_tests::jpeg_with_orientation(60, 40, Some(6));
+        let r = s.execute(
+            "insert.photoAlbum",
+            &serde_json::json!({"layout": "1", "pictures": [{"name": "p.jpg", "data": crate::cmd::base64_encode(&sideways)}]}),
+        );
+        assert!(r.is_ok(), "{r:?}");
+        let doc = &s.active().unwrap().doc;
+        let pic = doc
+            .slides
+            .iter()
+            .flat_map(|sl| sl.shapes.iter())
+            .find(|x| matches!(x.kind, deckcraft_model::ShapeKind::Picture { .. }))
+            .expect("a picture");
+        let b = pic.xfrm.unwrap();
+        assert!(b.h > b.w, "portrait frame: {}x{}", b.w, b.h);
     }
 }
