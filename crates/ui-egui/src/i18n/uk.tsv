@@ -15,9 +15,9 @@
 	+ New Comment	+ Нова примітка
 	+ Row	+ Рядок
 	+ Series	+ Ряд
-	3-D	Об'ємна
-	3-D Format	Формат об'ємної фігури
-	3-D Rotation	Обертання об'ємної фігури
+	3-D	Об’ємна
+	3-D Format	Формат об’ємної фігури
+	3-D Rotation	Обертання об’ємної фігури
 	[No Sound]	[Без звуку]
 	[Stop Previous Sound]	[Зупинити попередній звук]
 	About DeckCraft	Про DeckCraft
@@ -48,7 +48,7 @@
 	Alt Text	Альтернативний текст
 	Alt text	Альтернативний текст
 	Alt\nText	Альтернативний\nтекст
-	An open-source, clean-room project. Not affiliated with Microsoft.	Проєкт із відкритим кодом, створений з нуля. Не пов'язаний із Microsoft.
+	An open-source, clean-room project. Not affiliated with Microsoft.	Проєкт із відкритим кодом, створений з нуля. Не пов’язаний із Microsoft.
 	Angle	Кут
 	Animation Painter (double-click to keep it on)	Копіювання анімації (двічі клацніть, щоб не вимикати)
 	Animation\nPainter	Копіювання\nанімації
@@ -273,7 +273,7 @@
 	Grid\nOptions	Параметри\nсітки
 	Gridlines	Лінії сітки
 	Group	Згрупувати
-	Group Objects	Групувати об'єкти
+	Group Objects	Групувати об’єкти
 	Guides	Напрямні
 	Handout Master	Зразок видачі
 	Handout\nMaster	Зразок\nвидачі
@@ -290,7 +290,7 @@
 	Hide\nSlide	Приховати\nслайд
 	Highlight click	Виділяти клацання
 	Home	Основне
-	How would you describe this object and its context to someone who is blind or has low vision?	Як би ви описали цей об'єкт і його контекст людині, яка не бачить або погано бачить?
+	How would you describe this object and its context to someone who is blind or has low vision?	Як би ви описали цей об’єкт і його контекст людині, яка не бачить або погано бачить?
 	Hyperlink to:	Гіперпосилання на:
 	Icons	Піктограми
 	Ignore All	Ігнорувати все
@@ -350,9 +350,9 @@
 	Match case	Враховувати регістр
 	Maximize content (else ensure fit)	Максимізувати вміст (інакше припасувати)
 	Measurement units:	Одиниці виміру:
-	Merge Shapes	Об'єднати фігури
-	Merge\nCells	Об'єднати\nклітинки
-	Merge\nShapes	Об'єднати\nфігури
+	Merge Shapes	Об’єднати фігури
+	Merge\nCells	Об’єднати\nклітинки
+	Merge\nShapes	Об’єднати\nфігури
 	Mirror	Дзеркало
 	Month names and AM/PM are listed for English. Other languages list the numeric date and 24-hour time.	Назви місяців і AM/PM подано для англійської. Для інших мов показано числову дату й 24-годинний час.
 	More Brightness	Більше яскравості
@@ -403,7 +403,7 @@
 	Open another window on this presentation	Відкрити ще одне вікно з цією презентацією
 	Open file location	Відкрити розташування файлу
 	Options	Параметри
-	Order Objects	Упорядкувати об'єкти
+	Order Objects	Упорядкувати об’єкти
 	Ordinals (1st) with superscript	Порядкові числівники (1st) надрядковими
 	Orientation:	Орієнтація:
 	Other Sound…	Інший звук…
@@ -445,7 +445,7 @@
 	Playback	Відтворення
 	Portrait	Книжкова
 	Position	Положення
-	Position Objects	Розташувати об'єкти
+	Position Objects	Розташувати об’єкти
 	Post	Опублікувати
 	Preferences	Налаштування
 	Presentations and slide shows, rebuilt from scratch in pure Rust.	Презентації та слайд-шоу, створені з нуля на чистому Rust.
@@ -498,7 +498,7 @@
 	Reply…	Відповісти…
 	Rescan Installed Fonts	Повторно знайти встановлені шрифти
 	Reset	Скинути
-	Reset 3-D	Скинути об'ємність
+	Reset 3-D	Скинути об’ємність
 	Reset Background	Скинути тло
 	Reset Effects	Скинути ефекти
 	Reset Picture	Скинути зображення
@@ -532,7 +532,7 @@
 	Select a chart first.	Спершу виберіть діаграму.
 	Select a shape to format it.	Виберіть фігуру, щоб відформатувати її.
 	Select a SmartArt graphic to edit its text.	Виберіть рисунок SmartArt, щоб змінити його текст.
-	Select an object on the slide and add an animation from the Animations tab.	Виберіть об'єкт на слайді й додайте анімацію на вкладці «Анімація».
+	Select an object on the slide and add an animation from the Animations tab.	Виберіть об’єкт на слайді й додайте анімацію на вкладці «Анімація».
 	Selection Pane…	Область виділення…
 	Selection\nPane	Область\nвиділення
 	Send Backward	Перемістити назад
@@ -586,10 +586,10 @@
 	SmartArt items	Елементи SmartArt
 	SmartArt Styles	Стилі SmartArt
 	SmartArt text	Текст SmartArt
-	Snap	Прив'язка
-	Snap objects to grid	Прив'язувати об'єкти до сітки
-	Snap objects to other objects	Прив'язувати об'єкти до інших об'єктів
-	Soft Edges	М'які краї
+	Snap	Прив’язка
+	Snap objects to grid	Прив’язувати об’єкти до сітки
+	Snap objects to other objects	Прив’язувати об’єкти до інших об’єктів
+	Soft Edges	М’які краї
 	Solid line	Суцільна лінія
 	Sort	Сортувати
 	Sound:	Звук:
@@ -673,7 +673,7 @@
 	WordArt	WordArt
 	Wrap text in shape	Переносити текст у фігурі
 	Your changes will be lost if you don't save them.	Якщо не зберегти зміни, їх буде втрачено.
-	Your name (comments):	Ваше ім'я (примітки):
+	Your name (comments):	Ваше ім’я (примітки):
 	Zoom	Масштаб
 	Zoom In	Збільшити
 	Zoom Out	Зменшити
@@ -712,7 +712,7 @@
 	Back	Назад
 	Blank Presentation	Пуста презентація
 	Sample deck: Northern Lights	Зразок: Північне сяйво
-	Presentations you open show up here. Use Open to browse for one.	Тут з'являтимуться відкриті вами презентації. Щоб знайти презентацію, скористайтеся «Відкрити».
+	Presentations you open show up here. Use Open to browse for one.	Тут з’являтимуться відкриті вами презентації. Щоб знайти презентацію, скористайтеся «Відкрити».
 	More themes	Інші теми
 	More templates	Інші шаблони
 	Search for a file	Пошук файлу
@@ -782,7 +782,7 @@
 	User Information	Відомості про користувача
 	DeckCraft has no accounts: there is nothing to sign in to, and your presentations stay on your device.	У DeckCraft немає облікових записів: входити нікуди не потрібно, а ваші презентації лишаються на вашому пристрої.
 	Product Information	Відомості про продукт
-	Open source under MIT OR Apache-2.0. Not affiliated with Microsoft.	Відкритий код за ліцензією MIT OR Apache-2.0. Не пов'язано з Microsoft.
+	Open source under MIT OR Apache-2.0. Not affiliated with Microsoft.	Відкритий код за ліцензією MIT OR Apache-2.0. Не пов’язано з Microsoft.
 	The version, the people and models who built it, and where to find us.	Версія, люди й моделі, що її створили, і де нас знайти.
 	Join our community on Discord	Приєднуйтеся до нашої спільноти в Discord
 	Source on GitHub	Вихідний код на GitHub
@@ -821,7 +821,7 @@
 	Diagram Styles	Стилі діаграм
 	Diagram text	Текст діаграми
 	Tinta\nlook	Вигляд\nTinta
-	File name	Ім'я файлу
+	File name	Ім’я файлу
 # Strings new with the craft interface.
 	 — Edited	 — Змінено
 	Accept	Прийняти
@@ -1311,3 +1311,23 @@ animation	Custom Path	Власна траєкторія
 animation	Play	Відтворення
 animation	Pause	Пауза
 animation	Stop	Зупинка
+	Click to add first slide	Натисніть, щоб додати перший слайд
+	Smaller PDF (150 DPI)	Менший PDF (150 DPI)
+	Rewind when done playing	Перемотати назад після відтворення
+	▲ Move Earlier	▲ Перемістити раніше
+	▼ Move Later	▼ Перемістити пізніше
+	Opened presentation	Відкрито презентацію
+	Download Missing Fonts…	Завантажити відсутні шрифти…
+	Dark appearance, switch to light	Темний вигляд, перемкнути на світлий
+	Light appearance, switch to dark	Світлий вигляд, перемкнути на темний
+	Download Missing Fonts	Завантажити відсутні шрифти
+	Download and Install	Завантажити й встановити
+	The fonts are free and openly licensed. They come from Google Fonts and are installed for every Craft app.	Шрифти безкоштовні й мають відкриту ліцензію. Вони походять із Google Fonts і встановлюються для всіх програм Craft.
+	None of the missing fonts is available from Google Fonts.	Жодного з відсутніх шрифтів немає в Google Fonts.
+	These fonts are missing on this computer. Downloading them connects to the internet.	Цих шрифтів на цьому комп’ютері немає. Для завантаження потрібне підключення до інтернету.
+	Published by {publisher}.	Видавець: {publisher}.
+	The file was not saved	Файл не збережено
+	Edit the data: first row = series names, first column = X values.	Редагуйте дані: перший рядок — назви рядів, перший стовпець — значення X.
+	− Row	− Рядок
+	− Series	− Ряд
+	Switch Row/Column	Поміняти рядки та стовпці
