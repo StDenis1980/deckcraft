@@ -149,6 +149,12 @@ Detail in [file-format-parity.md](file-format-parity.md).
   drops it rather than writing a stale spreadsheet. The workbook and other retained chart parts
   also survive `.deckcraft` save/reopen (`crates/engine/tests/it/chart_native.rs`), with binary
   payloads in bounded ZIP entries sharing the media load budget (`crates/format` tests).
+- **Elements:** Chart Design ▸ Chart Elements adds or removes the title, the two axis titles, the
+  legend (none, right, top, bottom, left), data labels and major or minor gridlines; `chart.options`
+  also takes `yMin`, `yMax`, `yLog`, `yFormat`, `catReversed`, `legendOverlay`, `gapWidth`, `overlap`
+  and `holeSize` (no panel for those yet). The axis titles start as placeholder text and no panel edits
+  them yet. craft-libs' chart writer drops a value axis' major unit (`yMajor`) and its hidden flag
+  (`yHidden`) on save, and the secondary axis, so those two are not offered as options.
 - **Impact:** most business decks have charts; editing their data is routine.
 - **Estimate:** 12–20 h. Data and elements are **beta blockers** (6–10 h).
 

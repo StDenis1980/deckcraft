@@ -33,6 +33,16 @@ pub(crate) fn chart_design(app: &mut SlideApp, row: &mut RibbonRow<'_>) {
                 }
             }
         });
+        let chart = app.session.active().and_then(|d| {
+            let id = *d.selection.shapes.first()?;
+            match &d.current_slide()?.shapes.iter().find(|s| s.id == id)?.kind {
+                deckcraft_model::ShapeKind::Chart(c) => Some((id, (**c).clone())),
+                _ => None,
+            }
+        });
+        if let Some((id, chart)) = chart {
+            elements_menu(ui, id.0, &chart);
+        }
         Button::command(CommandRef::with_params("app.dialog", json!({"id": "chartData"})))
             .icon(Icon::EditData.id())
             .label(tl!("Edit Data"))
@@ -40,4 +50,42 @@ pub(crate) fn chart_design(app: &mut SlideApp, row: &mut RibbonRow<'_>) {
             .show(ui);
     });
     arrange_group(app, row);
+}
+
+/// The Add Chart Element menu: what the chart shows (title, axis titles, legend, data labels,
+/// gridlines), each a `chart.options` call. A ticked row hides its element; an unticked one adds it
+/// with a placeholder text that `chart.options` can replace.
+fn elements_menu(ui: &mut egui::Ui, id: u32, chart: &deckcraft_model::Chart) {
+    let opener = Button::new(tl!("Chart Elements"))
+        .icon(Icon::ChangeChartType.id())
+        .arrangement(Arrangement::Stacked)
+        .trailing_icon(DisclosureGlyph::menu_button())
+        .show(ui);
+    Menu::new(tl!("Chart Elements")).opened_by(&opener.response, Trigger::Click).show(ui, |ui, _| {
+        let item = |ui: &mut egui::Ui, label: &'static str, on: bool, params: serde_json::Value| {
+            let mut params = params;
+            params["id"] = json!(id);
+            MenuItem::command(CommandRef::with_params("chart.options", params)).label(label).check(on).show(ui);
+        };
+        item(ui, tl!("Chart Title"), chart.title.is_some(), json!({"title": if chart.title.is_some() { None } else { Some(tl!("Chart Title")) }}));
+        for (label, on, key) in
+            [(tl!("Category Axis Title"), &chart.axis_titles.0, "axisTitleX"), (tl!("Value Axis Title"), &chart.axis_titles.1, "axisTitleY")]
+        {
+            item(ui, label, on.is_some(), json!({(key): if on.is_some() { None } else { Some(tl!("Axis Title")) }}));
+        }
+        Divider::horizontal().show(ui);
+        for (label, value) in [
+            (tl!("Legend: None"), None),
+            (tl!("Legend: Right"), Some("r")),
+            (tl!("Legend: Top"), Some("t")),
+            (tl!("Legend: Bottom"), Some("b")),
+            (tl!("Legend: Left"), Some("l")),
+        ] {
+            item(ui, label, chart.legend.as_deref() == value, json!({"legend": value}));
+        }
+        Divider::horizontal().show(ui);
+        item(ui, tl!("Data Labels"), chart.data_labels, json!({"dataLabels": !chart.data_labels}));
+        item(ui, tl!("Major Gridlines"), chart.gridlines, json!({"gridlines": !chart.gridlines}));
+        item(ui, tl!("Minor Gridlines"), chart.minor_gridlines, json!({"minorGridlines": !chart.minor_gridlines}));
+    });
 }

@@ -1314,3 +1314,15 @@ animation	Stop	Detener
 	Hide on Next Click	Ocultar al hacer clic siguiente
 	Dim to Gray	Atenuar a gris
 	Saved in .deckcraft files only; a .pptx file does not keep it yet.	Solo se guarda en archivos .deckcraft; un archivo .pptx aún no lo conserva.
+	Chart Title	Título del gráfico
+	Category Axis Title	Título del eje de categorías
+	Value Axis Title	Título del eje de valores
+	Axis Title	Título del eje
+	Legend: None	Leyenda: ninguna
+	Legend: Right	Leyenda: derecha
+	Legend: Top	Leyenda: arriba
+	Legend: Bottom	Leyenda: abajo
+	Legend: Left	Leyenda: izquierda
+	Data Labels	Etiquetas de datos
+	Major Gridlines	Líneas de cuadrícula principales
+	Minor Gridlines	Líneas de cuadrícula secundarias
