@@ -96,6 +96,13 @@ impl SlideApp {
             {
                 return self.paste_picture(&image);
             }
+            // Picture files copied in the file manager come as a file list and nothing else.
+            if event_text.is_none() {
+                let files = clipboard.read_files().ok().flatten().map(picture_files).filter(|files| !files.is_empty());
+                if let Some(files) = files {
+                    return self.paste_picture_files(&files);
+                }
+            }
             // The HTML flavour is a bonus on top of the text. A backend may fail to read it instead of saying
             // it is absent (Windows reports "failed to read clipboard string" for a text-only clipboard), and
             // that must not stop the plain text from being pasted.
@@ -146,8 +153,51 @@ impl SlideApp {
         }
     }
 
+    /// Inserts each copied picture file as a picture; the first one that can't be read stops the paste and says why.
+    fn paste_picture_files(&mut self, files: &[std::path::PathBuf]) -> Result<(), String> {
+        for path in files {
+            self.run("insert.picture", json!({"path": path.to_string_lossy()}))?;
+        }
+        Ok(())
+    }
+
     pub(super) fn paste_picture(&mut self, image: &egui::ColorImage) -> Result<(), String> {
         let png = color_image_png(image)?;
         self.run("insert.picture", json!({"name": "Pasted image.png", "data": deckcraft_engine::cmd::base64_encode(&png)})).map(|_| ())
+    }
+}
+
+/// Most picture files one paste inserts.
+const MAX_PASTED_FILES: usize = 20;
+
+/// The picture files among `files`, by extension, in order and capped.
+fn picture_files(files: Vec<std::path::PathBuf>) -> Vec<std::path::PathBuf> {
+    const PICTURES: [&str; 8] = ["png", "jpg", "jpeg", "gif", "webp", "bmp", "tif", "tiff"];
+    files
+        .into_iter()
+        .filter(|path| {
+            path.extension().and_then(std::ffi::OsStr::to_str).is_some_and(|ext| PICTURES.iter().any(|known| known.eq_ignore_ascii_case(ext)))
+        })
+        .take(MAX_PASTED_FILES)
+        .collect()
+}
+
+#[cfg(test)]
+mod picture_file_tests {
+    use std::path::PathBuf;
+
+    use super::picture_files;
+
+    #[test]
+    fn only_picture_files_are_kept_in_order() {
+        let files = ["a.PNG", "notes.txt", "b.jpeg", "deck.pptx", "c.webp"].map(PathBuf::from).to_vec();
+        let kept: Vec<_> = picture_files(files).iter().map(|p| p.to_string_lossy().into_owned()).collect();
+        assert_eq!(kept, ["a.PNG", "b.jpeg", "c.webp"]);
+    }
+
+    #[test]
+    fn a_paste_inserts_at_most_a_bounded_number_of_files() {
+        let files: Vec<PathBuf> = (0..100).map(|i| PathBuf::from(format!("{i}.png"))).collect();
+        assert!(picture_files(files).len() < 100);
     }
 }
