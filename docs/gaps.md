@@ -22,14 +22,12 @@ revision history.
 |---|---|---|:-:|---|---|
 | 1 | PPTX corpus is only decks we author (no PowerPoint reference renders) | File format | B | 20–35 | [file-format-parity.md](file-format-parity.md) |
 | 2 | Startup crashes on some Windows GPUs (#40, #59) | Stability | B | 4–8 | this file |
-| 3 | PPTX round trip drops media playback options (#74) | File format | B | 2–4 | [file-format-parity.md](file-format-parity.md) |
-| 4 | Localization: still short of the beta languages (Simplified Chinese, Japanese) | Localization | B (2 more languages) | 10–17 | [localization-parity.md](localization-parity.md) |
-| 5 | Fonts: only Regular, Bold and Italic faces (#69) | Feature | B | 3–5 | [ui-parity.md](ui-parity.md) |
-| 6 | Animation Pane: 64 of ~190 effects, effect options (timeline, Play From and the settings of a picked effect are done) | Feature | B (pane) | 7–13 | [animation-parity.md](animation-parity.md) |
-| 7 | Charts: elements and `chartex` types (data grid editing, paste and the scatter X column are done) | Feature | B (elements) | 12–20 | [parity-checklist.md](parity-checklist.md) |
-| 8 | Format Shape pane thinner than PowerPoint's (text direction, picture crop and Locked are done) | UI/UX | B | 6–10 | [ui-parity.md](ui-parity.md) |
-| 9 | PDF export still rasterizes gradients, effects, tables, charts and SVG or metafile pictures (text, plain shapes and plain pictures are vector) | File format | B | 5–8 | [file-format-parity.md](file-format-parity.md) |
-| 10 | Slides rasterize on the CPU; baseline measured on one machine, not compared | Performance / hardware | | 15–30 | [hardware-parity.md](hardware-parity.md) |
+| 3 | Localization: still short of the beta languages (Simplified Chinese, Japanese) | Localization | B (2 more languages) | 10–17 | [localization-parity.md](localization-parity.md) |
+| 4 | Animation Pane: 64 of ~190 effects, effect options (timeline, Play From and the settings of a picked effect are done) | Feature | B (pane) | 7–13 | [animation-parity.md](animation-parity.md) |
+| 5 | Charts: elements and `chartex` types (data grid editing, paste and the scatter X column are done) | Feature | B (elements) | 12–20 | [parity-checklist.md](parity-checklist.md) |
+| 6 | Format Shape pane thinner than PowerPoint's (text direction, picture crop and Locked are done) | UI/UX | B | 6–10 | [ui-parity.md](ui-parity.md) |
+| 7 | PDF export still rasterizes gradients, effects, tables, charts and SVG or metafile pictures (text, plain shapes and plain pictures are vector) | File format | B | 5–8 | [file-format-parity.md](file-format-parity.md) |
+| 8 | Slides rasterize on the CPU; baseline measured on one machine, not compared | Performance / hardware | | 15–30 | [hardware-parity.md](hardware-parity.md) |
 
 ## Stability
 
@@ -87,12 +85,6 @@ Detail in [file-format-parity.md](file-format-parity.md).
 - **Estimate:** 20–35 h: grow the owned corpus in `storytold/photocraft-corpus` style, add render checks, have the owner open outputs in PowerPoint, fix
   what breaks. **Beta blocker.**
 
-### Round trip loses media playback options (#74)
-- **Evidence:** issue #74 (filed 2026-10-10 by an automated reviewer) is open: media playback options aren't written back. Animation rewind (#77) is fixed (PR #83 merged). Comment threads left with #70: the writer now emits
-  the `p188` modern part next to the legacy one.
-- **Impact:** a deck opened and saved silently loses show behaviour.
-- **Estimate:** 2–4 h. **Beta blocker.**
-
 ### Macro-enabled variants aren't recognized
 - **Evidence:** `.pptx`, `.potx` and `.ppsx` open and save with their own main content types
   (`crates/pptx/src/lib.rs` `export_as`); `.pptm`/`.potm`/`.ppsm` aren't recognized.
@@ -137,11 +129,6 @@ Detail in [file-format-parity.md](file-format-parity.md).
 
 ## Features
 
-### Font weights beyond Regular, Bold and Italic (#69)
-- **Evidence:** #69; the font database maps a family to four faces.
-- **Impact:** Light, Medium and Semibold headings (common in modern templates) render wrong.
-- **Estimate:** 3–5 h. **Beta blocker.**
-
 ### Charts: data grid, elements and the newer chart types
 - **Evidence:** checklist rows "Edit chart data" (P0, partial), "Chart elements" (partial), "Other
   chart types" (partial); `chartex` parts (waterfall, funnel, treemap, sunburst, histogram, Pareto,
@@ -185,7 +172,10 @@ canvas (Escape or a click stops them); with an effect selected the pane's button
 and starts at that effect; its Type and Effect selects change a picked effect (`animation.change`). The pane has an advanced timeline with draggable bars
 (`crates/ui-egui/src/panels/animtimeline.rs`). Still open: most of the effect gallery. Detail in
 [animation-parity.md](animation-parity.md). 7–13 h; the pane is a
-**beta blocker**.
+**beta blocker**. The After Animation choices (dim, hide, hide on next click) are played by
+`crates/anim` and carried in `Animation.after`, but craft-pptx neither reads nor writes them and no
+command or pane field sets them, so a deck's "hide after animation" is lost on open (no PowerPoint
+reference file to learn the encoding from yet).
 
 ### Interactive decks: media-action links, audio-triggered effects and click boxes
 - **Evidence:** the slide show plays click-triggered animations, keeps each slide's state across
@@ -346,7 +336,7 @@ Detail in [localization-parity.md](localization-parity.md).
 
 | Date | Change | Summary |
 |---|---|---|
-| 2026-12-23 | minor | Removed the gaps that closed since the last list: the Close prompt (#60), SVG pictures, printing, image paste on Windows (#1414), the presenter view on the second display and the macOS menu bar; narrowed PDF export, charts, Animation Pane, Format Shape and localization to what is still open; first performance numbers |
+| 2026-12-23 | minor | Removed the gaps that closed since the last list (also #74, and #69: variable fonts' named instances and Windows family names resolve, `variable_font_instances_answer_to_their_windows_names`): the Close prompt (#60), SVG pictures, printing, image paste on Windows (#1414), the presenter view on the second display and the macOS menu bar; narrowed PDF export, charts, Animation Pane, Format Shape and localization to what is still open; first performance numbers |
 | 2026-12-06 | minor | Spanish interface (#2607); localization gap narrowed to two more beta languages |
 | 2026-11-13 | minor | French interface (#1492); localization gap narrowed to three more beta languages |
 | 2026-10-26 | trivial | The engine and UI soaks fail if resident memory grows by more than 256 MiB after warm-up (through `memory-stats`: Linux, Windows and macOS; only Linux runs in CI) |
