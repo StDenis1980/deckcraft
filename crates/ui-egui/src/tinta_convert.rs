@@ -18,6 +18,9 @@ use deckcraft_model::{MediaId, ShapeId, SlideId};
 use egui::{RichText, Ui};
 use serde_json::json;
 
+use craft::ui::contract::{Bind, ShowContainer as _};
+use craft::ui::dialog::BlockingOverlay;
+
 use crate::SlideApp;
 
 #[cfg(not(target_arch = "wasm32"))]
@@ -234,7 +237,9 @@ fn apply(app: &mut SlideApp, clip: &Clip, path: &std::path::Path) -> bool {
 }
 
 /// Advances the conversion and draws its windows (once per frame).
-pub fn show(app: &mut SlideApp, ctx: &egui::Context) {
+pub fn show(app: &mut SlideApp, ui: &mut Ui) {
+    let ctx = ui.ctx().clone();
+    let ctx = &ctx;
     let lang = crate::i18n::current().code();
     poll(app);
     poll_ffmpeg_pick(app);
@@ -257,14 +262,24 @@ pub fn show(app: &mut SlideApp, ctx: &egui::Context) {
         }
     }
     if let Some(dialog) = app.tinta_convert.dialog.clone() {
-        let modal = egui::Modal::new(egui::Id::unique("tinta.convert")).show(ctx, |ui| {
-            ui.set_width(460.0);
-            dialog_contents(app, ui, &dialog, lang)
-        });
-        if modal.inner.is_none() && modal.should_close() {
-            app.tinta_convert.dialog = None;
-        } else if let Some(action) = modal.inner {
+        // A framework modal layer: the window below takes no keys or shortcuts while the question is up.
+        // Escape closes it; a click beside it doesn't.
+        let mut open = true;
+        let mut action = None;
+        BlockingOverlay::new(tr(lang, OFFER_TITLE).to_string())
+            .scrim(true)
+            .card(true)
+            .cursor(craft::behavior::CursorIcon::Default)
+            .cancellable(false)
+            .opened(Bind::bound(&mut open))
+            .show(ui, |ui, _| {
+                ui.set_width(460.0);
+                action = dialog_contents(app, ui, &dialog, lang);
+            });
+        if let Some(action) = action {
             act(app, dialog, action);
+        } else if ctx.input(|i| i.key_pressed(egui::Key::Escape)) {
+            app.tinta_convert.dialog = None;
         }
     }
 }

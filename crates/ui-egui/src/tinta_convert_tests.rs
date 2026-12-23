@@ -67,7 +67,8 @@ fn inserting_a_clip_that_does_not_play_asks_to_convert_it() {
         "{:?}",
         h.state().tinta_convert
     );
-    h.get_by_label("Convert this clip to WebM?");
+    // The window's own name and its heading both carry the title.
+    assert!(h.query_all_by_label("Convert this clip to WebM?").next().is_some(), "the question is shown");
 }
 
 #[test]
@@ -236,4 +237,33 @@ fn the_offer_waits_for_another_dialog_to_close() {
     crate::dialogs::control(h.state_mut(), &ctx, "ui.dialog.cancel", &json!({"dialog": "top"})).unwrap().unwrap();
     h.run_steps(3);
     assert!(matches!(&h.state().tinta_convert.dialog, Some(Dialog::Offer(_))));
+}
+
+/// Presses Page Up and returns the slide shown afterwards.
+fn press_previous_slide(h: &mut Harness<'static, SlideApp>) -> usize {
+    for pressed in [true, false] {
+        h.input_mut().events.push(egui::Event::Key {
+            key: egui::Key::PageUp,
+            physical_key: Some(egui::Key::PageUp),
+            pressed,
+            repeat: false,
+            modifiers: egui::Modifiers::NONE,
+        });
+    }
+    h.run_steps(4);
+    h.state().session.active().unwrap().selection.slide
+}
+
+/// The conversion question is a modal layer: keys must not reach the slides under it. The mouse alone
+/// was blocked while it was an `egui::Modal` (the same bug the first-start question had).
+#[test]
+fn keys_under_the_conversion_question_do_not_change_the_slide() {
+    // With no question up, the key moves from the second slide to the first.
+    let (mut h, _) = harness(false, "/nonexistent/ffmpeg", false, ("clip.mp4", H264));
+    assert_eq!(h.state().session.active().unwrap().selection.slide, 1);
+    assert_eq!(press_previous_slide(&mut h), 0, "the key changes the slide when nothing is open");
+
+    let (mut h, _) = harness(true, "/nonexistent/ffmpeg", true, ("clip.mp4", H264));
+    assert!(matches!(h.state().tinta_convert.dialog, Some(Dialog::Offer(_))), "the question is open");
+    assert_eq!(press_previous_slide(&mut h), 1, "a key changed the slide under the conversion question");
 }

@@ -546,7 +546,7 @@ impl SlideApp {
             self.notify(said);
         }
         crate::tinta_whats_new::show(ctx, code);
-        crate::tinta_convert::show(self, ctx);
+        crate::tinta_convert::show(self, ui);
     }
 
     fn shell_body_end(&mut self, ui: &mut egui::Ui) {
