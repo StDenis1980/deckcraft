@@ -3,6 +3,8 @@
 //! Both show only in builds that can send reports: the desktop app sets
 //! [`crate::Services::error_reports_dir`] then.
 
+use craft::ui::contract::{Bind, ShowContainer as _};
+use craft::ui::dialog::BlockingOverlay;
 use egui::{RichText, Ui};
 use serde_json::json;
 
@@ -34,28 +36,35 @@ fn set(app: &mut SlideApp, params: serde_json::Value) {
     }
 }
 
-/// The question, over everything, until it is answered once.
-pub(crate) fn first_start(app: &mut SlideApp, ctx: &egui::Context) {
+/// The question, over everything, until it is answered once. It is a framework modal layer, so the
+/// window below takes no keys or shortcuts while it is up, as under any dialog.
+pub(crate) fn first_start(app: &mut SlideApp, ui: &mut Ui) {
     if !available(app) || app.session.prefs.tinta_reports.consent.is_some() {
         return;
     }
-    egui::Modal::new(egui::Id::unique("tinta.errorReports")).show(ctx, |ui| {
-        ui.set_max_width(460.0);
-        ui.label(RichText::new(tl(TITLE)).strong().size(17.0));
-        ui.add_space(8.0);
-        ui.label(tl(WHAT));
-        ui.add_space(6.0);
-        ui.label(RichText::new(tl(RIGHTS)).small().weak());
-        ui.add_space(12.0);
-        ui.horizontal(|ui| {
-            if ui.button(tl(YES)).clicked() {
-                set(app, json!({"value": true}));
-            }
-            if ui.button(tl(NO)).clicked() {
-                set(app, json!({"value": false}));
-            }
+    let mut open = true;
+    BlockingOverlay::new(tl(TITLE).to_string())
+        .scrim(true)
+        .card(true)
+        .cursor(craft::behavior::CursorIcon::Default)
+        .opened(Bind::bound(&mut open))
+        .show(ui, |ui, _| {
+            ui.set_max_width(460.0);
+            ui.label(RichText::new(tl(TITLE)).strong().size(17.0));
+            ui.add_space(8.0);
+            ui.label(tl(WHAT));
+            ui.add_space(6.0);
+            ui.label(RichText::new(tl(RIGHTS)).small().weak());
+            ui.add_space(12.0);
+            ui.horizontal(|ui| {
+                if ui.button(tl(YES)).clicked() {
+                    set(app, json!({"value": true}));
+                }
+                if ui.button(tl(NO)).clicked() {
+                    set(app, json!({"value": false}));
+                }
+            });
         });
-    });
 }
 
 /// What the Preferences (File › Options) section shows: a copy of the settings, refreshed each
@@ -128,7 +137,7 @@ pub(crate) fn prefs_action(app: &mut SlideApp, action: &serde_json::Value) -> bo
 }
 
 #[cfg(test)]
-mod tests {
+pub(crate) mod tests {
     use deckcraft_engine::Session;
     use egui_kittest::kittest::Queryable;
 
@@ -147,7 +156,7 @@ mod tests {
     #[test]
     fn the_first_start_asks_once() {
         let mut h = harness(Some(std::env::temp_dir().join("tinta-reports-test")));
-        let _ = h.get_by_label(TITLE);
+        assert!(h.query_all_by_label(TITLE).next().is_some());
         h.get_by_label(YES).click();
         h.run_steps(3);
         assert_eq!(h.state().session.prefs.tinta_reports.consent, Some(true));
@@ -177,6 +186,46 @@ mod tests {
         h.run_steps(2);
         assert!(h.state().session.prefs.tinta_reports.forget_pending.is_some());
         let _ = h.get_by_label(PENDING);
+    }
+
+    /// Three blank slides, the first one shown, in an app that shows no window.
+    pub(crate) fn slide_turning_harness() -> egui_kittest::Harness<'static, SlideApp> {
+        let mut s = Session::with_new();
+        s.execute("slide.new", &json!({"layout": "blank"})).unwrap();
+        s.execute("slide.new", &json!({"layout": "blank"})).unwrap();
+        s.execute("slide.go", &json!({"index": 0})).unwrap();
+        let builder = egui_kittest::Harness::builder().with_size(egui::vec2(1400.0, 900.0));
+        let mut h = crate::test_harness::harness_with(s, Services::default(), builder, |_| {});
+        h.run_steps(3);
+        h
+    }
+
+    /// Presses Page Down and returns the slide shown afterwards.
+    pub(crate) fn press_next_slide(h: &mut egui_kittest::Harness<'static, SlideApp>) -> usize {
+        for pressed in [true, false] {
+            h.input_mut().events.push(egui::Event::Key {
+                key: egui::Key::PageDown,
+                physical_key: Some(egui::Key::PageDown),
+                pressed,
+                repeat: false,
+                modifiers: egui::Modifiers::NONE,
+            });
+        }
+        h.run_steps(4);
+        h.state().session.active().unwrap().selection.slide
+    }
+
+    /// While the question is up, keys must not reach the slides under it: the mouse is blocked by the
+    /// modal, and the keyboard has to be as well.
+    #[test]
+    fn keys_under_the_question_do_not_change_the_slide() {
+        let mut h = slide_turning_harness();
+        let moved = press_next_slide(&mut h);
+        assert!(moved > 0, "the key changes the slide when nothing is open");
+        h.state_mut().tinta.error_reports_dir = Some(std::env::temp_dir().join("tinta-reports-test"));
+        h.run_steps(3);
+        assert!(h.query_all_by_label(TITLE).next().is_some(), "the question is up");
+        assert_eq!(press_next_slide(&mut h), moved, "a key changed the slide under the question");
     }
 
     /// Every string is translated in every language the app offers.
