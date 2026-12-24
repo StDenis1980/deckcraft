@@ -15,17 +15,17 @@
 	+ New Comment	+ Нова примітка
 	+ Row	+ Рядок
 	+ Series	+ Ряд
-	3-D	Об'ємна
-	3-D Format	Формат об'ємної фігури
-	3-D Rotation	Обертання об'ємної фігури
+	3-D	Об’ємна
+	3-D Format	Формат об’ємної фігури
+	3-D Rotation	Обертання об’ємної фігури
 	[No Sound]	[Без звуку]
 	[Stop Previous Sound]	[Зупинити попередній звук]
 	About DeckCraft	Про DeckCraft
 	Accept\nAll	Прийняти\nвсе
 	Accessibility Checker	Перевірка доступності
 	Action	Дія
-	Action Settings	Настройки дії
-	Action Settings…	Настройки дії…
+	Action Settings	Налаштування дії
+	Action Settings…	Налаштування дії…
 	Add	Додати
 	Add a title with a picture or some text to get layout ideas.	Додайте заголовок із рисунком або текстом, щоб отримати ідеї макета.
 	Add Pictures…	Додати рисунки…
@@ -48,7 +48,7 @@
 	Alt Text	Альтернативний текст
 	Alt text	Альтернативний текст
 	Alt\nText	Альтернативний\nтекст
-	An open-source, clean-room project. Not affiliated with Microsoft.	Проєкт із відкритим кодом, створений з нуля. Не пов'язаний із Microsoft.
+	An open-source, clean-room project. Not affiliated with Microsoft.	Проєкт із відкритим кодом, створений з нуля. Не пов’язаний із Microsoft.
 	Angle	Кут
 	Animation Painter (double-click to keep it on)	Копіювання анімації (двічі клацніть, щоб не вимикати)
 	Animation\nPainter	Копіювання\nанімації
@@ -95,7 +95,7 @@
 	Capitalize names of days	Назви днів із великої літери
 	Caps	Кінці
 	Captions under pictures	Підписи під рисунками
-	Cell Margins	Поля клітинки
+	Cell Margins	Поля комірки
 	Center	По центру
 	Centimeters	Сантиметри
 	Change Case	Змінити регістр
@@ -108,13 +108,13 @@
 	Change\nChart Type	Змінити тип\nдіаграми
 	Character Spacing	Інтервал між символами
 	Chart	Діаграма
-	Chart cell	Клітинка діаграми
+	Chart cell	Комірка діаграми
 	Chart Data	Дані діаграми
 	Chart Design	Конструктор діаграм
 	Check\nAccessibility	Перевірити\nдоступність
 	Choose a SmartArt Graphic	Вибір рисунка SmartArt
-	Choosing a presentation to reuse needs the desktop app	Щоб вибрати презентацію для повторного використання, потрібна настільна програма
-	Choosing a sound file needs the desktop app	Щоб вибрати звуковий файл, потрібна настільна програма
+	Choosing a presentation to reuse needs the desktop app	Щоб вибрати презентацію для повторного використання, потрібна настільний застосунок
+	Choosing a sound file needs the desktop app	Щоб вибрати звуковий файл, потрібна настільний застосунок
 	Clear All	Очистити все
 	Clear All Formatting	Очистити все форматування
 	Click a colour in the picture to make it transparent	Клацніть колір на рисунку, щоб зробити його прозорим
@@ -160,8 +160,8 @@
 	Custom character:	Власний символ:
 	Custom Shows	Довільні покази
 	Custom\nShow	Довільний\nпоказ
-	Customize Colors…	Настроїти кольори…
-	Customize Fonts…	Настроїти шрифти…
+	Customize Colors…	Налаштувати кольори…
+	Customize Fonts…	Налаштувати шрифти…
 	Customize Quick Access Toolbar	Налаштувати панель швидкого доступу
 	Cut	Вирізати
 	Dark appearance	Темний вигляд
@@ -273,7 +273,7 @@
 	Grid\nOptions	Параметри\nсітки
 	Gridlines	Лінії сітки
 	Group	Згрупувати
-	Group Objects	Групувати об'єкти
+	Group Objects	Групувати об’єкти
 	Guides	Напрямні
 	Handout Master	Зразок видачі
 	Handout\nMaster	Зразок\nвидачі
@@ -290,7 +290,7 @@
 	Hide\nSlide	Приховати\nслайд
 	Highlight click	Виділяти клацання
 	Home	Основне
-	How would you describe this object and its context to someone who is blind or has low vision?	Як би ви описали цей об'єкт і його контекст людині, яка не бачить або погано бачить?
+	How would you describe this object and its context to someone who is blind or has low vision?	Як би ви описали цей об’єкт і його контекст людині, яка не бачить або погано бачить?
 	Hyperlink to:	Гіперпосилання на:
 	Icons	Піктограми
 	Ignore All	Ігнорувати все
@@ -350,9 +350,9 @@
 	Match case	Враховувати регістр
 	Maximize content (else ensure fit)	Максимізувати вміст (інакше припасувати)
 	Measurement units:	Одиниці виміру:
-	Merge Shapes	Об'єднати фігури
-	Merge\nCells	Об'єднати\nклітинки
-	Merge\nShapes	Об'єднати\nфігури
+	Merge Shapes	Об’єднати фігури
+	Merge\nCells	Об’єднати\nкомірки
+	Merge\nShapes	Об’єднати\nфігури
 	Mirror	Дзеркало
 	Month names and AM/PM are listed for English. Other languages list the numeric date and 24-hour time.	Назви місяців і AM/PM подано для англійської. Для інших мов показано числову дату й 24-годинний час.
 	More Brightness	Більше яскравості
@@ -396,14 +396,14 @@
 	Number of rows:	Кількість рядків:
 	Number:	Кількість:
 	Numbering	Нумерація
-	OK	OK
+	OK	ОК
 	On Click of… (none)	Після клацання… (немає)
 	On Mouse Click	Після клацання мишею
 	Open a presentation from a folder (Ctrl+O)	Відкрити презентацію з папки (Ctrl+O)
 	Open another window on this presentation	Відкрити ще одне вікно з цією презентацією
 	Open file location	Відкрити розташування файлу
 	Options	Параметри
-	Order Objects	Упорядкувати об'єкти
+	Order Objects	Упорядкувати об’єкти
 	Ordinals (1st) with superscript	Порядкові числівники (1st) надрядковими
 	Orientation:	Орієнтація:
 	Other Sound…	Інший звук…
@@ -416,8 +416,8 @@
 	Paste and Match Formatting	Вставити з форматуванням призначення
 	Paste Formatting	Вставити форматування
 	Paste or type an outline. Unindented lines become slide titles; tab-indented lines become bullets.	Вставте або введіть структуру. Рядки без відступу стають заголовками слайдів, рядки з відступом табуляції — пунктами списку.
-	Paste Special	Спеціальне вставлення
-	Paste Special…	Спеціальне вставлення…
+	Paste Special	Спеціальна вставка
+	Paste Special…	Спеціальна вставка…
 	Pattern	Візерунок
 	Pen Color	Колір пера
 	Pen Style	Стиль пера
@@ -431,9 +431,9 @@
 	Pick a graphic; type one item per line.	Виберіть рисунок і введіть по одному пункту в рядку.
 	Picture	Зображення
 	Picture Border	Межа зображення
-	Picture Format	Формат рисунка
+	Picture Format	Формат зображення
 	Picture layout	Макет рисунків
-	Picture source	Джерело рисунків
+	Picture source	Джерело зображень
 	Pictures	Зображення
 	Pictures in album	Рисунки в альбомі
 	Play Across Slides	Відтворювати на всіх слайдах
@@ -445,7 +445,7 @@
 	Playback	Відтворення
 	Portrait	Книжкова
 	Position	Положення
-	Position Objects	Розташувати об'єкти
+	Position Objects	Розташувати об’єкти
 	Post	Опублікувати
 	Preferences	Налаштування
 	Presentations and slide shows, rebuilt from scratch in pure Rust.	Презентації та слайд-шоу, створені з нуля на чистому Rust.
@@ -469,7 +469,7 @@
 	Recover Unsaved Presentations	Відновити незбережені презентації
 	Reflection	Відбиття
 	Regroup	Перегрупувати
-	Rehearse\nTimings	Настройка\nчасу
+	Rehearse\nTimings	Налаштування\nчасу
 	Remove	Видалити
 	Remove All Sections	Видалити всі розділи
 	Remove bullets and numbering	Прибрати маркери й нумерацію
@@ -498,7 +498,7 @@
 	Reply…	Відповісти…
 	Rescan Installed Fonts	Повторно знайти встановлені шрифти
 	Reset	Скинути
-	Reset 3-D	Скинути об'ємність
+	Reset 3-D	Скинути об’ємність
 	Reset Background	Скинути тло
 	Reset Effects	Скинути ефекти
 	Reset Picture	Скинути зображення
@@ -532,7 +532,7 @@
 	Select a chart first.	Спершу виберіть діаграму.
 	Select a shape to format it.	Виберіть фігуру, щоб відформатувати її.
 	Select a SmartArt graphic to edit its text.	Виберіть рисунок SmartArt, щоб змінити його текст.
-	Select an object on the slide and add an animation from the Animations tab.	Виберіть об'єкт на слайді й додайте анімацію на вкладці «Анімація».
+	Select an object on the slide and add an animation from the Animations tab.	Виберіть об’єкт на слайді й додайте анімацію на вкладці «Анімація».
 	Selection Pane…	Область виділення…
 	Selection\nPane	Область\nвиділення
 	Send Backward	Перемістити назад
@@ -586,10 +586,10 @@
 	SmartArt items	Елементи SmartArt
 	SmartArt Styles	Стилі SmartArt
 	SmartArt text	Текст SmartArt
-	Snap	Прив'язка
-	Snap objects to grid	Прив'язувати об'єкти до сітки
-	Snap objects to other objects	Прив'язувати об'єкти до інших об'єктів
-	Soft Edges	М'які краї
+	Snap	Прив’язка
+	Snap objects to grid	Прив’язувати об’єкти до сітки
+	Snap objects to other objects	Прив’язувати об’єкти до інших об’єктів
+	Soft Edges	М’які краї
 	Solid line	Суцільна лінія
 	Sort	Сортувати
 	Sound:	Звук:
@@ -597,9 +597,9 @@
 	Spacing (in):	Інтервал (дюйми):
 	Spacing (pt):	Інтервал (пункти):
 	Special	Спеціальний
-	Spelling	Орфографія
+	Spelling	Правопис
 	Spelling is checked for languages marked (dictionary).	Правопис перевіряється для мов, позначених «(словник)».
-	Split\nCells	Розділити\nклітинки
+	Split\nCells	Розділити\nкомірки
 	Standard (4:3)	Стандартний (4:3)
 	Standard Colors	Стандартні кольори
 	Start at:	Почати з:
@@ -657,7 +657,7 @@
 	Use timings, if present	Використовувати час показу, якщо задано
 	Vertical alignment	Вертикальне вирівнювання
 	Video	Відео
-	View	Подання
+	View	Вигляд
 	Volume	Гучність
 	Warp	Деформація
 	Web Page or File	Веб-сторінка або файл
@@ -673,7 +673,7 @@
 	WordArt	WordArt
 	Wrap text in shape	Переносити текст у фігурі
 	Your changes will be lost if you don't save them.	Якщо не зберегти зміни, їх буде втрачено.
-	Your name (comments):	Ваше ім'я (примітки):
+	Your name (comments):	Ваше ім’я (примітки):
 	Zoom	Масштаб
 	Zoom In	Збільшити
 	Zoom Out	Зменшити
@@ -712,7 +712,7 @@
 	Back	Назад
 	Blank Presentation	Пуста презентація
 	Sample deck: Northern Lights	Зразок: Північне сяйво
-	Presentations you open show up here. Use Open to browse for one.	Тут з'являтимуться відкриті вами презентації. Щоб знайти презентацію, скористайтеся «Відкрити».
+	Presentations you open show up here. Use Open to browse for one.	Тут з’являтимуться відкриті вами презентації. Щоб знайти презентацію, скористайтеся «Відкрити».
 	More themes	Інші теми
 	More templates	Інші шаблони
 	Search for a file	Пошук файлу
@@ -751,7 +751,7 @@
 	Handouts (9 slides per page)	Роздаткові матеріали (9 слайдів на сторінку)
 	DeckCraft prints through a PDF: it opens in your PDF viewer, where you choose the printer.	DeckCraft друкує через PDF: файл відкривається у вашому переглядачі PDF, де ви вибираєте принтер.
 	DeckCraft prints through a PDF: it downloads, ready to print from your browser or PDF viewer.	DeckCraft друкує через PDF: файл завантажується, і його можна надрукувати з браузера чи переглядача PDF.
-	Settings	Параметри
+	Settings	Налаштування
 	Print All Slides	Друкувати всі слайди
 	Print Current Slide	Друкувати поточний слайд
 	Custom Range	Власний діапазон
@@ -782,7 +782,7 @@
 	User Information	Відомості про користувача
 	DeckCraft has no accounts: there is nothing to sign in to, and your presentations stay on your device.	У DeckCraft немає облікових записів: входити нікуди не потрібно, а ваші презентації лишаються на вашому пристрої.
 	Product Information	Відомості про продукт
-	Open source under MIT OR Apache-2.0. Not affiliated with Microsoft.	Відкритий код за ліцензією MIT OR Apache-2.0. Не пов'язано з Microsoft.
+	Open source under MIT OR Apache-2.0. Not affiliated with Microsoft.	Відкритий код за ліцензією MIT OR Apache-2.0. Не пов’язано з Microsoft.
 	The version, the people and models who built it, and where to find us.	Версія, люди й моделі, що її створили, і де нас знайти.
 	Join our community on Discord	Приєднуйтеся до нашої спільноти в Discord
 	Source on GitHub	Вихідний код на GitHub
@@ -795,9 +795,9 @@
 	Can't play {codec} video here.	Тут не можна відтворити відео {codec}.
 	Open in the system player	Відкрити в системному програвачі
 	Couldn't open the media: {error}	Не вдалося відкрити медіафайл: {error}
-	This build can't open media in another app.	Ця версія не може відкрити медіафайл в іншій програмі.
+	This build can't open media in another app.	Ця версія не може відкрити медіафайл в іншому застосунку.
 	Send error reports automatically?	Надсилати звіти про помилки автоматично?
-	When the app crashes or stops responding, it can send a report so the problem gets fixed without you writing to us. A report holds the app version, the system, the language, where in the code the error happened and the last lines of the technical log. Never the text of your documents, file names, folders, e-mail addresses or passwords.	Коли програма аварійно завершується або перестає відповідати, вона може надіслати звіт, щоб проблему виправили без вашого листа нам. У звіті є версія програми, система, мова, місце в коді, де сталася помилка, і останні рядки технічного журналу. Ніколи — текст ваших документів, назви файлів, папки, адреси email чи паролі.
+	When the app crashes or stops responding, it can send a report so the problem gets fixed without you writing to us. A report holds the app version, the system, the language, where in the code the error happened and the last lines of the technical log. Never the text of your documents, file names, folders, e-mail addresses or passwords.	Коли застосунок аварійно завершується або перестає відповідати, він може надіслати звіт, щоб проблему виправили без вашого листа нам. У звіті є версія програми, система, мова, місце в коді, де сталася помилка, і останні рядки технічного журналу. Ніколи — текст ваших документів, назви файлів, папки, адреси email чи паролі.
 	Reports go to Tinta Office (report.tintaoffice.com, stored in the EU) and are deleted after 90 days. You can change this at any time in File › Options › General and delete your reports from the server there. Details: tintaoffice.com/aviso-legal	Звіти надходять до Tinta Office (report.tintaoffice.com, зберігаються в ЄС) і видаляються через 90 днів. Змінити це можна будь-коли в меню Файл › Параметри › Загальні, там само можна видалити свої звіти із сервера. Докладніше: tintaoffice.com/uk/pravova-informatsiia
 	Yes, send reports	Так, надсилати звіти
 	No	Ні
@@ -805,23 +805,23 @@
 	Send error reports automatically	Надсилати звіти про помилки автоматично
 	Installation id: {id}	Ідентифікатор встановлення: {id}
 	Delete my reports from the server	Видалити мої звіти із сервера
-	Deletion requested: it completes the next time the app is online.	Видалення запитано: воно завершиться, коли програма наступного разу буде в мережі.
+	Deletion requested: it completes the next time the app is online.	Видалення запитано: воно завершиться, коли застосунок наступного разу буде в мережі.
 	Open the reports folder	Відкрити папку звітів
 # About page (upstream sync 2026-11-09; AI-assisted, not yet native-reviewed)
-	About	Про програму
+	About	Про застосунок
 	Credits	Подяки
 	The people and models who built DeckCraft.	Люди й моделі, що створили DeckCraft.
 	Save to the page	Зберегти на сторінку
 	Choose a Diagram Graphic	Вибір діаграми
 	Convert to Diagram	Перетворити на діаграму
 	Select a Diagram graphic to edit its text.	Виберіть діаграму, щоб змінити її текст.
-	Diagram	Діаграма
-	Diagram Design	Конструктор діаграм
+	Diagram	Схема
+	Diagram Design	Оформлення схеми
 	Diagram items	Елементи діаграми
-	Diagram Styles	Стилі діаграм
+	Diagram Styles	Стилі схеми
 	Diagram text	Текст діаграми
 	Tinta\nlook	Вигляд\nTinta
-	File name	Ім'я файлу
+	File name	Ім’я файлу
 # Strings new with the craft interface.
 	 — Edited	 — Змінено
 	Accept	Прийняти
@@ -830,8 +830,8 @@
 	Add Animation	Додати анімацію
 	Adjust Shape	Налаштувати фігуру
 	After	Після
-	Align Cell Text	Вирівняти текст у клітинці
-	All caps	Усі великі
+	Align Cell Text	Вирівняти текст у комірці
+	All caps	Усі великі літери
 	Animation Styles	Стилі анімації
 	Apply Animation	Застосувати анімацію
 	Apply Design Idea	Застосувати ідею дизайну
@@ -861,14 +861,14 @@
 	Date & Time	Дата й час
 	Decrease {label}	Зменшити: {label}
 	Delay	Затримка
-	Delete Comment	Видалити примітку
+	Delete Comment	Видалити коментар
 	Delete cropped areas of pictures	Видаляти обрізані частини рисунків
 	Delete Guide	Видалити напрямну
 	Delete Layout	Видалити макет
 	Delete Text	Видалити текст
 	Distributed	Розподілений
 	Double	Подвійний
-	Edit Data	Змінити дані
+	Edit Data	Редагувати дані
 	Edit SmartArt Text	Змінити текст SmartArt
 	Effect Options	Параметри ефектів
 	End Show	Завершити показ
@@ -915,7 +915,7 @@
 	Outline View	Режим структури
 	Pause animated GIF	Призупинити GIF
 	Picture from File…	Рисунок з файлу…
-	Picture Styles	Стилі рисунків
+	Picture Styles	Стилі зображень
 	Play animated GIF	Відтворити GIF
 	Point Type	Тип точки
 	Position and Size	Розташування й розмір
@@ -945,14 +945,14 @@
 	Select a word on the slide, or type one above.	Виділіть слово на слайді або введіть його вгорі.
 	Select None	Зняти виділення
 	Set Text	Задати текст
-	Set Up Slide Show…	Настроїти показ слайдів…
+	Set Up Slide Show…	Налаштувати показ слайдів…
 	Set Zoom	Задати масштаб
 	Show/Hide	Показати або приховати
 	Single	Одинарний
 	Slide Number	Номер слайда
-	Small caps	Малі великі
+	Small caps	Малі прописні
 	Smooth Corners	Згладжені кути
-	Split Cells	Розділити клітинки
+	Split Cells	Розділити комірки
 	System language	Мова системи
 	Table Eraser	Гумка таблиці
 	Table Style Options	Параметри стилю таблиці
@@ -1023,8 +1023,8 @@
 	Picture Style Gallery	Колекція стилів рисунків
 	Recolor Gallery	Колекція перефарбування
 	List Slides to Reuse	Список слайдів для повторного використання
-	Next Comment	Наступна примітка
-	Previous Comment	Попередня примітка
+	Next Comment	Наступний коментар
+	Previous Comment	Попередній коментар
 	Reject Revision	Відхилити виправлення
 	Spelling Dictionary	Словник правопису
 	Connection Sites	Точки з’єднання
@@ -1037,7 +1037,7 @@
 	Select Slides	Виділити слайди
 	Edit Diagram Text	Змінити текст схеми
 	Insert Picture in Diagram	Вставити рисунок у схему
-	Select Cells	Виділити клітинки
+	Select Cells	Виділити комірки
 	AutoCorrect Options	Параметри автозаміни
 	Commit Composition	Підтвердити введення
 	Fonts in Presentation	Шрифти презентації
@@ -1311,3 +1311,24 @@ animation	Custom Path	Власна траєкторія
 animation	Play	Відтворення
 animation	Pause	Пауза
 animation	Stop	Зупинка
+	Click to add first slide	Натисніть, щоб додати перший слайд
+	Smaller PDF (150 DPI)	Менший PDF (150 DPI)
+	Rewind when done playing	Перемотати назад після відтворення
+	▲ Move Earlier	▲ Перемістити раніше
+	▼ Move Later	▼ Перемістити пізніше
+	Opened presentation	Відкрито презентацію
+	Download Missing Fonts…	Завантажити відсутні шрифти…
+	Dark appearance, switch to light	Темний вигляд, перемкнути на світлий
+	Light appearance, switch to dark	Світлий вигляд, перемкнути на темний
+	Download Missing Fonts	Завантажити відсутні шрифти
+	Download and Install	Завантажити й встановити
+	The fonts are free and openly licensed. They come from Google Fonts and are installed for every Craft app.	Шрифти безкоштовні й мають відкриту ліцензію. Вони походять із Google Fonts і встановлюються для всіх застосунків Craft.
+	None of the missing fonts is available from Google Fonts.	Жодного з відсутніх шрифтів немає в Google Fonts.
+	These fonts are missing on this computer. Downloading them connects to the internet.	Цих шрифтів на цьому комп’ютері немає. Для завантаження потрібне підключення до інтернету.
+	Published by {publisher}.	Видавець: {publisher}.
+	The file was not saved	Файл не збережено
+	Edit the data: first row = series names, first column = X values.	Редагуйте дані: перший рядок — назви рядів, перший стовпець — значення X.
+	− Row	− Рядок
+	− Series	− Ряд
+	Switch Row/Column	Поміняти рядки та стовпці
+	{name} (opened presentation)	{name} (відкрита презентація)
