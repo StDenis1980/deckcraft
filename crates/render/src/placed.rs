@@ -78,8 +78,22 @@ pub struct VectorPicture {
 pub struct VectorPath {
     pub path: kurbo::BezPath,
     pub fill: Option<deckcraft_color::Rgba>,
+    /// A linear gradient instead of the solid `fill`.
+    pub gradient: Option<VectorGradient>,
     pub even_odd: bool,
     pub stroke: Option<VectorStroke>,
+}
+
+/// A linear gradient as the renderer lays it out: in the shape's own coordinates, with `to_slide`
+/// taking them to slide points (so the gradient turns and stretches with the shape), and the stops
+/// already ramped the way PowerPoint blends them.
+#[derive(Clone, Debug)]
+pub struct VectorGradient {
+    pub from: kurbo::Point,
+    pub to: kurbo::Point,
+    pub to_slide: Affine,
+    /// Offsets 0–1 and colours, in increasing order.
+    pub stops: Vec<(f64, deckcraft_color::Rgba)>,
 }
 
 #[derive(Clone, Debug)]
@@ -249,7 +263,7 @@ fn vector_paths(rctx: &Ctx, s: &Shape, m: Affine, w: f64, h: f64) -> (Option<Vec
     let plain_fx = fx.as_ref().is_none_or(|e| e.is_empty());
     let empty_ph = s.ph.is_some() && s.text.as_ref().is_none_or(TextBody::is_empty);
     let line_on = line.fill.as_ref().is_some_and(|f| !f.is_none());
-    let fill_ok = fill.as_ref().is_none_or(|f| matches!(f, Fill::None | Fill::Solid { .. }));
+    let fill_ok = fill.as_ref().is_none_or(|f| matches!(f, Fill::None | Fill::Solid { .. }) || linear_gradient(f, m));
     let line_ok = !line_on
         || (matches!(line.fill, Some(Fill::Solid { .. }))
             && line.dash.as_ref().is_none_or(|d| d.pattern().is_empty())
@@ -286,13 +300,57 @@ fn vector_paths(rctx: &Ctx, s: &Shape, m: Affine, w: f64, h: f64) -> (Option<Vec
             (Some(Fill::Solid { color }), mode) if mode != crate::FillMode::None => Some(crate::geometry::shade(rctx.color(color, fill_ph), mode)),
             _ => None,
         };
+        let gradient = match (&fill, sp.fill) {
+            (Some(Fill::Gradient(g)), mode) if mode != crate::FillMode::None => {
+                Some(vector_gradient(rctx, g, fill_ph, mode, Rect::new(0.0, 0.0, w, h), m))
+            }
+            _ => None,
+        };
         let stroked = if sp.stroke { stroke.clone() } else { None };
-        if color.is_none() && stroked.is_none() {
+        if color.is_none() && gradient.is_none() && stroked.is_none() {
             continue;
         }
-        out.push(VectorPath { path: m * sp.path.clone(), fill: color.filter(|c| c.a > 0), even_odd: sp.even_odd, stroke: stroked });
+        out.push(VectorPath { path: m * sp.path.clone(), fill: color.filter(|c| c.a > 0), gradient, even_odd: sp.even_odd, stroke: stroked });
     }
     (Some(out), Some(ink))
+}
+
+/// Whether `fill` is a linear gradient a PDF can draw as the renderer does: laid out with the shape
+/// (so no `rotWithShape="0"` on a turned or flipped shape) and with at least one stop.
+fn linear_gradient(fill: &deckcraft_model::style::Fill, m: Affine) -> bool {
+    use deckcraft_model::style::{Fill, GradientShape};
+    let Fill::Gradient(g) = fill else { return false };
+    let c = m.as_coeffs();
+    let turned = c[1].abs() > 1e-9 || c[2].abs() > 1e-9 || c[0] < 0.0 || c[3] < 0.0;
+    matches!(g.shape, GradientShape::Linear { .. }) && !g.stops.is_empty() && (g.rotate_with_shape || !turned) && m.determinant().abs() > 1e-12
+}
+
+/// The renderer's linear gradient (`paint::fill_path`): spans the tile box along the angle, with the
+/// stops ramped like PowerPoint's.
+fn vector_gradient(
+    rctx: &Ctx,
+    g: &deckcraft_model::style::Gradient,
+    ph: Option<deckcraft_color::Rgba>,
+    mode: crate::FillMode,
+    bounds: Rect,
+    m: Affine,
+) -> VectorGradient {
+    use deckcraft_model::style::GradientShape;
+    let tile = crate::paint::tile_box(bounds, g.tile);
+    let mut stops: Vec<(f64, deckcraft_color::Rgba)> =
+        g.stops.iter().map(|s| (s.pos.clamp(0.0, 1.0), crate::geometry::shade(rctx.color(&s.color, ph), mode))).collect();
+    stops.sort_by(|a, b| a.0.total_cmp(&b.0));
+    let angle = if let GradientShape::Linear { angle, .. } = &g.shape { *angle } else { 0.0 };
+    let a = angle.to_radians();
+    let (dx, dy) = (a.cos(), a.sin());
+    let c = tile.center();
+    let half = (tile.width() * dx.abs() + tile.height() * dy.abs()) / 2.0;
+    VectorGradient {
+        from: kurbo::Point::new(c.x - dx * half, c.y - dy * half),
+        to: kurbo::Point::new(c.x + dx * half, c.y + dy * half),
+        to_slide: m,
+        stops: crate::ramp::expand(&stops),
+    }
 }
 
 /// A picture shape's image placement when the renderer draws it as the image alone: a plain

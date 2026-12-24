@@ -875,20 +875,40 @@ fn plain_shapes_are_vector_paths_and_the_rest_stays_in_the_raster() {
     let one = vec![solid(9001, 40.0, blue())];
     assert!(images(one.clone(), true) < images(one, false), "the shape is vector now");
 
-    // A gradient is the renderer's: it stays, and so does a plain shape it covers.
+    // A linear gradient is an axial shading now, so it leaves the content raster like a solid one.
     let stop = |pos, c: Rgba| deckcraft_model::style::GradientStop { pos, color: ColorRef::rgb(c) };
-    let grad = Fill::Gradient(Gradient {
+    let linear = Fill::Gradient(Gradient {
         stops: vec![stop(0.0, Rgba::BLACK), stop(1.0, Rgba::WHITE)],
-        shape: deckcraft_model::style::GradientShape::Linear { angle: 0.0, scaled: false },
+        shape: deckcraft_model::style::GradientShape::Linear { angle: 30.0, scaled: false },
         flip: None,
         rotate_with_shape: true,
         tile: [0.0; 4],
     });
+    let one_gradient = vec![solid(9004, 40.0, linear.clone())];
+    assert!(images(one_gradient.clone(), true) < images(one_gradient, false), "the linear gradient is vector now");
+    // A turned shape whose gradient keeps to the slide's axes stays in the raster.
+    let mut upright = Gradient {
+        stops: vec![stop(0.0, Rgba::BLACK), stop(1.0, Rgba::WHITE)],
+        shape: deckcraft_model::style::GradientShape::Linear { angle: 0.0, scaled: false },
+        flip: None,
+        rotate_with_shape: false,
+        tile: [0.0; 4],
+    };
+    let mut turned = solid(9005, 40.0, Fill::Gradient(upright.clone()));
+    turned.xfrm.as_mut().expect("xfrm").rot = 30.0;
+    assert_eq!(
+        images(vec![turned.clone()], true),
+        images(vec![turned], false),
+        "a gradient fixed to the slide's axes on a turned shape stays raster"
+    );
+
+    // A radial gradient is the renderer's: it stays, and so does a plain shape it covers.
+    upright.shape = deckcraft_model::style::GradientShape::Path { path: "circle".into(), focus: [0.5; 4] };
+    let grad = Fill::Gradient(upright);
     let under = vec![solid(9001, 40.0, blue()), solid(9002, 100.0, grad.clone())];
     assert_eq!(images(under.clone(), true), images(under, false), "a later raster shape over it keeps it in the raster");
-    // The same shapes apart from each other: the plain one still goes vector.
     let apart = vec![solid(9001, 40.0, blue()), solid(9002, 400.0, grad)];
-    assert!(images(apart.clone(), true) == images(apart, false), "the gradient keeps the content raster");
+    assert!(images(apart.clone(), true) == images(apart, false), "the radial gradient keeps the content raster");
 
     // A dashed line is not drawn as a path.
     let mut dashed = solid(9003, 40.0, blue());
