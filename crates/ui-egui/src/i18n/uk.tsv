@@ -1355,3 +1355,17 @@ animation	Stop	Зупинка
 	Edit Value Axis Title…	Змінити назву осі значень…
 	Chart Text	Текст діаграми
 	Text:	Текст:
+	Bounce end	Відскок наприкінці
+	Seconds	Секунди
+	Shape {n}	Фігура {n}
+	Smooth end	Плавне завершення
+	Smooth start	Плавний початок
+	Start After Previous	Почати після попередньої
+	Start On Click	Почати за клацанням
+	Start With Previous	Почати разом із попередньою
+	Start: {start}s, End: {end}s	Початок: {start} с, кінець: {end} с
+	Timing bar {n}	Смуга часу {n}
+	Until Next Click	До наступного клацання
+	■ Stop	■ Зупинити
+	▶ Play All	▶ Відтворити все
+	▶ Play From	▶ Відтворити звідси

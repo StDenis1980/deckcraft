@@ -821,3 +821,20 @@
 	Diagram text	Diagramos tekstas
 	Tinta\nlook	Tinta\nišvaizda
 	File name	Failo pavadinimas
+	Bounce end	Atšokimas pabaigoje
+	Rewind when done playing	Po atkūrimo grąžinti į pradžią
+	Seconds	Sekundės
+	Shape {n}	Figūra {n}
+	Smooth end	Sklandi pabaiga
+	Smooth start	Sklandi pradžia
+	Start After Previous	Pradėti po ankstesnio
+	Start On Click	Pradėti spustelėjus
+	Start With Previous	Pradėti kartu su ankstesniu
+	Start: {start}s, End: {end}s	Pradžia: {start} s, pabaiga: {end} s
+	Timing bar {n}	Laiko juosta {n}
+	Until Next Click	Iki kito spustelėjimo
+	■ Stop	■ Sustabdyti
+	▲ Move Earlier	▲ Perkelti anksčiau
+	▶ Play All	▶ Atkurti viską
+	▶ Play From	▶ Atkurti nuo čia
+	▼ Move Later	▼ Perkelti vėliau

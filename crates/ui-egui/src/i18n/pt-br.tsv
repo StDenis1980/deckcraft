@@ -817,3 +817,20 @@
 	Diagram text	Texto do diagrama
 	Tinta\nlook	Aparência\nTinta
 	File name	Nome do arquivo
+	Bounce end	Salto no final
+	Rewind when done playing	Retroceder após a reprodução
+	Seconds	Segundos
+	Shape {n}	Forma {n}
+	Smooth end	Final suave
+	Smooth start	Início suave
+	Start After Previous	Iniciar após a anterior
+	Start On Click	Iniciar ao clicar
+	Start With Previous	Iniciar com a anterior
+	Start: {start}s, End: {end}s	Início: {start} s, fim: {end} s
+	Timing bar {n}	Barra de tempo {n}
+	Until Next Click	Até o próximo clique
+	■ Stop	■ Parar
+	▲ Move Earlier	▲ Mover para antes
+	▶ Play All	▶ Reproduzir tudo
+	▶ Play From	▶ Reproduzir a partir daqui
+	▼ Move Later	▼ Mover para depois

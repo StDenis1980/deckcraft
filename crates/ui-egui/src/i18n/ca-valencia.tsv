@@ -821,3 +821,20 @@
 	Diagram text	Text del diagrama
 	Tinta\nlook	Aspecte\nTinta
 	File name	Nom del fitxer
+	Bounce end	Rebot al final
+	Rewind when done playing	Rebobina en acabar de reproduir
+	Seconds	Segons
+	Shape {n}	Forma {n}
+	Smooth end	Final suau
+	Smooth start	Inici suau
+	Start After Previous	Inicia després de l’anterior
+	Start On Click	Inicia en fer clic
+	Start With Previous	Inicia amb l’anterior
+	Start: {start}s, End: {end}s	Inici: {start} s, final: {end} s
+	Timing bar {n}	Barra de temps {n}
+	Until Next Click	Fins al clic següent
+	■ Stop	■ Atura
+	▲ Move Earlier	▲ Mou abans
+	▶ Play All	▶ Reproduïx-ho tot
+	▶ Play From	▶ Reproduïx des d’ací
+	▼ Move Later	▼ Mou després

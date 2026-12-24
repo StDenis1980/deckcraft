@@ -75,7 +75,7 @@ pub(super) fn animation(app: &mut SlideApp, ui: &mut Ui) {
                 .find(|s| s.id == a.shape)
                 .map(|s| s.name.clone())
                 .filter(|name| !name.is_empty())
-                .unwrap_or_else(|| format!("Shape {}", a.shape))
+                .unwrap_or_else(|| crate::i18n::tf("Shape {n}", &[("n", &a.shape.to_string())]))
         })
         .collect();
     // Click numbers count only OnClick; timing labels count every effect.
@@ -98,7 +98,7 @@ pub(super) fn animation(app: &mut SlideApp, ui: &mut Ui) {
         (false, Some(_)) => "▶ Play From",
         (false, None) => "▶ Play All",
     };
-    if Button::new(label).show(ui).clicked() {
+    if Button::new(crate::i18n::t(label)).show(ui).clicked() {
         let params = match (playing, from) {
             (false, Some(i)) => json!({"on": true, "from": i}),
             _ => json!({"on": !playing}),
@@ -140,7 +140,7 @@ pub(super) fn animation(app: &mut SlideApp, ui: &mut Ui) {
                 let axis = RangeSlider::new(Bind::given((Mixed::Same(0.0), Mixed::Same(f64::from(seconds)))), range.clone())
                     .form(RangeSliderForm::Axis)
                     .marks_labelled((0..=seconds).step_by(every as usize).map(|s| (f64::from(s), format!("{s}s"))))
-                    .label("Seconds");
+                    .label(crate::i18n::t("Seconds"));
                 return row.node(false).cell_field(TIMING, axis, |_| {});
             }
             let a = &anims[i];
@@ -158,8 +158,11 @@ pub(super) fn animation(app: &mut SlideApp, ui: &mut Ui) {
                     .step(f64::from(animtimeline::SNAP_MS) / 1000.0)
                     .min_span(f64::from(animtimeline::MIN_DURATION_MS) / 1000.0)
                     .series(series)
-                    .readout(format!("Start: {:.2}s, End: {:.2}s", b.start, b.start + b.span))
-                    .label(format!("Timing bar {}", i + 1));
+                    .readout(crate::i18n::tf(
+                        "Start: {start}s, End: {end}s",
+                        &[("start", &format!("{:.2}", b.start)), ("end", &format!("{:.2}", b.start + b.span))],
+                    ))
+                    .label(crate::i18n::tf("Timing bar {n}", &[("n", &(i + 1).to_string())]));
                 let commits = &commits;
                 row = row.cell_field(TIMING, slider, move |out| {
                     if let Some((Mixed::Same(start), Mixed::Same(end))) = out.events.committed() {
@@ -211,7 +214,7 @@ pub(super) fn animation(app: &mut SlideApp, ui: &mut Ui) {
         Menu::context("Animation", &out.response).show(ui, |ui, _| {
             for (label, start) in [("Start On Click", "onClick"), ("Start With Previous", "withPrevious"), ("Start After Previous", "afterPrevious")]
             {
-                if MenuItem::new(label).show(ui).ran {
+                if MenuItem::new(crate::i18n::t(label)).show(ui).ran {
                     run(app, "animation.timing", json!({"index": i, "start": start}));
                 }
             }

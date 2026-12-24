@@ -822,3 +822,20 @@
 	Diagram text	Tekst diagramu
 	Tinta\nlook	Wygląd\nTinta
 	File name	Nazwa pliku
+	Bounce end	Odbicie na końcu
+	Rewind when done playing	Przewiń do początku po odtworzeniu
+	Seconds	Sekundy
+	Shape {n}	Kształt {n}
+	Smooth end	Płynne zakończenie
+	Smooth start	Płynny początek
+	Start After Previous	Uruchom po poprzedniej
+	Start On Click	Uruchom po kliknięciu
+	Start With Previous	Uruchom z poprzednią
+	Start: {start}s, End: {end}s	Początek: {start} s, koniec: {end} s
+	Timing bar {n}	Pasek czasu {n}
+	Until Next Click	Do następnego kliknięcia
+	■ Stop	■ Zatrzymaj
+	▲ Move Earlier	▲ Przenieś wcześniej
+	▶ Play All	▶ Odtwórz wszystko
+	▶ Play From	▶ Odtwórz od tego miejsca
+	▼ Move Later	▼ Przenieś później

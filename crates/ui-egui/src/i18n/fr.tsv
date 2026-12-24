@@ -822,3 +822,20 @@
 	Diagram text	Texte du diagramme
 	Tinta\nlook	Apparence\nTinta
 	File name	Nom du fichier
+	Bounce end	Rebond à la fin
+	Rewind when done playing	Rembobiner à la fin de la lecture
+	Seconds	Secondes
+	Shape {n}	Forme {n}
+	Smooth end	Fin progressive
+	Smooth start	Début progressif
+	Start After Previous	Démarrer après la précédente
+	Start On Click	Démarrer au clic
+	Start With Previous	Démarrer avec la précédente
+	Start: {start}s, End: {end}s	Début : {start} s, fin : {end} s
+	Timing bar {n}	Barre de temps {n}
+	Until Next Click	Jusqu’au prochain clic
+	■ Stop	■ Arrêter
+	▲ Move Earlier	▲ Déplacer avant
+	▶ Play All	▶ Tout lire
+	▶ Play From	▶ Lire à partir d’ici
+	▼ Move Later	▼ Déplacer après
