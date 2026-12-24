@@ -152,6 +152,37 @@ pub(crate) mod rename_shape {
     }
 }
 
+/// The chart text form: the title or an axis title of the chart carried by the answer.
+pub(crate) mod chart_text {
+    use super::{Context, DialogFields, DialogHost, FieldValue, HostedParamDialog, Param, ParamKind, ParamResult, SlideApp, Value, form, json};
+
+    /// Opens a text editor carrying the chart's shape id and the `chart.options` key it sets
+    /// (`title`, `axisTitleX` or `axisTitleY`).
+    pub(crate) fn open(_: &SlideApp, ctx: &Context, params: &Value) -> HostedParamDialog {
+        let mut fields = DialogFields::from_pairs([("text", params.get("text").and_then(Value::as_str).unwrap_or_default())]);
+        fields.set("id", FieldValue::Json(params.get("id").cloned().unwrap_or_default()));
+        fields.set("key", FieldValue::Json(params.get("key").cloned().unwrap_or_default()));
+        let rows = vec![
+            Param::new("text", tl!("Text:"), ParamKind::text("")),
+            Param::new("id", "id", ParamKind::int(Some(0), None, 0)).shown(false),
+            Param::new("key", "key", ParamKind::text("")).shown(false),
+        ];
+        form(ctx, "chartText", "Chart Text", fields, rows, "OK")
+    }
+
+    /// Sets the text; an empty one removes the title.
+    pub(crate) fn finish(app: &mut SlideApp, result: &ParamResult, _: &mut DialogHost) -> Result<(), String> {
+        let fields = &result.fields;
+        let key = match fields.text("key").map(String::from) {
+            Some(k) if ["title", "axisTitleX", "axisTitleY"].contains(&k.as_str()) => k,
+            _ => return Err("not a chart text".into()),
+        };
+        let text = fields.text("text").unwrap_or_default();
+        let value = if text.trim().is_empty() { Value::Null } else { json!(text) };
+        app.run("chart.options", json!({"id": fields.get("id"), (key): value})).map(|_| ())
+    }
+}
+
 /// The layout rename form.
 pub(crate) mod rename_layout {
     use super::{Context, DialogHost, HostedParamDialog, ParamResult, SlideApp, Value, finish_rename, rename};

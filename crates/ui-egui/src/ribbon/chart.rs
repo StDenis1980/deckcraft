@@ -41,7 +41,7 @@ pub(crate) fn chart_design(app: &mut SlideApp, row: &mut RibbonRow<'_>) {
             }
         });
         if let Some((id, chart)) = chart {
-            elements_menu(ui, id.0, &chart);
+            elements_menu(app, ui, id.0, &chart);
         }
         Button::command(CommandRef::with_params("app.dialog", json!({"id": "chartData"})))
             .icon(Icon::EditData.id())
@@ -55,13 +55,13 @@ pub(crate) fn chart_design(app: &mut SlideApp, row: &mut RibbonRow<'_>) {
 /// The Add Chart Element menu: what the chart shows (title, axis titles, legend, data labels,
 /// gridlines), each a `chart.options` call. A ticked row hides its element; an unticked one adds it
 /// with a placeholder text that `chart.options` can replace.
-fn elements_menu(ui: &mut egui::Ui, id: u32, chart: &deckcraft_model::Chart) {
+fn elements_menu(app: &mut SlideApp, ui: &mut egui::Ui, id: u32, chart: &deckcraft_model::Chart) {
     let opener = Button::new(tl!("Chart Elements"))
         .icon(Icon::ChangeChartType.id())
         .arrangement(Arrangement::Stacked)
         .trailing_icon(DisclosureGlyph::menu_button())
         .show(ui);
-    Menu::new(tl!("Chart Elements")).opened_by(&opener.response, Trigger::Click).show(ui, |ui, _| {
+    Menu::new(tl!("Chart Elements")).opened_by(&opener.response, Trigger::Click).show(ui, |ui, cx| {
         let item = |ui: &mut egui::Ui, label: &'static str, on: bool, params: serde_json::Value| {
             let mut params = params;
             params["id"] = json!(id);
@@ -72,6 +72,16 @@ fn elements_menu(ui: &mut egui::Ui, id: u32, chart: &deckcraft_model::Chart) {
             [(tl!("Category Axis Title"), &chart.axis_titles.0, "axisTitleX"), (tl!("Value Axis Title"), &chart.axis_titles.1, "axisTitleY")]
         {
             item(ui, label, on.is_some(), json!({(key): if on.is_some() { None } else { Some(tl!("Axis Title")) }}));
+        }
+        for (label, key, text) in [
+            (tl!("Edit Chart Title…"), "title", chart.title.as_deref()),
+            (tl!("Edit Category Axis Title…"), "axisTitleX", chart.axis_titles.0.as_deref()),
+            (tl!("Edit Value Axis Title…"), "axisTitleY", chart.axis_titles.1.as_deref()),
+        ] {
+            if MenuItem::new(label).enabled(text.is_some()).show(ui).ran {
+                app.open_dialog("chartText", json!({"id": id, "key": key, "text": text.unwrap_or_default()}));
+                cx.request_close();
+            }
         }
         Divider::horizontal().show(ui);
         for (label, value) in [

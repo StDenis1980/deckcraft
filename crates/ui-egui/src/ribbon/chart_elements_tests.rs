@@ -62,3 +62,40 @@ fn the_menu_adds_and_removes_elements_and_ticks_what_is_shown() {
     pick(&mut h, "Legend: None");
     assert_eq!(chart(&h).legend, None);
 }
+
+#[test]
+fn an_axis_title_is_edited_in_a_dialog_and_an_empty_one_removes_it() {
+    use egui::accesskit::Role;
+    let mut h = harness();
+    assert!(h.query_by_label("Edit Value Axis Title…").is_none(), "closed menu");
+    h.get_by_label("Chart Elements").click();
+    h.run_steps(2);
+    assert!(h.get_by_label("Edit Value Axis Title…").accesskit_node().is_disabled(), "no title yet, nothing to edit");
+    h.get_by_label("Value Axis Title").click();
+    h.run_steps(3);
+    h.get_by_label("Chart Elements").click();
+    h.run_steps(2);
+    h.get_by_label("Edit Value Axis Title…").click();
+    h.run_steps(4);
+    let ctx = h.ctx.clone();
+    crate::dialogs::control(h.state_mut(), &ctx, "ui.dialog.set", &json!({"dialog": "top", "fields": [{"field": "text", "value": "Revenue"}]}))
+        .unwrap()
+        .unwrap();
+    h.run_steps(2);
+    h.get_by_role(Role::Dialog).get_by_role_and_label(Role::Button, "OK").click();
+    h.run_steps(4);
+    assert_eq!(chart(&h).axis_titles.1.as_deref(), Some("Revenue"));
+
+    // An empty text removes the title.
+    h.get_by_label("Chart Elements").click();
+    h.run_steps(2);
+    h.get_by_label("Edit Value Axis Title…").click();
+    h.run_steps(4);
+    crate::dialogs::control(h.state_mut(), &ctx, "ui.dialog.set", &json!({"dialog": "top", "fields": [{"field": "text", "value": ""}]}))
+        .unwrap()
+        .unwrap();
+    h.run_steps(2);
+    h.get_by_role(Role::Dialog).get_by_role_and_label(Role::Button, "OK").click();
+    h.run_steps(4);
+    assert_eq!(chart(&h).axis_titles.1, None);
+}
