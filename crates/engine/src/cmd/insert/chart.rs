@@ -222,6 +222,84 @@ pub(super) fn chart_options(s: &mut Session, p: &Value) -> Result<Value> {
             c.palette = v.to_string();
         }
         c.raw = None;
-        Ok(())
+        apply_axis_options(c, p)
     })
+}
+
+/// A number-or-null parameter: `None` when absent, `Some(None)` for null, an error for anything
+/// else that is not a finite number.
+fn opt_number(p: &Value, key: &str) -> Result<Option<Option<f64>>> {
+    match p.get(key) {
+        None => Ok(None),
+        Some(Value::Null) => Ok(Some(None)),
+        Some(v) => v
+            .as_f64()
+            .filter(|x| x.is_finite())
+            .map(|x| Some(Some(x)))
+            .ok_or_else(|| bad("chart.options", format!("`{key}` must be a number or null"))),
+    }
+}
+
+/// A percentage parameter inside `lo..=hi`, as the fraction the model stores.
+fn percent_param(p: &Value, key: &str, lo: f64, hi: f64) -> Result<Option<f64>> {
+    match opt_number(p, key)? {
+        None => Ok(None),
+        Some(Some(x)) if (lo..=hi).contains(&x) => Ok(Some(x / 100.0)),
+        _ => Err(bad("chart.options", format!("`{key}` must be a number from {lo} to {hi}"))),
+    }
+}
+
+/// The axis, gap and legend-overlay options: axis titles, the value axis' bounds, log
+/// scale and number format, minor gridlines, reversed categories, bar gap and overlap,
+/// the doughnut hole. Every value is checked before any is applied, so a refused one changes nothing.
+fn apply_axis_options(c: &mut Chart, p: &Value) -> Result<()> {
+    let (y_min, y_max) = (opt_number(p, "yMin")?, opt_number(p, "yMax")?);
+    let log = opt_number(p, "yLog")?;
+    if log.flatten().is_some_and(|b| !(2.0..=1000.0).contains(&b)) {
+        return Err(bad("chart.options", "`yLog` must be a base from 2 to 1000, or null"));
+    }
+    if let (Some(lo), Some(hi)) = (y_min.flatten().or(c.y_min), y_max.flatten().or(c.y_max))
+        && lo >= hi
+    {
+        return Err(bad("chart.options", "`yMin` must be below `yMax`"));
+    }
+    let (gap, overlap, hole) =
+        (percent_param(p, "gapWidth", 0.0, 500.0)?, percent_param(p, "overlap", -100.0, 100.0)?, percent_param(p, "holeSize", 10.0, 90.0)?);
+    for (key, slot) in [("axisTitleX", 0), ("axisTitleY", 1)] {
+        if let Some(v) = p.get(key) {
+            let text = v.as_str().filter(|t| !t.is_empty()).map(String::from);
+            if slot == 0 { c.axis_titles.0 = text } else { c.axis_titles.1 = text }
+        }
+    }
+    if let Some(v) = y_min {
+        c.y_min = v
+    }
+    if let Some(v) = y_max {
+        c.y_max = v
+    }
+    if let Some(v) = log {
+        c.y_log_base = v
+    }
+    if let Some(v) = p.get("yFormat") {
+        c.y_format = v.as_str().filter(|t| !t.is_empty()).map(String::from);
+    }
+    if let Some(v) = bool_param(p, "minorGridlines") {
+        c.minor_gridlines = v
+    }
+    if let Some(v) = bool_param(p, "catReversed") {
+        c.cat_reversed = v
+    }
+    if let Some(v) = bool_param(p, "legendOverlay") {
+        c.legend_overlay = v
+    }
+    if let Some(v) = gap {
+        c.gap_width = v
+    }
+    if let Some(v) = overlap {
+        c.overlap = v
+    }
+    if let Some(v) = hole {
+        c.hole_size = v
+    }
+    Ok(())
 }

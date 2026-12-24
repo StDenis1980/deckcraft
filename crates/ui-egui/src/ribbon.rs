@@ -263,6 +263,8 @@ mod master_layout_tests;
 
 #[cfg(test)]
 mod align_tests;
+#[cfg(test)]
+mod chart_elements_tests;
 
 #[cfg(test)]
 mod drawtable_tests;

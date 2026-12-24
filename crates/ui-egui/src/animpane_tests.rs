@@ -276,3 +276,19 @@ fn the_pane_changes_the_picked_effect_and_keeps_its_timing() {
     let duration = |h: &Harness<'_, SlideApp>| h.state().session.active().unwrap().current_slide().unwrap().animations[1].duration_ms;
     assert_eq!(duration(&h), 2000, "duration stays");
 }
+
+#[test]
+fn the_after_animation_choice_sets_the_picked_effect_and_warns_that_pptx_does_not_keep_it() {
+    use egui::accesskit::Role;
+    let mut h = harness();
+    let after = |h: &Harness<'_, SlideApp>| {
+        h.state().session.active().unwrap().current_slide().unwrap().animations.iter().map(|a| a.after.clone()).collect::<Vec<_>>()
+    };
+    assert!(h.query_by_label_contains(".pptx").is_none(), "nothing to warn about while no after-animation is set");
+    h.get_by_role_and_label(Role::ComboBox, "After Animation").click();
+    h.run_steps(3);
+    h.get_by_label("Hide After Animation").click();
+    h.run_steps(3);
+    assert_eq!(after(&h), [None, Some("hide".to_owned())], "only the picked effect changed");
+    assert!(h.query_by_label_contains(".pptx").is_some(), "the .pptx limit is shown while it is set");
+}
