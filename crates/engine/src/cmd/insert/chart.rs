@@ -249,14 +249,17 @@ fn percent_param(p: &Value, key: &str, lo: f64, hi: f64) -> Result<Option<f64>> 
     }
 }
 
-/// The axis, gap and legend-overlay options: axis titles, the value axis' bounds, log
-/// scale and number format, minor gridlines, reversed categories, bar gap and overlap,
+/// The axis, gap and legend-overlay options: axis titles, the value axis' bounds, major unit, log
+/// scale, number format and visibility, minor gridlines, reversed categories, bar gap and overlap,
 /// the doughnut hole. Every value is checked before any is applied, so a refused one changes nothing.
 fn apply_axis_options(c: &mut Chart, p: &Value) -> Result<()> {
-    let (y_min, y_max) = (opt_number(p, "yMin")?, opt_number(p, "yMax")?);
+    let (y_min, y_max, y_major) = (opt_number(p, "yMin")?, opt_number(p, "yMax")?, opt_number(p, "yMajor")?);
     let log = opt_number(p, "yLog")?;
     if log.flatten().is_some_and(|b| !(2.0..=1000.0).contains(&b)) {
         return Err(bad("chart.options", "`yLog` must be a base from 2 to 1000, or null"));
+    }
+    if y_major.flatten().is_some_and(|m| m <= 0.0) {
+        return Err(bad("chart.options", "`yMajor` must be greater than 0, or null"));
     }
     if let (Some(lo), Some(hi)) = (y_min.flatten().or(c.y_min), y_max.flatten().or(c.y_max))
         && lo >= hi
@@ -276,6 +279,12 @@ fn apply_axis_options(c: &mut Chart, p: &Value) -> Result<()> {
     }
     if let Some(v) = y_max {
         c.y_max = v
+    }
+    if let Some(v) = y_major {
+        c.y_major = v
+    }
+    if let Some(v) = bool_param(p, "yHidden") {
+        c.y_hidden = v
     }
     if let Some(v) = log {
         c.y_log_base = v
