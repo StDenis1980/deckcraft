@@ -16,32 +16,22 @@ tests (calibration in [target-app-parity.md](target-app-parity.md#calibration-ho
 When a gap closes, delete its entry, update the parity doc it points to, and add a line to the
 revision history.
 
-## Ranked: the top 15
+## Ranked: the open gaps
 
 | # | Gap | Category | Beta | Hours | Doc |
 |---|---|---|:-:|---|---|
 | 1 | PPTX corpus is only decks we author (no PowerPoint reference renders) | File format | B | 20–35 | [file-format-parity.md](file-format-parity.md) |
-| 2 | Data loss and crashes on common paths (#60, #40, #59) | Stability | B | 6–12 | this file |
+| 2 | Startup crashes on some Windows GPUs (#40, #59) | Stability | B | 4–8 | this file |
 | 3 | PPTX round trip drops media playback options (#74) | File format | B | 2–4 | [file-format-parity.md](file-format-parity.md) |
-| 4 | SVG pictures don't render (EMF/WMF do) | File format | B | 4–8 | [file-format-parity.md](file-format-parity.md) |
-| 5 | Localization: English, German, French and Spanish only | Localization | B (2 more languages) | 40–71 | [localization-parity.md](localization-parity.md) |
-| 6 | No printing | Feature | B | 5–8 | [file-format-parity.md](file-format-parity.md) |
-| 7 | Fonts: only Regular, Bold and Italic faces (#69) | Feature | B | 3–5 | [ui-parity.md](ui-parity.md) |
-| 8 | Image paste fails on Windows (#1414); Linux not re-checked | Feature | B | 2–4 | [ui-parity.md](ui-parity.md) |
-| 9 | Presenter view isn't placed on the second display | Hardware | B | 3–5 | [slideshow-parity.md](slideshow-parity.md) |
-| 10 | Animation Pane: 64 of ~190 effects, effect options (timeline and Play From done) | Feature | B (pane) | 7–13 | [animation-parity.md](animation-parity.md) |
-| 11 | Charts: data grid editing, elements, `chartex` types | Feature | B (data, elements) | 12–20 | [parity-checklist.md](parity-checklist.md) |
-| 12 | Format Shape pane thinner than PowerPoint's | UI/UX | B | 6–10 | [ui-parity.md](ui-parity.md) |
-| 13 | No native macOS menu bar | UI/UX | B | 3–5 | [ui-parity.md](ui-parity.md) |
-| 14 | PDF export rasterizes slide artwork | File format | B | 5–8 | [file-format-parity.md](file-format-parity.md) |
-| 15 | Slides rasterize on the CPU; no performance baseline | Performance / hardware | | 15–30 | [hardware-parity.md](hardware-parity.md) |
+| 4 | Localization: still short of the beta languages (Simplified Chinese, Japanese) | Localization | B (2 more languages) | 10–17 | [localization-parity.md](localization-parity.md) |
+| 5 | Fonts: only Regular, Bold and Italic faces (#69) | Feature | B | 3–5 | [ui-parity.md](ui-parity.md) |
+| 6 | Animation Pane: 64 of ~190 effects, effect options (timeline, Play From and the settings of a picked effect are done) | Feature | B (pane) | 7–13 | [animation-parity.md](animation-parity.md) |
+| 7 | Charts: elements and `chartex` types (data grid editing, paste and the scatter X column are done) | Feature | B (elements) | 12–20 | [parity-checklist.md](parity-checklist.md) |
+| 8 | Format Shape pane thinner than PowerPoint's (text direction, picture crop and Locked are done) | UI/UX | B | 6–10 | [ui-parity.md](ui-parity.md) |
+| 9 | PDF export still rasterizes gradients, effects, tables, charts and SVG or metafile pictures (text, plain shapes and plain pictures are vector) | File format | B | 5–8 | [file-format-parity.md](file-format-parity.md) |
+| 10 | Slides rasterize on the CPU; baseline measured on one machine, not compared | Performance / hardware | | 15–30 | [hardware-parity.md](hardware-parity.md) |
 
 ## Stability
-
-### Close discards an edited presentation without asking (#60)
-- **Evidence:** issue #60 is open; quitting prompts, `file.close` doesn't. PR #75 was closed without merging.
-- **Impact:** silent data loss on a common path. The worst kind of bug for a presentation app.
-- **Estimate:** 0.5–1 h (a new prompt and its tests, since #75 was not merged). **Beta blocker.**
 
 ### Startup crashes on some Windows GPUs (#40, #59)
 - **Evidence:** #59 (Intel UHD, access violation in `igvk64.dll` during Vulkan enumeration), #40
@@ -103,15 +93,6 @@ Detail in [file-format-parity.md](file-format-parity.md).
 - **Impact:** a deck opened and saved silently loses show behaviour.
 - **Estimate:** 2–4 h. **Beta blocker.**
 
-### SVG pictures don't render
-- **Evidence:** `crates/render/src/images.rs` decodes through `image` 0.25 (PNG, JPEG, WebP, GIF,
-  TIFF, BMP), and EMF/WMF through `deckcraft-metafile` (ported from WordCraft: paths, fills, pens,
-  pattern and hatch brushes, bitmaps and text; rectangle clip regions are applied, EMF+ only
-  pictures play their EMF+ records).
-  Nothing reads SVG; PowerPoint's Insert Icons stores SVG with a PNG fallback.
-- **Impact:** SVG icons show only their raster fallback, and SVG files can't be inserted.
-- **Estimate:** 4–8 h (an SVG renderer through `resvg`-style crates).
-
 ### Macro-enabled variants aren't recognized
 - **Evidence:** `.pptx`, `.potx` and `.ppsx` open and save with their own main content types
   (`crates/pptx/src/lib.rs` `export_as`); `.pptm`/`.potm`/`.ppsm` aren't recognized.
@@ -136,16 +117,10 @@ Detail in [file-format-parity.md](file-format-parity.md).
 - **Impact:** LibreOffice users and public-sector exchange.
 - **Estimate:** 12–20 h (read and write the common subset).
 
-### PDF export rasterizes slide artwork
-- **Evidence:** `crates/pdf` places each slide as an image under a selectable text layer, links and
-  bookmarks.
-- **Impact:** large PDFs; blurry when zoomed or printed.
-- **Estimate:** 5–8 h (vector paths, fills and text through the PDF writer). **Beta blocker.**
-
-### No printing
-- **Evidence:** checklist row "Print" is missing; PR #66 (browser print) is open.
-- **Impact:** handouts and speaker notes are printed in many workplaces.
-- **Estimate:** 5–8 h (print through the PDF path and each OS's print dialog). **Beta blocker.**
+### PDF export still rasterizes part of the slide
+- **Evidence:** `crates/pdf` draws a slide as a backdrop image and a content image with vector layers over them: text (glyph outlines, selectable), plain shapes (solid fill, solid single line, no effects; `PdfOptions.vector_shapes`) and plain pictures (embedded as images, a JPEG as it is without its Exif; `PdfOptions.vector_text`). Anything with a gradient, an effect, a dashed line, an arrowhead, a camera, an SVG or metafile picture, a bordered or adjusted picture, a table or a chart stays in the raster, as does any item a later raster shape overlaps. Not checked on real decks; the sample deck's PDF matches its raster render to 1.5–3.9 of 255 per channel (anti-aliasing).
+- **Impact:** large PDFs and blur when zoomed for decks with those items; a 30-slide photo deck exported at 200 dpi was 91 MB for a 39 MB presentation before JPEGs went in as they are.
+- **Estimate:** 5–8 h (gradients, tables and charts through the PDF writer). **Beta blocker.**
 
 ### No video export; the animated GIF has no transitions or builds
 - **Evidence:** checklist row "Export video (MP4) / animated GIF" is partial: `file.export` writes
@@ -166,11 +141,6 @@ Detail in [file-format-parity.md](file-format-parity.md).
 - **Evidence:** #69; the font database maps a family to four faces.
 - **Impact:** Light, Medium and Semibold headings (common in modern templates) render wrong.
 - **Estimate:** 3–5 h. **Beta blocker.**
-
-### Image paste fails on Windows (#1414)
-- **Evidence:** #53 is closed (PR #88 pastes an image-only clipboard as a picture); #1414 (Ctrl+V fails to paste external images on Windows) is open. From the egui 0.37 migration (#1350, v0.11.1) to 0.15.0 the desktop build left out eframe's `clipboard` feature, so egui simulated a clipboard inside the app and Ctrl+V never read the system clipboard on any platform. Fixed 2026-11-01, as is a browser's Copy Image on Linux, which pasted its link because Ctrl+V preferred any text over the picture. #1414 may have either cause: re-test on Windows.
-- **Impact:** copy-paste of screenshots is a core workflow.
-- **Estimate:** 2–4 h. **Beta blocker.**
 
 ### Charts: data grid, elements and the newer chart types
 - **Evidence:** checklist rows "Edit chart data" (P0, partial), "Chart elements" (partial), "Other
@@ -212,7 +182,7 @@ Detail in [file-format-parity.md](file-format-parity.md).
 ### Animation Pane, effect count and preview
 Animations ▸ Preview and the pane's Play All play the current slide's animations on the editor
 canvas (Escape or a click stops them); with an effect selected the pane's button reads Play From
-and starts at that effect. The pane has an advanced timeline with draggable bars
+and starts at that effect; its Type and Effect selects change a picked effect (`animation.change`). The pane has an advanced timeline with draggable bars
 (`crates/ui-egui/src/panels/animtimeline.rs`). Still open: most of the effect gallery. Detail in
 [animation-parity.md](animation-parity.md). 7–13 h; the pane is a
 **beta blocker**.
@@ -302,7 +272,6 @@ agile encryption), ink to text and math beyond Ink to Shape (6–10 h), 3-D mode
 
 Detail in [ui-parity.md](ui-parity.md).
 
-- **No native macOS menu bar.** 3–5 h. **Beta blocker.**
 - **Format Shape pane thinner than PowerPoint's** (Fill/Line/Effects/Size/Text Box pages, picture
   and texture options, 3-D). 6–10 h. **Beta blocker.**
 - **File tab depth** (#76 landed the Backstage): no online templates, cloud places, printer
@@ -322,8 +291,6 @@ Detail in [ui-parity.md](ui-parity.md).
 
 Detail in [hardware-parity.md](hardware-parity.md).
 
-- **Presenter view isn't placed on the second display**; the show doesn't pick the projector. 3–5 h.
-  **Beta blocker.**
 - **CPU slide rasterization** (`vello_cpu`); PowerPoint renders on the GPU. 12–20 h (vello hybrid
   or wgpu path).
 - **Software-only video decode**; PowerPoint uses VideoToolbox/Media Foundation. 8–14 h (copy
@@ -338,10 +305,10 @@ Detail in [hardware-parity.md](hardware-parity.md).
 
 Detail in [localization-parity.md](localization-parity.md).
 
-- **English, German, French and Spanish only** (#15, #30; Ukrainian PR #34 open). The interface
-  reads the shared craft-i18n catalogs and follows the system language; German covers the ribbon,
-  menus, palette, status bar, File tab, dialogs and panes, French (#1492) much of the same, not yet
-  native-reviewed, and Spanish (#2607) about as much, with its DeckCraft rows (not the shared rows) native-reviewed.
+- **Fifteen interface languages, mostly AI-made and not native-reviewed.** The interface reads the
+  shared craft-i18n catalogs and follows the system language: Catalan, Valencian, Czech, German,
+  Spanish, Basque, French, Galician, Italian, Lithuanian, Polish, Portuguese (Portugal and Brazil),
+  Romanian and Ukrainian ship besides English; only Spanish's DeckCraft rows are native-reviewed.
   PowerPoint for Mac ships 26 languages: 3–16 h per language plus native review. Beta needs at
   least Simplified Chinese and Japanese as well (~10–17 h: 6–10 and 4–7).
 - **Hangul in the interface needs an installed Korean font** (#101). craft-fonts has no Korean face
@@ -356,7 +323,9 @@ Detail in [localization-parity.md](localization-parity.md).
 - **Baseline measured, not compared.** `cargo xtask bench` (and `deckcraft-cli bench FILE`) times
   open, per-slide render, save, PPTX round trip and PDF export, and peak memory, against a saved
   baseline; show frame rate isn't measured and there are no PowerPoint numbers to set beside it.
-  2–4 h.
+  A first run of the release CLI on one machine is in [hardware-parity.md](hardware-parity.md)
+  (2026-12-22): about 0.1 s a slide at 1080p for the sample deck, and about 10 s and 1.2 GB for a
+  PDF of 30 large photos. 2–4 h for the show frame rate and a comparison.
 
 ## Ecosystem
 
@@ -377,6 +346,7 @@ Detail in [localization-parity.md](localization-parity.md).
 
 | Date | Change | Summary |
 |---|---|---|
+| 2026-12-23 | minor | Removed the gaps that closed since the last list: the Close prompt (#60), SVG pictures, printing, image paste on Windows (#1414), the presenter view on the second display and the macOS menu bar; narrowed PDF export, charts, Animation Pane, Format Shape and localization to what is still open; first performance numbers |
 | 2026-12-06 | minor | Spanish interface (#2607); localization gap narrowed to two more beta languages |
 | 2026-11-13 | minor | French interface (#1492); localization gap narrowed to three more beta languages |
 | 2026-10-26 | trivial | The engine and UI soaks fail if resident memory grows by more than 256 MiB after warm-up (through `memory-stats`: Linux, Windows and macOS; only Linux runs in CI) |
