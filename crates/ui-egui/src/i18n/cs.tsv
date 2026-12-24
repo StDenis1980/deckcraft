@@ -821,3 +821,20 @@
 	Diagram text	Text diagramu
 	Tinta\nlook	Vzhled\nTinta
 	File name	Název souboru
+	Bounce end	Odraz na konci
+	Rewind when done playing	Po přehrání vrátit na začátek
+	Seconds	Sekundy
+	Shape {n}	Tvar {n}
+	Smooth end	Plynulý konec
+	Smooth start	Plynulý začátek
+	Start After Previous	Spustit po předchozí
+	Start On Click	Spustit kliknutím
+	Start With Previous	Spustit s předchozí
+	Start: {start}s, End: {end}s	Začátek: {start} s, konec: {end} s
+	Timing bar {n}	Časový pruh {n}
+	Until Next Click	Do dalšího kliknutí
+	■ Stop	■ Zastavit
+	▲ Move Earlier	▲ Posunout dříve
+	▶ Play All	▶ Přehrát vše
+	▶ Play From	▶ Přehrát odtud
+	▼ Move Later	▼ Posunout později

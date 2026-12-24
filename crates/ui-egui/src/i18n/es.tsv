@@ -1331,3 +1331,20 @@ animation	Stop	Detener
 	Edit Value Axis Title…	Editar título del eje de valores…
 	Chart Text	Texto del gráfico
 	Text:	Texto:
+	Bounce end	Rebote al final
+	Rewind when done playing	Rebobinar al terminar de reproducir
+	Seconds	Segundos
+	Shape {n}	Forma {n}
+	Smooth end	Final suave
+	Smooth start	Inicio suave
+	Start After Previous	Iniciar después de la anterior
+	Start On Click	Iniciar al hacer clic
+	Start With Previous	Iniciar con la anterior
+	Start: {start}s, End: {end}s	Inicio: {start} s, fin: {end} s
+	Timing bar {n}	Barra de tiempo {n}
+	Until Next Click	Hasta el siguiente clic
+	■ Stop	■ Detener
+	▲ Move Earlier	▲ Mover antes
+	▶ Play All	▶ Reproducir todo
+	▶ Play From	▶ Reproducir desde aquí
+	▼ Move Later	▼ Mover después

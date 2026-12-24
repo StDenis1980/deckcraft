@@ -822,3 +822,20 @@
 	Diagram text	Diagrammtext
 	Tinta\nlook	Tinta-\nDesign
 	File name	Dateiname
+	Bounce end	Abprallen am Ende
+	Rewind when done playing	Nach der Wiedergabe zurückspulen
+	Seconds	Sekunden
+	Shape {n}	Form {n}
+	Smooth end	Weiches Ende
+	Smooth start	Weicher Start
+	Start After Previous	Nach vorheriger starten
+	Start On Click	Bei Klick starten
+	Start With Previous	Mit vorheriger starten
+	Start: {start}s, End: {end}s	Start: {start} s, Ende: {end} s
+	Timing bar {n}	Zeitbalken {n}
+	Until Next Click	Bis zum nächsten Klick
+	■ Stop	■ Stopp
+	▲ Move Earlier	▲ Früher verschieben
+	▶ Play All	▶ Alle abspielen
+	▶ Play From	▶ Ab hier abspielen
+	▼ Move Later	▼ Später verschieben

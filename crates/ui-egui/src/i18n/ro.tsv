@@ -821,3 +821,20 @@
 	Diagram text	Textul diagramei
 	Tinta\nlook	Aspect\nTinta
 	File name	Nume fișier
+	Bounce end	Revenire la sfârșit
+	Rewind when done playing	Derulează înapoi după redare
+	Seconds	Secunde
+	Shape {n}	Forma {n}
+	Smooth end	Sfârșit lin
+	Smooth start	Început lin
+	Start After Previous	Pornește după precedenta
+	Start On Click	Pornește la clic
+	Start With Previous	Pornește odată cu precedenta
+	Start: {start}s, End: {end}s	Început: {start} s, sfârșit: {end} s
+	Timing bar {n}	Bara de timp {n}
+	Until Next Click	Până la următorul clic
+	■ Stop	■ Oprește
+	▲ Move Earlier	▲ Mută mai devreme
+	▶ Play All	▶ Redă tot
+	▶ Play From	▶ Redă de aici
+	▼ Move Later	▼ Mută mai târziu
