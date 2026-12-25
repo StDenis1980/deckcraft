@@ -310,6 +310,38 @@ mod tests {
             .collect()
     }
 
+    /// A SmartArt graphic a file carries with no cached shapes (an empty placeholder PowerPoint never laid
+    /// out) is drawn from its nodes when the file opens, and saves as a diagram again.
+    #[test]
+    fn a_diagram_without_cached_shapes_is_drawn_from_its_nodes_on_open() -> Result<()> {
+        let mut s = Session::with_new();
+        s.execute("slide.new", &json!({"layout": "blank"}))?;
+        s.execute("insert.smartArt", &json!({"kind": "process", "items": ["Plan", "Build", "Ship"]}))?;
+        let mut doc = s.doc()?.doc.clone();
+        // What PowerPoint writes for a diagram it never laid out: the same data, a drawing with no shapes.
+        for slide in &mut std::sync::Arc::make_mut(&mut doc).slides {
+            for sh in &mut std::sync::Arc::make_mut(slide).shapes {
+                if let ShapeKind::Group { children, .. } = &mut sh.kind {
+                    children.clear();
+                }
+            }
+        }
+        let bytes = deckcraft_pptx::export(&doc).expect("export");
+        let (opened, _) = crate::cmd::file::open_checked("empty.pptx", &bytes)?;
+        let g = opened.slides.iter().flat_map(|sl| sl.shapes.iter()).find(|sh| sh.diagram.is_some()).expect("still a diagram");
+        let ShapeKind::Group { children, .. } = &g.kind else { panic!("a group") };
+        assert!(children.len() >= 3, "one box per node");
+        let mut ids: Vec<_> = children.iter().map(|c| c.id).collect();
+        ids.sort();
+        ids.dedup();
+        assert_eq!(ids.len(), children.len(), "fresh, distinct ids");
+        // And it saves as a diagram with a cached drawing again.
+        let again = deckcraft_pptx::export(&opened).expect("export");
+        let zip = zip::ZipArchive::new(std::io::Cursor::new(again)).expect("zip");
+        assert!(zip.file_names().any(|n| n.contains("diagrams/drawing")));
+        Ok(())
+    }
+
     #[test]
     fn command_eligibility_follows_the_selected_diagram_and_its_nodes() -> Result<()> {
         let edits = [
