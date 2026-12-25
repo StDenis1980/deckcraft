@@ -26,7 +26,7 @@ revision history.
 | 4 | Animation Pane: 64 of ~190 effects, effect options (timeline, Play From and the settings of a picked effect are done) | Feature | B (pane) | 7–13 | [animation-parity.md](animation-parity.md) |
 | 5 | Charts: elements and `chartex` types (data grid editing, paste and the scatter X column are done) | Feature | B (elements) | 12–20 | [parity-checklist.md](parity-checklist.md) |
 | 6 | Format Shape pane thinner than PowerPoint's (text direction, picture crop and Locked are done) | UI/UX | B | 6–10 | [ui-parity.md](ui-parity.md) |
-| 7 | PDF export still rasterizes gradients, effects, tables, charts and SVG or metafile pictures (text, plain shapes and plain pictures are vector) | File format | B | 5–8 | [file-format-parity.md](file-format-parity.md) |
+| 7 | PDF export still rasterizes radial gradients, effects, tables, charts and SVG or metafile pictures (text, plain shapes, linear gradients and plain pictures are vector) | File format | B | 5–8 | [file-format-parity.md](file-format-parity.md) |
 | 8 | Slides rasterize on the CPU; baseline measured on one machine, not compared | Performance / hardware | | 15–30 | [hardware-parity.md](hardware-parity.md) |
 
 ## Stability
@@ -110,9 +110,9 @@ Detail in [file-format-parity.md](file-format-parity.md).
 - **Estimate:** 12–20 h (read and write the common subset).
 
 ### PDF export still rasterizes part of the slide
-- **Evidence:** `crates/pdf` draws a slide as a backdrop image and a content image with vector layers over them: text (glyph outlines, selectable), plain shapes (solid fill, solid single line, no effects; `PdfOptions.vector_shapes`) and plain pictures (embedded as images, a JPEG as it is without its Exif; `PdfOptions.vector_text`). Anything with a gradient, an effect, a dashed line, an arrowhead, a camera, an SVG or metafile picture, a bordered or adjusted picture, a table or a chart stays in the raster, as does any item a later raster shape overlaps. Not checked on real decks; the sample deck's PDF matches its raster render to 1.5–3.9 of 255 per channel (anti-aliasing).
+- **Evidence:** `crates/pdf` draws a slide as a backdrop image and a content image with vector layers over them: text (glyph outlines, selectable), plain shapes (solid or linear-gradient fill, solid single line, no effects; `PdfOptions.vector_shapes`) and plain pictures (embedded as images, a JPEG as it is without its Exif; `PdfOptions.vector_text`). Anything with a radial or rectangular gradient, a gradient fixed to the slide's axes on a turned shape, an effect, a dashed line, an arrowhead, a camera, an SVG or metafile picture, a bordered or adjusted picture, a table or a chart stays in the raster, as does any item a later raster shape overlaps. Not checked on real decks; the sample deck's PDF matches its raster render to 1.5–3.9 of 255 per channel (anti-aliasing).
 - **Impact:** large PDFs and blur when zoomed for decks with those items; a 30-slide photo deck exported at 200 dpi was 91 MB for a 39 MB presentation before JPEGs went in as they are.
-- **Estimate:** 5–8 h (gradients, tables and charts through the PDF writer). **Beta blocker.**
+- **Estimate:** 5–8 h (radial gradients, tables and charts through the PDF writer). **Beta blocker.**
 
 ### No video export; the animated GIF has no transitions or builds
 - **Evidence:** checklist row "Export video (MP4) / animated GIF" is partial: `file.export` writes

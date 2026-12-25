@@ -954,11 +954,11 @@ fn vector_path(s: &mut Surface, vp: &deckcraft_render::VectorPath, view: Affine,
     let unit = |a: u8| NormalizedF32::new(f32::from(a) / 255.0).unwrap_or(NormalizedF32::ONE);
     let scale = view.as_coeffs()[0].abs();
     let grey = |c: deckcraft_model::Rgba| if grayscale { to_grey(c) } else { c };
-    s.set_fill(vp.fill.map(grey).map(|c| Fill {
-        paint: krilla::color::rgb::Color::new(c.r, c.g, c.b).into(),
-        opacity: unit(c.a),
-        rule: if vp.even_odd { krilla::paint::FillRule::EvenOdd } else { krilla::paint::FillRule::NonZero },
-    }));
+    let rule = if vp.even_odd { krilla::paint::FillRule::EvenOdd } else { krilla::paint::FillRule::NonZero };
+    s.set_fill(match &vp.gradient {
+        Some(g) => Some(Fill { paint: linear_gradient(g, view, grayscale).into(), opacity: NormalizedF32::ONE, rule }),
+        None => vp.fill.map(grey).map(|c| Fill { paint: krilla::color::rgb::Color::new(c.r, c.g, c.b).into(), opacity: unit(c.a), rule }),
+    });
     s.set_stroke(vp.stroke.as_ref().map(|st| krilla::paint::Stroke {
         paint: krilla::color::rgb::Color::new(grey(st.color).r, grey(st.color).g, grey(st.color).b).into(),
         width: (st.width * scale) as f32,
@@ -979,6 +979,33 @@ fn vector_path(s: &mut Surface, vp: &deckcraft_render::VectorPath, view: Affine,
     s.draw_path(&path);
     s.set_fill(None);
     s.set_stroke(None);
+}
+
+/// A shape's linear gradient as a PDF axial shading: its own coordinates, taken to the page by the
+/// shape's transform and `view`, with the ramped stops (each with its own opacity).
+fn linear_gradient(g: &deckcraft_render::VectorGradient, view: Affine, grayscale: bool) -> krilla::paint::LinearGradient {
+    let c = (view * g.to_slide).as_coeffs();
+    krilla::paint::LinearGradient {
+        x1: g.from.x as f32,
+        y1: g.from.y as f32,
+        x2: g.to.x as f32,
+        y2: g.to.y as f32,
+        transform: Transform::from_row(c[0] as f32, c[1] as f32, c[2] as f32, c[3] as f32, c[4] as f32, c[5] as f32),
+        spread_method: krilla::paint::SpreadMethod::Pad,
+        stops: g
+            .stops
+            .iter()
+            .map(|&(offset, c)| {
+                let c = if grayscale { to_grey(c) } else { c };
+                krilla::paint::Stop {
+                    offset: NormalizedF32::new(offset as f32).unwrap_or(NormalizedF32::ONE),
+                    color: krilla::color::rgb::Color::new(c.r, c.g, c.b).into(),
+                    opacity: NormalizedF32::new(f32::from(c.a) / 255.0).unwrap_or(NormalizedF32::ONE),
+                }
+            })
+            .collect(),
+        anti_alias: false,
+    }
 }
 
 fn to_path(bp: &kurbo::BezPath) -> Option<krilla::geom::Path> {
