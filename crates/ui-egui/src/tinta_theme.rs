@@ -202,9 +202,43 @@ pub fn tinta_def() -> Option<std::sync::Arc<craft::theme::ThemeDef>> {
             pin_surfaces(&mut pins.light, &LIGHT, mix(LIGHT.window, LIGHT.text_weak, 0.06));
             pin_surfaces(&mut pins.dark, &DARK, mix(DARK.window, Color32::BLACK, 0.25));
         }
+        // Tinta Correo's shape: rounder buttons, fields and menus, and no outline round a neutral
+        // button (a soft tint marks it instead). A field keeps its edge: it must be seen to be used.
+        def.shape = Some(craft::theme::ShapeSeed {
+            radius: None,
+            radius_offset: Some(craft::theme::RadiusOffset { control: 2.0, surface: 2.0, window: 4.0 }),
+            button_radius: Some(8.0),
+            edge: None,
+            knob: None,
+            wells: None,
+            grip: None,
+            locator: None,
+        });
+        for pins in [&mut def.pins.light, &mut def.pins.dark] {
+            pins.colors.insert(craft::theme::ColorToken::LineOutline, craft::theme::Rgba::rgb(0, 0, 0).with_alpha(0));
+        }
         Some(std::sync::Arc::new(def))
     })
     .clone()
+}
+
+/// DeckCraft's sizes with the Tinta look's air: controls a little taller, more room between rows and
+/// in dialogs, as in Tinta Correo. Gaps along a row stay as they are: wider ones make the ribbon fold
+/// its groups earlier.
+pub fn app_sizes() -> std::sync::Arc<craft::theme::AppSizes> {
+    use craft::theme::SizeValue;
+    static SIZES: std::sync::OnceLock<std::sync::Arc<craft::theme::AppSizes>> = std::sync::OnceLock::new();
+    SIZES
+        .get_or_init(|| {
+            let mut sizes = (*crate::theme::app_sizes()).clone();
+            for (path, value) in
+                [("size.control.md", 32.0), ("space.gap.row", 7.0), ("space.gap.stack", 9.0), ("space.gap.section", 18.0), ("space.pad.dialog", 16.0)]
+            {
+                sizes.all.insert(path.to_owned(), SizeValue::Number(value));
+            }
+            std::sync::Arc::new(sizes)
+        })
+        .clone()
 }
 
 /// The craft theme the interface resolves from now: the Tinta theme while the look is on, else
