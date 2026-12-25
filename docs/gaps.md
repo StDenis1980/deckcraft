@@ -151,11 +151,10 @@ Detail in [file-format-parity.md](file-format-parity.md).
   payloads in bounded ZIP entries sharing the media load budget (`crates/format` tests).
 - **Elements:** Chart Design ▸ Chart Elements adds or removes the title, the two axis titles, the
   legend (none, right, top, bottom, left), data labels and major or minor gridlines; `chart.options`
-  also takes `yMin`, `yMax`, `yLog`, `yFormat`, `catReversed`, `legendOverlay`, `gapWidth`, `overlap`
-  and `holeSize` (no panel for those yet). The axis titles and the chart title are edited in a small dialog
-  (Chart Elements ▸ Edit …). craft-libs' chart writer dropped a value axis' major unit (`yMajor`) and its hidden flag
-  (`yHidden`) on save (fixed in craft-libs#19, offered here after DeckCraft's `rev` moves) and
-  still drops the secondary axis.
+  also takes `yMin`, `yMax`, `yLog`, `yFormat`, `catReversed`, `legendOverlay`, `gapWidth`, `overlap`,
+  `holeSize`, `yMajor` and `yHidden` (no panel for those yet). The axis titles and the chart title are edited in a small dialog
+  (Chart Elements ▸ Edit …). `yMajor` and `yHidden` are options too (saved
+  in .pptx since craft-libs#19). A combo chart's secondary axis is still not written.
 - **Impact:** most business decks have charts; editing their data is routine.
 - **Estimate:** 12–20 h. Data and elements are **beta blockers** (6–10 h).
 

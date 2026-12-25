@@ -8115,13 +8115,13 @@ fn chart_options_set_axes_titles_and_gaps_and_refuse_bad_values() {
     let id = s.execute("insert.chart", &json!({"type": "column", "title": "Sales"})).unwrap()["id"].as_u64().unwrap();
     s.execute(
         "chart.options",
-        &json!({"id": id, "axisTitleX": "Month", "axisTitleY": "Revenue", "yMin": 10, "yMax": 90, "yFormat": "0.0%", "minorGridlines": true,
+        &json!({"id": id, "axisTitleX": "Month", "axisTitleY": "Revenue", "yMin": 10, "yMax": 90, "yMajor": 20, "yHidden": true, "yFormat": "0.0%", "minorGridlines": true,
                 "catReversed": true, "gapWidth": 50, "overlap": 25}),
     )
     .unwrap();
     let c = chart_of(&s, id);
     assert_eq!(c.axis_titles, (Some("Month".into()), Some("Revenue".into())));
-    assert_eq!((c.y_min, c.y_max), (Some(10.0), Some(90.0)));
+    assert_eq!((c.y_min, c.y_max, c.y_major, c.y_hidden), (Some(10.0), Some(90.0), Some(20.0), true));
     assert!(c.minor_gridlines && c.cat_reversed);
     assert!(c.gap_width < 1.0 && c.overlap > 0.0, "percent in, fraction stored");
 
@@ -8135,22 +8135,24 @@ fn chart_options_set_axes_titles_and_gaps_and_refuse_bad_values() {
             _ => None,
         })
         .unwrap();
-    assert_eq!((back.y_min, back.y_max), (Some(10.0), Some(90.0)));
+    assert_eq!((back.y_min, back.y_max, back.y_major, back.y_hidden), (Some(10.0), Some(90.0), Some(20.0), true));
     assert_eq!(back.axis_titles.1.as_deref(), Some("Revenue"));
     assert_eq!(back.y_format.as_deref(), Some("0.0%"));
     assert!(back.minor_gridlines && back.cat_reversed);
     assert!((back.gap_width - c.gap_width).abs() < 1e-6 && (back.overlap - c.overlap).abs() < 1e-6);
 
-    for bad in [json!({"yMin": 95}), json!({"yLog": 1}), json!({"gapWidth": 900}), json!({"yMax": "high"}), json!({"overlap": -101})] {
+    for bad in
+        [json!({"yMin": 95}), json!({"yMajor": 0}), json!({"yLog": 1}), json!({"gapWidth": 900}), json!({"yMax": "high"}), json!({"overlap": -101})]
+    {
         let mut params = bad.clone();
         params["id"] = json!(id);
         params["axisTitleX"] = json!("Changed");
         assert!(s.execute("chart.options", &params).is_err(), "{bad}");
         assert_eq!(chart_of(&s, id).axis_titles.0.as_deref(), Some("Month"), "a refused call changes nothing: {bad}");
     }
-    s.execute("chart.options", &json!({"id": id, "axisTitleX": null, "yMin": null, "yMax": null})).unwrap();
+    s.execute("chart.options", &json!({"id": id, "axisTitleX": null, "yMin": null, "yMax": null, "yMajor": null})).unwrap();
     let c = chart_of(&s, id);
-    assert_eq!((c.axis_titles.0, c.y_min, c.y_max), (None, None, None));
+    assert_eq!((c.axis_titles.0, c.y_min, c.y_max, c.y_major), (None, None, None, None));
 }
 
 /// Font Color on a selected chart colours the chart's text (it used to answer and change nothing).
