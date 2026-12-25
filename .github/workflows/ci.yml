@@ -71,3 +71,50 @@ jobs:
       packages: >-
         libasound2-dev libxkbcommon-dev libwayland-dev libx11-dev libxrandr-dev libxi-dev
         libgl1-mesa-dev
+
+  # The Linux gate cannot see a Windows-only dependency (22 Dec: a missing [patch] for a
+  # Windows-only crate broke the Windows build while the gate was green). When a pull request
+  # changes a manifest or the lockfile, or carries the `full-ci` label, check that the whole
+  # workspace still builds on Windows. `cargo check` only: it compiles every crate and test
+  # target for Windows but runs and links nothing, so it is far cheaper than the full gate.
+  windows-changes:
+    if: github.event_name == 'pull_request' && !github.event.pull_request.draft
+    runs-on: ubuntu-24.04
+    outputs:
+      run: ${{ steps.pick.outputs.run }}
+    permissions:
+      contents: read
+      pull-requests: read
+    steps:
+      - id: pick
+        env:
+          GH_TOKEN: ${{ github.token }}
+          LABELS: ${{ join(github.event.pull_request.labels.*.name, ' ') }}
+        run: |
+          files=$(gh api --paginate "repos/${{ github.repository }}/pulls/${{ github.event.pull_request.number }}/files" --jq '.[].filename')
+          if echo "$files" | grep -Eq '(^|/)(Cargo\.toml|Cargo\.lock|build\.rs|rust-toolchain(\.toml)?)$' || echo " $LABELS " | grep -q ' full-ci '; then
+            echo "run=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "run=false" >> "$GITHUB_OUTPUT"
+          fi
+
+  windows-check:
+    needs: windows-changes
+    if: needs.windows-changes.outputs.run == 'true'
+    runs-on: windows-latest
+    timeout-minutes: 60
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Check out craft-fonts
+        uses: storytold/craft-common-actions/actions/checkout-craft-fonts@main
+        with:
+          ref: 37827adc41fd165f9a9234ac40f94dbad353aa69
+      - uses: dtolnay/rust-toolchain@683b588c487a69d01f6c6ddf40f036ff682cc2c8 # v1
+        with:
+          toolchain: stable
+      - uses: Swatinem/rust-cache@6323deb102c322ba6fcbdcafc7e3dddab59af2b6 # v2.9.2
+        with:
+          key: tinta-windows-check
+      - run: cargo check --workspace --all-targets --locked
