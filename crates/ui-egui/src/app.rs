@@ -411,6 +411,7 @@ impl SlideApp {
             // Tinta Office: the Tinta look is a craft theme of its own ([`crate::tinta_theme`]).
             if let Some(def) = crate::tinta_theme::theme_def() {
                 root = root.library_theme(def);
+                root.sizes = crate::tinta_theme::app_sizes();
             }
             root.values.set(craft::ui::primitives::FlagMark::Wave);
             root.values.set(super::state::editor_zoom_scheme(ctx.pixels_per_point()));
