@@ -8,7 +8,7 @@ use serde_json::Value;
 
 // Tinta Office: the fork of craft-libs that carries the SVG-only picture fix (Cargo.toml pins the same rev).
 const SHARED_REPO: &str = "https://github.com/StDenis1980/craft-libs";
-const SHARED_REV: &str = "7d25e7b5f3fc115dd705055ad9234aa90ec4e61d";
+const SHARED_REV: &str = "a7de8362e6c71e0b0360f899718969afd0e2df59";
 const REGISTRY: &str = "registry+https://github.com/rust-lang/crates.io-index";
 
 pub fn run(root: &Path) -> Result<(), String> {
