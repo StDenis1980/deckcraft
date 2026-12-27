@@ -12,7 +12,7 @@ colour and glyph.
 | Colour | Hex | Used for |
 |---|---|---|
 | Ivory | `#F3EDE1` | The tile |
-| Edge | `#D8CBB2` | The tile outline |
+| Corner shading | derived | Each corner quarter shades from 12% darker at the corner to 35% lighter at the rim; the tile has no outline |
 | Tinta Presenta (app colour) | `#C7780F` | The corners and the glyph |
 
 ## Geometry
