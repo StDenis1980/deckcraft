@@ -207,6 +207,8 @@ pub(crate) mod chart_axis {
         fields.set("hidden", params.get("yHidden").and_then(Value::as_bool).unwrap_or(false));
         fields.set("gap", params.get("gapWidth").and_then(Value::as_f64).unwrap_or(150.0));
         fields.set("overlap", params.get("overlap").and_then(Value::as_f64).unwrap_or(0.0));
+        fields.set("hole", params.get("holeSize").and_then(Value::as_f64).unwrap_or(50.0));
+        let doughnut = params.get("doughnut").and_then(Value::as_bool).unwrap_or(false);
         let rows = vec![
             Param::read_only_text("note", "", tl!("Leave a box empty for the automatic value.")).full_width(),
             Param::new("min", tl!("Minimum:"), ParamKind::text("")),
@@ -218,6 +220,7 @@ pub(crate) mod chart_axis {
             Param::new("reversed", tl!("Categories in reverse order"), ParamKind::bool(false)),
             Param::new("gap", tl!("Gap width (%):"), ParamKind::number(Some(0.0), Some(500.0), 150.0, 1.0, 0)),
             Param::new("overlap", tl!("Series overlap (%):"), ParamKind::number(Some(-100.0), Some(100.0), 0.0, 1.0, 0)),
+            Param::new("hole", tl!("Doughnut hole size (%):"), ParamKind::number(Some(10.0), Some(90.0), 50.0, 1.0, 0)).shown(doughnut),
             Param::new("id", "id", ParamKind::int(Some(0), None, 0)).shown(false),
         ];
         form(ctx, "chartAxis", "Format Axes", fields, rows, "OK")
@@ -249,6 +252,7 @@ pub(crate) mod chart_axis {
                 "catReversed": f.bool("reversed").unwrap_or(false),
                 "gapWidth": f.number("gap"),
                 "overlap": f.number("overlap"),
+                "holeSize": f.number("hole"),
             }),
         )
         .map(|_| ())

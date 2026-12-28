@@ -55,8 +55,8 @@ pub(crate) fn chart_design(app: &mut SlideApp, row: &mut RibbonRow<'_>) {
 /// The Add Chart Element menu: what the chart shows (title, axis titles, legend, data labels,
 /// gridlines), each a `chart.options` call. A ticked row hides its element; an unticked one adds it
 /// with a placeholder text that `chart.options` can replace.
-/// What the Format Axes form opens with. The model keeps gap and overlap as fractions of a bar;
-/// the form and `chart.options` speak percent.
+/// What the Format Axes form opens with. The model keeps gap, overlap and hole as fractions of a bar
+/// or the pie; the form and `chart.options` speak percent.
 fn axis_dialog_params(id: u32, chart: &deckcraft_model::Chart) -> serde_json::Value {
     json!({
         "id": id,
@@ -69,6 +69,8 @@ fn axis_dialog_params(id: u32, chart: &deckcraft_model::Chart) -> serde_json::Va
         "yHidden": chart.y_hidden,
         "gapWidth": (chart.gap_width * 100.0).round(),
         "overlap": (chart.overlap * 100.0).round(),
+        "holeSize": (chart.hole_size * 100.0).round(),
+        "doughnut": chart.kind == deckcraft_model::chart::ChartType::Doughnut,
     })
 }
 
@@ -129,8 +131,11 @@ mod tests {
     /// unchanged, OK leaves the chart as it was (it once read 2 % for a 219 % gap).
     #[test]
     fn the_axis_form_opens_with_the_percentages_the_command_takes() {
-        let chart = deckcraft_model::Chart { gap_width: 0.5, overlap: -0.25, ..Default::default() };
+        let mut chart = deckcraft_model::Chart::default();
+        chart.gap_width = 0.5;
+        chart.overlap = -0.25;
+        chart.hole_size = 0.6;
         let params = axis_dialog_params(7, &chart);
-        assert_eq!((params["gapWidth"].as_f64(), params["overlap"].as_f64()), (Some(50.0), Some(-25.0)));
+        assert_eq!((params["gapWidth"].as_f64(), params["overlap"].as_f64(), params["holeSize"].as_f64()), (Some(50.0), Some(-25.0), Some(60.0)));
     }
 }
