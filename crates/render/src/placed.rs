@@ -246,7 +246,15 @@ fn place(out: &mut Placed, rctx: &Ctx, fields: &SlideFields, s: &Shape, parent: 
             // Text the renderer draws on its own, in a layer or a transform of the shape's (a group, a
             // shape effect, a 3-D camera, warped text), stays in the raster.
             let (fx, _) = resolve::effects(rctx, s);
+            // Text clipped at the shape's box (`vertOverflow`/`horzOverflow` = clip) is cut by the
+            // renderer, which glyphs laid over it would not be.
+            let clipped = {
+                let bp = resolve::body(rctx, s);
+                let clip = Some(deckcraft_model::text::TextOverflow::Clip);
+                bp.vert_overflow == clip || bp.horz_overflow == clip
+            };
             let vector = own
+                && !clipped
                 && group.is_none()
                 && matches!(s.kind, ShapeKind::Shape)
                 && fx.is_none_or(|e| e.is_empty())

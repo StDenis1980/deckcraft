@@ -3010,6 +3010,30 @@ fn do_not_rotate_text_keeps_the_text_upright_in_a_turned_shape() {
 }
 
 #[test]
+fn text_that_overflows_a_shape_is_cut_at_its_box_when_the_overflow_is_clip() {
+    use deckcraft_model::text::TextOverflow;
+    // Four lines of text in a box one line tall: with `vertOverflow="clip"` nothing is drawn below
+    // the box.
+    let lowest_ink = |clip: bool| {
+        let mut sh = Shape { id: ShapeId(772), xfrm: Some(Xfrm::new(100.0, 50.0, 300.0, 40.0)), text_box: true, ..Default::default() };
+        let mut t = TextBody::from_text("A\nA\nA\nA");
+        t.body.autofit = Some(deckcraft_model::text::AutoFit::None);
+        t.body.vert_overflow = clip.then_some(TextOverflow::Clip);
+        for para in &mut t.paragraphs {
+            let props = &mut para.runs[0].props;
+            props.size = Some(40.0);
+            props.fill = Some(deckcraft_model::style::Fill::solid(ColorRef::rgb(deckcraft_color::Rgba::rgb(0, 0, 0))));
+        }
+        sh.text = Some(t);
+        let p = deck_with(vec![sh]);
+        let img = render_slide(&p, 0, &RenderOpts { scale: 1.0, ..Default::default() });
+        (0..540).filter(|&y| (0..960).any(|x| img.pixel(x, y)[0] < 128)).max().expect("ink")
+    };
+    assert!(lowest_ink(false) > 90 + 20, "spills below the box");
+    assert!(lowest_ink(true) <= 90, "cut at the box: {}", lowest_ink(true));
+}
+
+#[test]
 fn placed_shapes_give_the_click_boxes_of_a_slide_in_drawing_order() {
     use deckcraft_model::text::{Action, Hyperlink};
     let link =

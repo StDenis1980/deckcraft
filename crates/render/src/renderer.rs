@@ -1113,9 +1113,29 @@ impl Renderer {
                     self.track(tm, b.inflate(pad, pad));
                 }
                 let track_marker = |transform, bounds| self.track(transform, bounds);
+                // `vertOverflow="clip"` / `horzOverflow="clip"`: text past the shape's box on that
+                // axis is cut off there instead of spilling out.
+                let (clip_v, clip_h) = {
+                    let bp = deckcraft_model::resolve::body(rctx, s);
+                    (
+                        bp.vert_overflow == Some(deckcraft_model::text::TextOverflow::Clip),
+                        bp.horz_overflow == Some(deckcraft_model::text::TextOverflow::Clip),
+                    )
+                };
+                let clipped = clip_v || clip_h;
+                if clipped {
+                    let big = 1.0e6;
+                    let (x0, x1) = if clip_h { (0.0, w) } else { (-big, big) };
+                    let (y0, y1) = if clip_v { (0.0, h) } else { (-big, big) };
+                    ctx.set_transform(m);
+                    ctx.push_clip_layer(&Rect::new(x0, y0, x1, y1).to_path(0.1));
+                }
                 match text_warp(rctx, s, tr).filter(|_| l.rotation == 0.0) {
                     Some(w) => warp::draw(ctx, &l, tr, m, st, &w, track_marker),
                     None => draw_animated_layout(ctx, &l, tr, m, &st.paras, st.text_desaturation, track_marker),
+                }
+                if clipped {
+                    ctx.pop_layer();
                 }
             } else if f.opts.edit && s.ph.is_some() {
                 let kind = s.ph_type().unwrap_or(PhType::Body);

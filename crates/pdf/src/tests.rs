@@ -839,6 +839,12 @@ fn plain_slide_text_is_vector_glyphs_and_other_text_stays_in_the_raster() {
     let (n, _) = images(&deck_with_body(1, shadowed), true);
     assert_eq!(n, raster, "text with a shadow keeps its raster");
 
+    // Text cut at its shape's box is cut by the renderer: it stays in the raster.
+    let mut clipped = plain();
+    clipped.body.vert_overflow = Some(deckcraft_model::text::TextOverflow::Clip);
+    let (n, _) = images(&deck_with_body(1, clipped), true);
+    assert_eq!(n, raster, "clipped text keeps its raster");
+
     // A shape drawn after the text and over it would hide it in the raster, so the text stays there.
     let mut covered = deck_with_body(1, plain());
     Arc::make_mut(&mut covered.slides[0]).shapes.push(Shape {
