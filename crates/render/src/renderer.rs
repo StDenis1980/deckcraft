@@ -494,6 +494,8 @@ impl Renderer {
                 }
                 self.group_fill = outer;
             }
+            // A table a PDF export draws as paths and glyphs is left out of the raster.
+            ShapeKind::Table(_) if self.skipped(f.opts.skip_shapes, s.id) => {}
             ShapeKind::Table(t) => {
                 // Rows grow with their text: what the cells cover, borders included.
                 let editing = f.opts.edit && f.opts.editing_text == Some(s.id);
