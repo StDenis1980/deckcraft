@@ -902,13 +902,16 @@ fn plain_shapes_are_vector_paths_and_the_rest_stays_in_the_raster() {
         "a gradient fixed to the slide's axes on a turned shape stays raster"
     );
 
-    // A radial gradient is the renderer's: it stays, and so does a plain shape it covers.
+    // A circular gradient is a radial shading now; a plain shape it covers still stays in the raster
+    // when a later raster shape lies over it.
     upright.shape = deckcraft_model::style::GradientShape::Path { path: "circle".into(), focus: [0.5; 4] };
     let grad = Fill::Gradient(upright);
-    let under = vec![solid(9001, 40.0, blue()), solid(9002, 100.0, grad.clone())];
+    let mut dashed_over = solid(9006, 100.0, blue());
+    dashed_over.line.as_mut().expect("line").dash = Some(Dash::Preset { name: "dash".into() });
+    let under = vec![solid(9002, 40.0, grad.clone()), dashed_over];
     assert_eq!(images(under.clone(), true), images(under, false), "a later raster shape over it keeps it in the raster");
     let apart = vec![solid(9001, 40.0, blue()), solid(9002, 400.0, grad)];
-    assert!(images(apart.clone(), true) == images(apart, false), "the radial gradient keeps the content raster");
+    assert!(images(apart.clone(), true) < images(apart, false), "the circular gradient is vector now");
 
     // A dashed line is not drawn as a path.
     let mut dashed = solid(9003, 40.0, blue());

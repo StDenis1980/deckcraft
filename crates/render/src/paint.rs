@@ -171,18 +171,28 @@ pub fn gradient(shape: &GradientShape, mut stops: Vec<(f64, Rgba)>, bounds: Rect
 /// With a tile rectangle (`tile`, otherwise `bounds` itself) the end circle is the one around
 /// the tile, while the focus stays placed in `bounds`.
 pub fn circle_gradient(focus: [f64; 4], bounds: Rect, tile: Rect) -> peniko::Gradient {
+    let (f, c, r) = circle_of(focus, bounds, tile);
+    if !(f.is_finite() && c.is_finite() && r.is_finite()) {
+        return peniko::Gradient::new_radial(c, r as f32);
+    }
+    peniko::Gradient::new_two_point_radial(f, 0.0, c, r as f32)
+}
+
+/// The circles of [`circle_gradient`]: the focus (offset 0), and the centre and radius of the end
+/// circle (offset 1).
+pub fn circle_of(focus: [f64; 4], bounds: Rect, tile: Rect) -> (Point, Point, f64) {
     let fx = bounds.x0 + bounds.width() * (focus[0] + (1.0 - focus[2])) / 2.0;
     let fy = bounds.y0 + bounds.height() * (focus[1] + (1.0 - focus[3])) / 2.0;
     let c = tile.center();
     let r = (tile.width().hypot(tile.height()) / 2.0).max(1e-6);
     let f = Point::new(fx, fy);
     if !(f.is_finite() && c.is_finite() && r.is_finite()) {
-        return peniko::Gradient::new_radial(c, r as f32);
+        return (f, c, r);
     }
     // A focus on or outside the end circle has no circle through it: keep it just inside.
     let d = f - c;
     let f = if d.hypot() > r * 0.999 { c + d * (r * 0.999 / d.hypot()) } else { f };
-    peniko::Gradient::new_two_point_radial(f, 0.0, c, r as f32)
+    (f, c, r)
 }
 
 /// Draw a picture fill into `bounds` (shape-local) honouring crop and stretch/tile modes; an animated
