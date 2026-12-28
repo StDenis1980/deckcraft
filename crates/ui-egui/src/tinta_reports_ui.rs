@@ -5,7 +5,7 @@
 
 use craft::ui::contract::{Bind, ShowContainer as _};
 use craft::ui::dialog::BlockingOverlay;
-use egui::{RichText, Ui};
+use egui::Ui;
 use serde_json::json;
 
 use crate::SlideApp;
@@ -42,29 +42,33 @@ pub(crate) fn first_start(app: &mut SlideApp, ui: &mut Ui) {
     if !available(app) || app.session.prefs.tinta_reports.consent.is_some() {
         return;
     }
+    // The framework's modal layer holds the card, so the window below takes no keys or
+    // shortcuts while the question is up, as under any dialog.
+    let card = crate::tinta_consent_card::Card {
+        lang: crate::i18n::current().code(),
+        app: "Tinta Presenta",
+        accent: None,
+        title: tl(TITLE),
+        yes: tl(YES),
+        no: tl(NO),
+        rights: tl(RIGHTS),
+        log: true,
+    };
+    let mut answer = None;
     let mut open = true;
     BlockingOverlay::new(tl(TITLE).to_string())
         .scrim(true)
-        .card(true)
+        .card(false)
         .cursor(craft::behavior::CursorIcon::Default)
         .opened(Bind::bound(&mut open))
         .show(ui, |ui, _| {
-            ui.set_max_width(460.0);
-            ui.label(RichText::new(tl(TITLE)).strong().size(17.0));
-            ui.add_space(8.0);
-            ui.label(tl(WHAT));
-            ui.add_space(6.0);
-            ui.label(RichText::new(tl(RIGHTS)).small().weak());
-            ui.add_space(12.0);
-            ui.horizontal(|ui| {
-                if ui.button(tl(YES)).clicked() {
-                    set(app, json!({"value": true}));
-                }
-                if ui.button(tl(NO)).clicked() {
-                    set(app, json!({"value": false}));
-                }
-            });
+            // A bounded height, so the layer centres the card on the screen.
+            ui.set_max_height(ui.ctx().content_rect().height());
+            answer = crate::tinta_consent_card::contents(ui, &card);
         });
+    if let Some(answer) = answer {
+        set(app, json!({"value": answer}));
+    }
 }
 
 /// What the Preferences (File › Options) section shows: a copy of the settings, refreshed each
