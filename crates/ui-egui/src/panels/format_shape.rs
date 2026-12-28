@@ -549,6 +549,9 @@ fn text_tab(app: &mut SlideApp, ui: &mut Ui, sh: &Shape) {
         if let Some(wrap) = checkbox(ui, tl!("Wrap text in shape"), body.wrap.unwrap_or(true)) {
             run(app, "format.wrap", json!({"on": wrap}));
         }
+        if let Some(on) = checkbox(ui, tl!("Do not rotate text"), body.upright.unwrap_or(false)) {
+            run(app, "format.upright", json!({"on": on}));
+        }
         Section::fixed(Word::plain(tl!("Margins (pt)"))).show(ui, |ui, _| {
             for (label, key, value) in [
                 ("Left", "left", body.inset_l.unwrap_or(7.2)),

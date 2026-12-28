@@ -250,7 +250,14 @@ pub(crate) fn layout_scaled(ctx: &Ctx, shape: &Shape, body: &TextBody, bp: &Body
     LAYOUT_PASSES.with(|n| n.set(n.get() + 1));
     let g = BoxGeom::new(shape, bp, opts.rect);
     let shaped_paras = shape_paragraphs(ctx, shape, body, opts, scale, g.upright());
-    let mut out = TextLayout { inner: g.inner, font_scale: scale, line_reduction: reduce, rotation: g.rotation, ..Default::default() };
+    let mut out = TextLayout {
+        inner: g.inner,
+        font_scale: scale,
+        line_reduction: reduce,
+        rotation: g.rotation,
+        upright: bp.upright.unwrap_or(false),
+        ..Default::default()
+    };
     let first_last = bp.space_first_last.unwrap_or(false);
     let mut flow = Flow { y: 0.0, prev_after: 0.0, tail: 0.0, lines: vec![] };
     for (pi, p) in shaped_paras.iter().enumerate() {

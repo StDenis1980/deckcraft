@@ -34,7 +34,8 @@ use painter::{font_add, font_rescan, painter_apply, painter_enabled, painter_pic
 // PLAN: assumed paragraph::COLUMN_COUNT_RANGE: RangeInclusive<u32> (dialogs-w8)
 pub use paragraph::{COLUMN_COUNT_RANGE, PARAGRAPH_PT_RANGE};
 use paragraph::{
-    align, align_to, anchor, autofit, bullets, columns, direction, level, line_spacing, margins, numbering, paragraph, paragraph_dialog, rtl, wrap,
+    align, align_to, anchor, autofit, bullets, columns, direction, level, line_spacing, margins, numbering, paragraph, paragraph_dialog, rtl,
+    upright, wrap,
 };
 use ruler::{ruler, tabs};
 use text_effects::{case, text_outline, text_shadow, text_warp};
@@ -254,6 +255,15 @@ pub fn specs() -> Vec<CommandSpec> {
         ),
         cmd!("format.autofit", "Autofit", ["Format Shape", "Text Box"], None, "{mode: none|shrink|resize}", has_text_or_shapes, autofit),
         cmd!("format.wrap", "Wrap Text in Shape", ["Format Shape", "Text Box"], None, "{on: bool}", has_text_or_shapes, wrap),
+        cmd!(
+            "format.upright",
+            "Do Not Rotate Text",
+            ["Format Shape", "Text Box"],
+            None,
+            "{on?: bool (default true): the text stays upright on the slide when the shape is turned}",
+            has_text_or_shapes,
+            upright
+        ),
         cmd!(
             "format.margins",
             "Text Box Margins",

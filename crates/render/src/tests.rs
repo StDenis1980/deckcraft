@@ -2978,6 +2978,38 @@ fn east_asian_vertical_text_stands_ideographs_upright() {
 }
 
 #[test]
+fn do_not_rotate_text_keeps_the_text_upright_in_a_turned_shape() {
+    // "一" is a horizontal stroke: it lies flat in upright text and stands on its end once the
+    // shape is turned a quarter, unless the text is told not to rotate.
+    let ink = |upright: bool| {
+        let mut sh = Shape { id: ShapeId(771), xfrm: Some(Xfrm::new(100.0, 50.0, 200.0, 200.0)), text_box: true, ..Default::default() };
+        sh.xfrm.as_mut().expect("xfrm").rot = 90.0;
+        let mut t = TextBody::from_text("一");
+        t.body.upright = Some(upright);
+        let props = &mut t.paragraphs[0].runs[0].props;
+        props.size = Some(80.0);
+        props.fill = Some(deckcraft_model::style::Fill::solid(ColorRef::rgb(deckcraft_color::Rgba::rgb(0, 0, 0))));
+        sh.text = Some(t);
+        let p = deck_with(vec![sh]);
+        let img = render_slide(&p, 0, &RenderOpts { scale: 1.0, ..Default::default() });
+        let (mut x0, mut y0, mut x1, mut y1) = (u32::MAX, u32::MAX, 0, 0);
+        for y in 0..540 {
+            for x in 0..960 {
+                if img.pixel(x, y)[0] < 128 {
+                    (x0, y0, x1, y1) = (x0.min(x), y0.min(y), x1.max(x), y1.max(y));
+                }
+            }
+        }
+        assert!(x1 >= x0 && y1 >= y0, "no ink");
+        (x1 - x0, y1 - y0)
+    };
+    let (w, h) = ink(false);
+    assert!(h > w * 3, "turned with its shape: {w}x{h}");
+    let (w, h) = ink(true);
+    assert!(w > h * 3, "kept upright: {w}x{h}");
+}
+
+#[test]
 fn placed_shapes_give_the_click_boxes_of_a_slide_in_drawing_order() {
     use deckcraft_model::text::{Action, Hyperlink};
     let link =

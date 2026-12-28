@@ -230,6 +230,18 @@ fn new_presentation_and_slides() {
 }
 
 #[test]
+fn do_not_rotate_text_sets_and_undoes() {
+    let mut s = session();
+    let r = s.execute("shape.insert", &json!({"preset": "rect", "rect": [80.0, 80.0, 420.0, 160.0], "text": "Upright"})).unwrap();
+    let id = r["id"].as_u64().unwrap();
+    let body = |s: &mut Session| s.execute("shape.inspect", &json!({"id": id})).unwrap()["shape"]["text"]["body"].clone();
+    s.execute("format.upright", &json!({"on": true})).unwrap();
+    assert_eq!(body(&mut s)["upright"], true);
+    s.execute("edit.undo", &json!({})).unwrap();
+    assert_ne!(body(&mut s)["upright"], true);
+}
+
+#[test]
 fn text_transform_sets_and_clears_a_warp() {
     let mut s = session();
     let r = s.execute("shape.insert", &json!({"preset": "rect", "rect": [80.0, 80.0, 420.0, 160.0], "text": "ARCH"})).unwrap();

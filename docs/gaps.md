@@ -25,7 +25,7 @@ revision history.
 | 3 | Localization: still short of the beta languages (Simplified Chinese, Japanese) | Localization | B (2 more languages) | 10–17 | [localization-parity.md](localization-parity.md) |
 | 4 | Animation Pane: 64 of ~190 effects, effect options (timeline, Play From and the settings of a picked effect are done) | Feature | B (pane) | 7–13 | [animation-parity.md](animation-parity.md) |
 | 5 | Charts: elements and `chartex` types (data grid editing, paste and the scatter X column are done) | Feature | B (elements) | 12–20 | [parity-checklist.md](parity-checklist.md) |
-| 6 | Format Shape pane thinner than PowerPoint's (text direction, picture crop and Locked are done) | UI/UX | B | 6–10 | [ui-parity.md](ui-parity.md) |
+| 6 | Format Shape pane thinner than PowerPoint's (text direction, picture crop, Locked and Do not rotate text are done) | UI/UX | B | 6–10 | [ui-parity.md](ui-parity.md) |
 | 7 | PDF export still rasterizes rectangle and outline path gradients, effects, tables, charts and SVG or metafile pictures (text, plain shapes, linear and circular gradients and plain pictures are vector) | File format | B | 5–8 | [file-format-parity.md](file-format-parity.md) |
 | 8 | Slides rasterize on the CPU; baseline measured on one machine, not compared | Performance / hardware | | 15–30 | [hardware-parity.md](hardware-parity.md) |
 
