@@ -838,3 +838,161 @@
 	▶ Play All	▶ Přehrát vše
 	▶ Play From	▶ Přehrát odtud
 	▼ Move Later	▼ Posunout později
+	End Show	Ukončit prezentaci
+	End of slide show	Konec prezentace
+	Click to add first slide	Kliknutím přidáte první snímek
+	Smaller PDF (150 DPI)	Menší PDF (150 DPI)
+	Columns…	Sloupce…
+	Saved in .deckcraft files only; a .pptx file does not keep it yet.	Uloženo jen v souborech .deckcraft; soubor .pptx to zatím nezachovává.
+	Search for a word	Hledat slovo
+	Select a word on the slide, or type one above.	Vyberte slovo na snímku nebo jedno zadejte výše.
+	Top Left Corner	Levý horní roh
+	Play this slide's transition	Přehrát přechod tohoto snímku
+	Transition to This Slide	Přechod na tento snímek
+	Effect Options	Možnosti efektu
+	Sound	Zvuk
+	After	Po
+	Quick Access Toolbar	Panel nástrojů Rychlý přístup
+	Advanced Animation	Pokročilá animace
+	Add Animation	Přidat animaci
+	On Click Of	Při kliknutí na
+	Timing	Časování
+	On Click	Při kliknutí
+	With Previous	S předchozí
+	After Previous	Po předchozí
+	Start	Začátek
+	Variants	Varianty
+	Style {n}	Styl {n}
+	Design Ideas	Nápady na návrh
+	Opened presentation	Otevřená prezentace
+	Presenter View	Zobrazení prezentujícího
+	Hide Slide	Skrýt snímek
+	Camera	Kamera
+	Slide recording is not supported yet.	Nahrávání snímků zatím není podporováno.
+	Use From Beginning or From Current Slide to rehearse timings.	Použijte Od začátku nebo Od aktuálního snímku k nácviku časování.
+	Saturation {pct}%	Sytost {pct} %
+	Artistic Effects	Umělecké efekty
+	Compression options	Možnosti komprese
+	Picture Styles	Styly obrázků
+	Reset Style	Obnovit styl
+	Apply only to this picture	Použít jen na tento obrázek
+	Delete cropped areas of pictures	Odstranit oříznuté oblasti obrázků
+	Compress	Komprimovat
+	Action Button: {kind}	Tlačítko akce: {kind}
+	Decorative Text	Dekorativní text
+	Decorative Text style {n}	Styl dekorativního textu {n}
+	Media	Média
+	Pens	Pera
+	Ink to Shape	Rukopis na tvar
+	No Outline	Bez obrysu
+	No Soft Edges	Bez měkkých okrajů
+	Quick Styles	Rychlé styly
+	Insert Layout	Vložit rozložení
+	Insert Placeholder	Vložit zástupný symbol
+	Slides Per Page	Snímků na stránku
+	Reuse Slides…	Znovu použít snímky…
+	Reuse Slides (Keep Source Formatting)…	Znovu použít snímky (zachovat zdrojové formátování)…
+	Download Missing Fonts…	Stáhnout chybějící písma…
+	No Fill	Bez výplně
+	Drawing	Kresba
+	Shape Styles	Styly tvarů
+	Change Chart Type	Změnit typ grafu
+	Edit Data	Upravit data
+	Chart Elements	Prvky grafu
+	Chart Title	Název grafu
+	Category Axis Title	Název osy kategorií
+	Value Axis Title	Název osy hodnot
+	Axis Title	Název osy
+	Edit Chart Title…	Upravit název grafu…
+	Edit Category Axis Title…	Upravit název osy kategorií…
+	Edit Value Axis Title…	Upravit název osy hodnot…
+	Legend: None	Legenda: žádná
+	Legend: Right	Legenda: vpravo
+	Legend: Top	Legenda: nahoře
+	Legend: Bottom	Legenda: dole
+	Legend: Left	Legenda: vlevo
+	Data Labels	Popisky dat
+	Major Gridlines	Hlavní mřížka
+	Minor Gridlines	Vedlejší mřížka
+	Dark appearance, switch to light	Tmavý vzhled, přepnout na světlý
+	Light appearance, switch to dark	Světlý vzhled, přepnout na tmavý
+	Search commands	Hledat příkazy
+	Text Pane	Podokno textu
+	Smooth Corners	Zaoblit rohy
+	For rectangles and rounded rectangles	Pro obdélníky a zaoblené obdélníky
+	DeckCraft can't find “{text}”.	DeckCraft nemůže najít „{text}“.
+	Match {n} of {total} on slide {slide} (notes).	Shoda {n} z {total} na snímku {slide} (poznámky).
+	Match {n} of {total} on slide {slide}.	Shoda {n} z {total} na snímku {slide}.
+	Mouse Click	Kliknutí myší
+	Action on click	Akce při kliknutí
+	Mouse Over	Najetí myší
+	Action on mouse over	Akce při najetí myší
+	Slide	Snímek
+	Custom show	Vlastní prezentace
+	This presentation has no custom shows.	Tato prezentace nemá žádné vlastní prezentace.
+	Download Missing Fonts	Stáhnout chybějící písma
+	Download and Install	Stáhnout a nainstalovat
+	The fonts are free and openly licensed. They come from Google Fonts and are installed for every Craft app.	Písma jsou zdarma a mají otevřenou licenci. Pocházejí z Google Fonts a instalují se pro každou aplikaci Craft.
+	None of the missing fonts is available from Google Fonts.	Žádné z chybějících písem není dostupné z Google Fonts.
+	These fonts are missing on this computer. Downloading them connects to the internet.	Tato písma na tomto počítači chybějí. Jejich stažení se připojí k internetu.
+	Replacements	Náhrady
+	Agents use DeckCraft without a window. The ArtCraft Launcher's Settings › AI agents switch lets them into the open window once the suite's AI-MCP flag is on.	Agenti používají DeckCraft bez okna. Přepínač Nastavení › Agenti AI v ArtCraft Launcheru je pustí do otevřeného okna, jakmile je zapnut příznak AI-MCP sady.
+	System language	Jazyk systému
+	Interface size	Velikost rozhraní
+	Measurement units	Měrné jednotky
+	Your name (comments)	Vaše jméno (komentáře)
+	Automatically preview transitions when selecting them	Automaticky zobrazovat náhled přechodů při jejich výběru
+	Equations currently insert as plain text without formatted math layout.	Rovnice se zatím vkládají jako prostý text bez formátovaného matematického rozvržení.
+	Slide {n}: {issue} — {name}	Snímek {n}: {issue} — {name}
+	Slide {n}: {issue}	Snímek {n}: {issue}
+	Heading sample  {font}	Ukázka nadpisu  {font}
+	Body sample  {font}	Ukázka textu  {font}
+	Published by {publisher}.	Zveřejnil {publisher}.
+	MIT OR Apache-2.0 · © 2026 ArtCraft Team and the DeckCraft contributors	MIT OR Apache-2.0 · © 2026 ArtCraft Team a přispěvatelé DeckCraftu
+	Select None	Zrušit výběr
+	The file was not saved	Soubor nebyl uložen
+	Custom width	Vlastní šířka
+	Slides: choose a range from 1 to {n}	Snímky: vyberte rozsah od 1 do {n}
+	No dictionary installed for {lang}. Only common misspellings are checked.	Pro {lang} není nainstalován žádný slovník. Kontrolují se jen běžné překlepy.
+	Apply to	Použít na
+	Selected text	Vybraný text
+	Mark all text in the presentation as:	Označit veškerý text prezentace jako:
+	Mark selected text as:	Označit vybraný text jako:
+	The presentation changed while Replace Font was open. Close and reopen the dialog.	Prezentace se změnila, když bylo otevřeno Nahradit písmo. Zavřete a znovu otevřete dialog.
+	“{font}” isn't used explicitly.	„{font}“ se výslovně nepoužívá.
+	Replaced “{font}” with “{replacement}”.	„{font}“ nahrazeno „{replacement}“.
+	Size (% of text)	Velikost (% textu)
+	Accent 1	Zvýraznění 1
+	Accent 2	Zvýraznění 2
+	Accent 3	Zvýraznění 3
+	Accent 4	Zvýraznění 4
+	Accent 5	Zvýraznění 5
+	Accent 6	Zvýraznění 6
+	Custom character	Vlastní znak
+	Start at	Začít na
+	Presented by a speaker (full screen)	Prezentuje řečník (celá obrazovka)
+	Browsed by an individual (window)	Prochází jednotlivec (okno)
+	Browsed at a kiosk (full screen)	Prochází se na kiosku (celá obrazovka)
+	Keep mouse cursor visible	Ponechat kurzor myši viditelný
+	Use Destination Theme	Použít cílový motiv
+	Keep Source Formatting	Zachovat zdrojové formátování
+	Picture (PNG)	Obrázek (PNG)
+	Keep Text Only	Zachovat jen text
+	Copy shapes to keep their source formatting.	Zkopírujte tvary a zachovejte jejich zdrojové formátování.
+	Copy shapes to paste them as a picture.	Zkopírujte tvary a vložte je jako obrázek.
+	Edit the data: first row = series names, first column = X values.	Upravte data: první řádek = názvy řad, první sloupec = hodnoty X.
+	− Row	− Řádek
+	− Series	− Řada
+	Switch Row/Column	Přepnout řádky/sloupce
+	Very tight	Velmi těsné
+	Tight	Těsné
+	Loose	Volné
+	Very loose	Velmi volné
+	AaBbCcDd	AaBbCcDd
+	Text ruler	Pravítko textu
+	DeckCraft	DeckCraft
+	(missing)	(chybí)
+	No recent presentations match “{query}”.	Žádné nedávné prezentace neodpovídají „{query}“.
+	No themes or templates match “{query}”.	Žádné motivy ani šablony neodpovídají „{query}“.
+	Open from	Otevřít z
+	Print in Grayscale	Tisk ve stupních šedi

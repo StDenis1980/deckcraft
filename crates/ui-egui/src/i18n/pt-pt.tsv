@@ -834,3 +834,161 @@
 	▶ Play All	▶ Reproduzir tudo
 	▶ Play From	▶ Reproduzir a partir daqui
 	▼ Move Later	▼ Mover para depois
+	End Show	Terminar apresentação
+	End of slide show	Fim da apresentação de diapositivos
+	Click to add first slide	Clique para adicionar o primeiro diapositivo
+	Smaller PDF (150 DPI)	PDF mais pequeno (150 DPI)
+	Columns…	Colunas…
+	Saved in .deckcraft files only; a .pptx file does not keep it yet.	Guardado apenas em ficheiros .deckcraft; um ficheiro .pptx ainda não o mantém.
+	Search for a word	Procurar uma palavra
+	Select a word on the slide, or type one above.	Selecione uma palavra no diapositivo ou escreva uma acima.
+	Top Left Corner	Canto superior esquerdo
+	Play this slide's transition	Reproduzir a transição deste diapositivo
+	Transition to This Slide	Transição para este diapositivo
+	Effect Options	Opções de efeito
+	Sound	Som
+	After	Depois
+	Quick Access Toolbar	Barra de ferramentas de acesso rápido
+	Advanced Animation	Animação avançada
+	Add Animation	Adicionar animação
+	On Click Of	Ao clicar em
+	Timing	Temporização
+	On Click	Ao clicar
+	With Previous	Com o anterior
+	After Previous	Depois do anterior
+	Start	Iniciar
+	Variants	Variantes
+	Style {n}	Estilo {n}
+	Design Ideas	Ideias de design
+	Opened presentation	Apresentação aberta
+	Presenter View	Vista do apresentador
+	Hide Slide	Ocultar diapositivo
+	Camera	Câmara
+	Slide recording is not supported yet.	A gravação de diapositivos ainda não é suportada.
+	Use From Beginning or From Current Slide to rehearse timings.	Use Desde o início ou Desde o diapositivo atual para ensaiar as temporizações.
+	Saturation {pct}%	Saturação {pct}%
+	Artistic Effects	Efeitos artísticos
+	Compression options	Opções de compressão
+	Picture Styles	Estilos de imagem
+	Reset Style	Repor estilo
+	Apply only to this picture	Aplicar apenas a esta imagem
+	Delete cropped areas of pictures	Eliminar as áreas cortadas das imagens
+	Compress	Comprimir
+	Action Button: {kind}	Botão de ação: {kind}
+	Decorative Text	Texto decorativo
+	Decorative Text style {n}	Estilo de texto decorativo {n}
+	Media	Multimédia
+	Pens	Canetas
+	Ink to Shape	Tinta para forma
+	No Outline	Sem contorno
+	No Soft Edges	Sem esbatimento de contornos
+	Quick Styles	Estilos rápidos
+	Insert Layout	Inserir esquema
+	Insert Placeholder	Inserir marcador de posição
+	Slides Per Page	Diapositivos por página
+	Reuse Slides…	Reutilizar diapositivos…
+	Reuse Slides (Keep Source Formatting)…	Reutilizar diapositivos (manter formatação de origem)…
+	Download Missing Fonts…	Transferir tipos de letra em falta…
+	No Fill	Sem preenchimento
+	Drawing	Desenho
+	Shape Styles	Estilos de forma
+	Change Chart Type	Alterar tipo de gráfico
+	Edit Data	Editar dados
+	Chart Elements	Elementos do gráfico
+	Chart Title	Título do gráfico
+	Category Axis Title	Título do eixo de categorias
+	Value Axis Title	Título do eixo de valores
+	Axis Title	Título do eixo
+	Edit Chart Title…	Editar título do gráfico…
+	Edit Category Axis Title…	Editar título do eixo de categorias…
+	Edit Value Axis Title…	Editar título do eixo de valores…
+	Legend: None	Legenda: nenhuma
+	Legend: Right	Legenda: à direita
+	Legend: Top	Legenda: em cima
+	Legend: Bottom	Legenda: em baixo
+	Legend: Left	Legenda: à esquerda
+	Data Labels	Rótulos de dados
+	Major Gridlines	Linhas de grelha principais
+	Minor Gridlines	Linhas de grelha secundárias
+	Dark appearance, switch to light	Aspeto escuro, mudar para claro
+	Light appearance, switch to dark	Aspeto claro, mudar para escuro
+	Search commands	Procurar comandos
+	Text Pane	Painel de texto
+	Smooth Corners	Cantos suaves
+	For rectangles and rounded rectangles	Para retângulos e retângulos arredondados
+	DeckCraft can't find “{text}”.	O DeckCraft não encontra “{text}”.
+	Match {n} of {total} on slide {slide} (notes).	Correspondência {n} de {total} no diapositivo {slide} (notas).
+	Match {n} of {total} on slide {slide}.	Correspondência {n} de {total} no diapositivo {slide}.
+	Mouse Click	Clique do rato
+	Action on click	Ação ao clicar
+	Mouse Over	Passar o rato por cima
+	Action on mouse over	Ação ao passar o rato por cima
+	Slide	Diapositivo
+	Custom show	Apresentação personalizada
+	This presentation has no custom shows.	Esta apresentação não tem apresentações personalizadas.
+	Download Missing Fonts	Transferir tipos de letra em falta
+	Download and Install	Transferir e instalar
+	The fonts are free and openly licensed. They come from Google Fonts and are installed for every Craft app.	Os tipos de letra são gratuitos e de licença aberta. Vêm do Google Fonts e são instalados para todas as aplicações Craft.
+	None of the missing fonts is available from Google Fonts.	Nenhum dos tipos de letra em falta está disponível no Google Fonts.
+	These fonts are missing on this computer. Downloading them connects to the internet.	Estes tipos de letra estão em falta neste computador. Transferi-los liga à internet.
+	Replacements	Substituições
+	Agents use DeckCraft without a window. The ArtCraft Launcher's Settings › AI agents switch lets them into the open window once the suite's AI-MCP flag is on.	Os agentes usam o DeckCraft sem janela. O interruptor Definições › Agentes de IA do ArtCraft Launcher deixa-os entrar na janela aberta quando a opção AI-MCP do conjunto está ativada.
+	System language	Idioma do sistema
+	Interface size	Tamanho da interface
+	Measurement units	Unidades de medida
+	Your name (comments)	O seu nome (comentários)
+	Automatically preview transitions when selecting them	Pré-visualizar automaticamente as transições ao selecioná-las
+	Equations currently insert as plain text without formatted math layout.	As equações são atualmente inseridas como texto simples, sem esquema matemático formatado.
+	Slide {n}: {issue} — {name}	Diapositivo {n}: {issue} — {name}
+	Slide {n}: {issue}	Diapositivo {n}: {issue}
+	Heading sample  {font}	Exemplo de título  {font}
+	Body sample  {font}	Exemplo de corpo  {font}
+	Published by {publisher}.	Publicado por {publisher}.
+	MIT OR Apache-2.0 · © 2026 ArtCraft Team and the DeckCraft contributors	MIT OR Apache-2.0 · © 2026 ArtCraft Team e os colaboradores do DeckCraft
+	Select None	Desmarcar tudo
+	The file was not saved	O ficheiro não foi guardado
+	Custom width	Largura personalizada
+	Slides: choose a range from 1 to {n}	Diapositivos: escolha um intervalo de 1 a {n}
+	No dictionary installed for {lang}. Only common misspellings are checked.	Nenhum dicionário instalado para {lang}. Só são verificados os erros comuns.
+	Apply to	Aplicar a
+	Selected text	Texto selecionado
+	Mark all text in the presentation as:	Marcar todo o texto da apresentação como:
+	Mark selected text as:	Marcar o texto selecionado como:
+	The presentation changed while Replace Font was open. Close and reopen the dialog.	A apresentação mudou enquanto Substituir tipo de letra estava aberto. Feche e volte a abrir a caixa de diálogo.
+	“{font}” isn't used explicitly.	“{font}” não é usado explicitamente.
+	Replaced “{font}” with “{replacement}”.	“{font}” substituído por “{replacement}”.
+	Size (% of text)	Tamanho (% do texto)
+	Accent 1	Destaque 1
+	Accent 2	Destaque 2
+	Accent 3	Destaque 3
+	Accent 4	Destaque 4
+	Accent 5	Destaque 5
+	Accent 6	Destaque 6
+	Custom character	Carater personalizado
+	Start at	Começar em
+	Presented by a speaker (full screen)	Apresentado por um orador (ecrã inteiro)
+	Browsed by an individual (window)	Percorrido por uma pessoa (janela)
+	Browsed at a kiosk (full screen)	Percorrido num quiosque (ecrã inteiro)
+	Keep mouse cursor visible	Manter o cursor do rato visível
+	Use Destination Theme	Usar tema de destino
+	Keep Source Formatting	Manter formatação de origem
+	Picture (PNG)	Imagem (PNG)
+	Keep Text Only	Manter apenas texto
+	Copy shapes to keep their source formatting.	Copie formas para manter a respetiva formatação de origem.
+	Copy shapes to paste them as a picture.	Copie formas para as colar como imagem.
+	Edit the data: first row = series names, first column = X values.	Edite os dados: primeira linha = nomes das séries, primeira coluna = valores X.
+	− Row	− Linha
+	− Series	− Série
+	Switch Row/Column	Alternar linha/coluna
+	Very tight	Muito apertado
+	Tight	Apertado
+	Loose	Largo
+	Very loose	Muito largo
+	AaBbCcDd	AaBbCcDd
+	Text ruler	Régua de texto
+	DeckCraft	DeckCraft
+	(missing)	(em falta)
+	No recent presentations match “{query}”.	Nenhuma apresentação recente corresponde a “{query}”.
+	No themes or templates match “{query}”.	Nenhum tema ou modelo corresponde a “{query}”.
+	Open from	Abrir a partir de
+	Print in Grayscale	Imprimir em tons de cinzento
