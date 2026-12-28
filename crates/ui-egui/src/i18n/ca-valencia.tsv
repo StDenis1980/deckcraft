@@ -838,3 +838,158 @@
 	▶ Play All	▶ Reproduïx-ho tot
 	▶ Play From	▶ Reproduïx des d’ací
 	▼ Move Later	▼ Mou després
+	End Show	Finalitza la presentació
+	End of slide show	Fi de la presentació de diapositives
+	Click to add first slide	Feu clic per afegir la primera diapositiva
+	Smaller PDF (150 DPI)	PDF més xicotet (150 PPP)
+	Columns…	Columnes…
+	Saved in .deckcraft files only; a .pptx file does not keep it yet.	Es guarda només en fitxers .deckcraft; un fitxer .pptx encara no ho conserva.
+	Search for a word	Cerca una paraula
+	Select a word on the slide, or type one above.	Seleccioneu una paraula de la diapositiva o escriviu-ne una a dalt.
+	Top Left Corner	Cantonada superior esquerra
+	Play this slide's transition	Reproduïx la transició d'esta diapositiva
+	Transition to This Slide	Transició a esta diapositiva
+	Effect Options	Opcions de l'efecte
+	Sound	So
+	After	Després
+	Quick Access Toolbar	Barra d'eines d'accés ràpid
+	Advanced Animation	Animació avançada
+	Add Animation	Afig una animació
+	On Click Of	En fer clic a
+	Timing	Temporització
+	On Click	En fer clic
+	With Previous	Amb l'anterior
+	After Previous	Després de l'anterior
+	Start	Inici
+	Variants	Variants
+	Style {n}	Estil {n}
+	Design Ideas	Idees de disseny
+	Opened presentation	Presentació oberta
+	Presenter View	Vista del presentador
+	Hide Slide	Amaga la diapositiva
+	Camera	Càmera
+	Slide recording is not supported yet.	L'enregistrament de diapositives encara no és compatible.
+	Use From Beginning or From Current Slide to rehearse timings.	Feu servir Des del principi o Des de la diapositiva actual per assajar les temporitzacions.
+	Saturation {pct}%	Saturació {pct} %
+	Artistic Effects	Efectes artístics
+	Compression options	Opcions de compressió
+	Picture Styles	Estils d'imatge
+	Reset Style	Restablix l'estil
+	Apply only to this picture	Aplica només a esta imatge
+	Delete cropped areas of pictures	Suprimix les àrees retallades de les imatges
+	Compress	Comprimix
+	Action Button: {kind}	Botó d'acció: {kind}
+	Decorative Text	Text decoratiu
+	Decorative Text style {n}	Estil de text decoratiu {n}
+	Media	Multimèdia
+	Pens	Llapis
+	Ink to Shape	Tinta a forma
+	No Outline	Sense contorn
+	No Soft Edges	Sense vores suaus
+	Quick Styles	Estils ràpids
+	Insert Layout	Inserix un disseny
+	Insert Placeholder	Inserix un marcador de posició
+	Slides Per Page	Diapositives per pàgina
+	Reuse Slides…	Reutilitza diapositives…
+	Reuse Slides (Keep Source Formatting)…	Reutilitza diapositives (conserva el format d'origen)…
+	Download Missing Fonts…	Baixa els tipus de lletra que falten…
+	No Fill	Sense emplenament
+	Drawing	Dibuix
+	Shape Styles	Estils de forma
+	Change Chart Type	Canvia el tipus de gràfic
+	Edit Data	Edita les dades
+	Chart Elements	Elements del gràfic
+	Chart Title	Títol del gràfic
+	Category Axis Title	Títol de l'eix de categories
+	Value Axis Title	Títol de l'eix de valors
+	Axis Title	Títol de l'eix
+	Edit Chart Title…	Edita el títol del gràfic…
+	Edit Category Axis Title…	Edita el títol de l'eix de categories…
+	Edit Value Axis Title…	Edita el títol de l'eix de valors…
+	Legend: None	Llegenda: cap
+	Legend: Right	Llegenda: dreta
+	Legend: Top	Llegenda: part superior
+	Legend: Bottom	Llegenda: part inferior
+	Legend: Left	Llegenda: esquerra
+	Data Labels	Etiquetes de dades
+	Major Gridlines	Línies de quadrícula principals
+	Minor Gridlines	Línies de quadrícula secundàries
+	Dark appearance, switch to light	Aparença fosca, canvia a clara
+	Light appearance, switch to dark	Aparença clara, canvia a fosca
+	Search commands	Cerca ordres
+	Text Pane	Tauler de text
+	Smooth Corners	Cantonades suaus
+	For rectangles and rounded rectangles	Per a rectangles i rectangles arrodonits
+	DeckCraft can't find “{text}”.	DeckCraft no troba «{text}».
+	Match {n} of {total} on slide {slide} (notes).	Coincidència {n} de {total} a la diapositiva {slide} (notes).
+	Match {n} of {total} on slide {slide}.	Coincidència {n} de {total} a la diapositiva {slide}.
+	Mouse Click	Clic del ratolí
+	Action on click	Acció en fer clic
+	Mouse Over	Ratolí a sobre
+	Action on mouse over	Acció en passar el ratolí per sobre
+	Slide	Diapositiva
+	Custom show	Presentació personalitzada
+	This presentation has no custom shows.	Esta presentació no té presentacions personalitzades.
+	Download Missing Fonts	Baixa els tipus de lletra que falten
+	Download and Install	Baixa i instal·la
+	The fonts are free and openly licensed. They come from Google Fonts and are installed for every Craft app.	Els tipus de lletra són gratuïts i de llicència oberta. Provenen de Google Fonts i s'instal·len per a totes les aplicacions Craft.
+	None of the missing fonts is available from Google Fonts.	Cap dels tipus de lletra que falten està disponible a Google Fonts.
+	These fonts are missing on this computer. Downloading them connects to the internet.	Estos tipus de lletra no són en este ordinador. Per baixar-los cal connexió a internet.
+	Replacements	Substitucions
+	Agents use DeckCraft without a window. The ArtCraft Launcher's Settings › AI agents switch lets them into the open window once the suite's AI-MCP flag is on.	Els agents fan servir DeckCraft sense finestra. L'interruptor Configuració › Agents d'IA de l'ArtCraft Launcher els deixa entrar a la finestra oberta quan l'indicador AI-MCP de la suite està activat.
+	System language	Idioma del sistema
+	Interface size	Mida de la interfície
+	Measurement units	Unitats de mesura
+	Your name (comments)	El vostre nom (comentaris)
+	Automatically preview transitions when selecting them	Mostra automàticament una vista prèvia de les transicions en seleccionar-les
+	Equations currently insert as plain text without formatted math layout.	Les equacions s'inserixen actualment com a text net, sense disseny matemàtic amb format.
+	Slide {n}: {issue} — {name}	Diapositiva {n}: {issue} — {name}
+	Slide {n}: {issue}	Diapositiva {n}: {issue}
+	Heading sample  {font}	Mostra de títol  {font}
+	Body sample  {font}	Mostra de cos  {font}
+	Published by {publisher}.	Publicat per {publisher}.
+	Select None	No en seleccionis cap
+	The file was not saved	No s'ha guardat el fitxer
+	Custom width	Amplada personalitzada
+	Slides: choose a range from 1 to {n}	Diapositives: trieu un interval d'1 a {n}
+	No dictionary installed for {lang}. Only common misspellings are checked.	No hi ha cap diccionari instal·lat per a {lang}. Només es comproven els errors ortogràfics més habituals.
+	Apply to	Aplica a
+	Selected text	Text seleccionat
+	Mark all text in the presentation as:	Marca tot el text de la presentació com a:
+	Mark selected text as:	Marca el text seleccionat com a:
+	The presentation changed while Replace Font was open. Close and reopen the dialog.	La presentació ha canviat mentres Substituïx el tipus de lletra era obert. Tanqueu i torneu a obrir el diàleg.
+	“{font}” isn't used explicitly.	«{font}» no s'utilitza explícitament.
+	Replaced “{font}” with “{replacement}”.	S'ha substituït «{font}» per «{replacement}».
+	Size (% of text)	Mida (% del text)
+	Accent 1	Èmfasi 1
+	Accent 2	Èmfasi 2
+	Accent 3	Èmfasi 3
+	Accent 4	Èmfasi 4
+	Accent 5	Èmfasi 5
+	Accent 6	Èmfasi 6
+	Custom character	Caràcter personalitzat
+	Start at	Comença a
+	Presented by a speaker (full screen)	Presentada per un orador (pantalla completa)
+	Browsed by an individual (window)	Explorada per una persona (finestra)
+	Browsed at a kiosk (full screen)	Explorada en un quiosc (pantalla completa)
+	Keep mouse cursor visible	Mantén visible el cursor del ratolí
+	Use Destination Theme	Fes servir el tema de destinació
+	Keep Source Formatting	Conserva el format d'origen
+	Picture (PNG)	Imatge (PNG)
+	Keep Text Only	Conserva només el text
+	Copy shapes to keep their source formatting.	Copieu les formes per conservar-ne el format d'origen.
+	Copy shapes to paste them as a picture.	Copieu les formes per enganxar-les com a imatge.
+	Edit the data: first row = series names, first column = X values.	Editeu les dades: primera fila = noms de les sèries, primera columna = valors de X.
+	− Row	− Fila
+	− Series	− Sèrie
+	Switch Row/Column	Canvia files/columnes
+	Very tight	Molt ajustat
+	Tight	Ajustat
+	Loose	Ampli
+	Very loose	Molt ampli
+	Text ruler	Regle del text
+	(missing)	(falta)
+	No recent presentations match “{query}”.	Cap presentació recent coincideix amb «{query}».
+	No themes or templates match “{query}”.	Cap tema ni plantilla coincideix amb «{query}».
+	Open from	Obri des de
+	Print in Grayscale	Imprimix en escala de grisos

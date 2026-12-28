@@ -838,3 +838,158 @@
 	▶ Play All	▶ Erreproduzitu dena
 	▶ Play From	▶ Erreproduzitu hemendik
 	▼ Move Later	▼ Atzeratu
+	End Show	Amaitu aurkezpena
+	End of slide show	Diapositiba-aurkezpenaren amaiera
+	Click to add first slide	Egin klik lehen diapositiba gehitzeko
+	Smaller PDF (150 DPI)	PDF txikiagoa (150 PPP)
+	Columns…	Zutabeak…
+	Saved in .deckcraft files only; a .pptx file does not keep it yet.	Soilik .deckcraft fitxategietan gordetzen da; .pptx fitxategi batek ez du oraindik mantentzen.
+	Search for a word	Bilatu hitz bat
+	Select a word on the slide, or type one above.	Hautatu diapositibako hitz bat edo idatzi bat goian.
+	Top Left Corner	Goiko ezkerreko txokoa
+	Play this slide's transition	Erreproduzitu diapositiba honen trantsizioa
+	Transition to This Slide	Trantsizioa diapositiba honetara
+	Effect Options	Efektuaren aukerak
+	Sound	Soinua
+	After	Ondoren
+	Quick Access Toolbar	Sarbide azkarreko tresna-barra
+	Advanced Animation	Animazio aurreratua
+	Add Animation	Gehitu animazioa
+	On Click Of	Klik egitean hemen:
+	Timing	Denbora-tartea
+	On Click	Klik egitean
+	With Previous	Aurrekoarekin batera
+	After Previous	Aurrekoaren ondoren
+	Start	Hasiera
+	Variants	Aldaerak
+	Style {n}	{n}. estiloa
+	Design Ideas	Diseinu-ideiak
+	Opened presentation	Aurkezpena irekita
+	Presenter View	Aurkezlearen ikuspegia
+	Hide Slide	Ezkutatu diapositiba
+	Camera	Kamera
+	Slide recording is not supported yet.	Diapositiben grabaketa ez dago oraindik erabilgarri.
+	Use From Beginning or From Current Slide to rehearse timings.	Erabili Hasieratik edo Uneko diapositibatik denborak entseatzeko.
+	Saturation {pct}%	%{pct} saturazioa
+	Artistic Effects	Efektu artistikoak
+	Compression options	Konpresio-aukerak
+	Picture Styles	Irudi-estiloak
+	Reset Style	Berrezarri estiloa
+	Apply only to this picture	Aplikatu irudi honi bakarrik
+	Delete cropped areas of pictures	Ezabatu irudien moztutako areak
+	Compress	Konprimatu
+	Action Button: {kind}	Ekintza-botoia: {kind}
+	Decorative Text	Testu apaingarria
+	Decorative Text style {n}	{n}. testu apaingarriaren estiloa
+	Media	Multimedia
+	Pens	Arkatzak
+	Ink to Shape	Tinta formara
+	No Outline	Ingururik ez
+	No Soft Edges	Ertz leunik ez
+	Quick Styles	Estilo azkarrak
+	Insert Layout	Txertatu diseinua
+	Insert Placeholder	Txertatu leku-marka
+	Slides Per Page	Diapositibak orriko
+	Reuse Slides…	Berrerabili diapositibak…
+	Reuse Slides (Keep Source Formatting)…	Berrerabili diapositibak (iturburuko formatua mantenduz)…
+	Download Missing Fonts…	Deskargatu falta diren letra-tipoak…
+	No Fill	Betegarririk ez
+	Drawing	Marrazkia
+	Shape Styles	Forma-estiloak
+	Change Chart Type	Aldatu grafiko mota
+	Edit Data	Editatu datuak
+	Chart Elements	Grafikoaren elementuak
+	Chart Title	Grafikoaren izenburua
+	Category Axis Title	Kategoria-ardatzaren izenburua
+	Value Axis Title	Balio-ardatzaren izenburua
+	Axis Title	Ardatzaren izenburua
+	Edit Chart Title…	Editatu grafikoaren izenburua…
+	Edit Category Axis Title…	Editatu kategoria-ardatzaren izenburua…
+	Edit Value Axis Title…	Editatu balio-ardatzaren izenburua…
+	Legend: None	Legenda: bat ere ez
+	Legend: Right	Legenda: eskuinean
+	Legend: Top	Legenda: goian
+	Legend: Bottom	Legenda: behean
+	Legend: Left	Legenda: ezkerrean
+	Data Labels	Datu-etiketak
+	Major Gridlines	Sareta-lerro nagusiak
+	Minor Gridlines	Sareta-lerro txikiak
+	Dark appearance, switch to light	Itxura iluna, aldatu argira
+	Light appearance, switch to dark	Itxura argia, aldatu ilunera
+	Search commands	Bilatu komandoak
+	Text Pane	Testu-panela
+	Smooth Corners	Izkina leunak
+	For rectangles and rounded rectangles	Laukizuzenentzat eta laukizuzen biribilduentzat
+	DeckCraft can't find “{text}”.	DeckCraft-ek ezin du «{text}» aurkitu.
+	Match {n} of {total} on slide {slide} (notes).	{n}. bat-etortzea {total}tik {slide}. diapositiban (oharrak).
+	Match {n} of {total} on slide {slide}.	{n}. bat-etortzea {total}tik {slide}. diapositiban.
+	Mouse Click	Saguaren klika
+	Action on click	Klik egitean egin beharreko ekintza
+	Mouse Over	Sagua gainetik pasatzea
+	Action on mouse over	Sagua gainetik pasatzean egin beharreko ekintza
+	Slide	Diapositiba
+	Custom show	Aurkezpen pertsonalizatua
+	This presentation has no custom shows.	Aurkezpen honek ez du aurkezpen pertsonalizaturik.
+	Download Missing Fonts	Deskargatu falta diren letra-tipoak
+	Download and Install	Deskargatu eta instalatu
+	The fonts are free and openly licensed. They come from Google Fonts and are installed for every Craft app.	Letra-tipoak doakoak eta lizentzia irekikoak dira. Google Fonts-etik datoz eta Craft aplikazio guztientzat instalatzen dira.
+	None of the missing fonts is available from Google Fonts.	Falta diren letra-tipoetako bat ere ez dago Google Fonts-en.
+	These fonts are missing on this computer. Downloading them connects to the internet.	Letra-tipo hauek ez daude ordenagailu honetan. Deskargatzeko Internetera konektatu behar da.
+	Replacements	Ordezkoak
+	Agents use DeckCraft without a window. The ArtCraft Launcher's Settings › AI agents switch lets them into the open window once the suite's AI-MCP flag is on.	Agenteek DeckCraft erabiltzen dute leihorik gabe. ArtCraft Launcher-en Ezarpenak › AA agenteak etengailuak irekitako leihora sartzen uzten die suiteko AI-MCP bandera aktibatuta dagoenean.
+	System language	Sistemaren hizkuntza
+	Interface size	Interfazearen tamaina
+	Measurement units	Neurri-unitateak
+	Your name (comments)	Zure izena (iruzkinak)
+	Automatically preview transitions when selecting them	Aurreikusi trantsizioak automatikoki hautatzean
+	Equations currently insert as plain text without formatted math layout.	Ekuazioak une honetan testu soil gisa txertatzen dira, formatudun matematika-diseinurik gabe.
+	Slide {n}: {issue} — {name}	{n}. diapositiba: {issue} — {name}
+	Slide {n}: {issue}	{n}. diapositiba: {issue}
+	Heading sample  {font}	Izenburuaren lagina  {font}
+	Body sample  {font}	Gorputzaren lagina  {font}
+	Published by {publisher}.	{publisher} argitaratzaileak argitaratua.
+	Select None	Ez hautatu bat ere
+	The file was not saved	Fitxategia ez da gorde
+	Custom width	Zabalera pertsonalizatua
+	Slides: choose a range from 1 to {n}	Diapositibak: aukeratu 1etik {n}ra bitarteko barruti bat
+	No dictionary installed for {lang}. Only common misspellings are checked.	Ez dago {lang} hizkuntzarako hiztegirik instalatuta. Ohiko akatsak soilik egiaztatzen dira.
+	Apply to	Aplikatu hemen
+	Selected text	Hautatutako testua
+	Mark all text in the presentation as:	Markatu aurkezpeneko testu guztia honela:
+	Mark selected text as:	Markatu hautatutako testua honela:
+	The presentation changed while Replace Font was open. Close and reopen the dialog.	Aurkezpena aldatu da Ordeztu letra-tipoa irekita zegoen bitartean. Itxi eta ireki berriro elkarrizketa.
+	“{font}” isn't used explicitly.	«{font}» ez da esplizituki erabiltzen.
+	Replaced “{font}” with “{replacement}”.	«{font}» «{replacement}»(r)ekin ordeztu da.
+	Size (% of text)	Tamaina (testuaren %)
+	Accent 1	1. nabarmentzea
+	Accent 2	2. nabarmentzea
+	Accent 3	3. nabarmentzea
+	Accent 4	4. nabarmentzea
+	Accent 5	5. nabarmentzea
+	Accent 6	6. nabarmentzea
+	Custom character	Karaktere pertsonalizatua
+	Start at	Hasi hemen
+	Presented by a speaker (full screen)	Hizlari batek aurkeztua (pantaila osoa)
+	Browsed by an individual (window)	Pertsona batek arakatua (leihoa)
+	Browsed at a kiosk (full screen)	Kiosko batean arakatua (pantaila osoa)
+	Keep mouse cursor visible	Mantendu saguaren kurtsorea ikusgai
+	Use Destination Theme	Erabili helburuko gaia
+	Keep Source Formatting	Mantendu iturburuko formatua
+	Picture (PNG)	Irudia (PNG)
+	Keep Text Only	Mantendu testua soilik
+	Copy shapes to keep their source formatting.	Kopiatu formak iturburuko formatua mantentzeko.
+	Copy shapes to paste them as a picture.	Kopiatu formak irudi gisa itsasteko.
+	Edit the data: first row = series names, first column = X values.	Editatu datuak: lehen errenkada = serieen izenak, lehen zutabea = X balioak.
+	− Row	− Errenkada
+	− Series	− Seriea
+	Switch Row/Column	Aldatu errenkada/zutabea
+	Very tight	Oso estua
+	Tight	Estua
+	Loose	Zabala
+	Very loose	Oso zabala
+	Text ruler	Testu-erregela
+	(missing)	(falta da)
+	No recent presentations match “{query}”.	Ez dago «{query}» bilaketarekin bat datorren azken aurkezpenik.
+	No themes or templates match “{query}”.	Ez dago «{query}» bilaketarekin bat datorren gai edo txantiloirik.
+	Open from	Ireki hemendik
+	Print in Grayscale	Inprimatu grisen eskalan
