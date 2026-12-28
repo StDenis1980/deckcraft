@@ -85,11 +85,12 @@ Detail in [file-format-parity.md](file-format-parity.md).
 - **Estimate:** 20–35 h: grow the owned corpus in `storytold/photocraft-corpus` style, add render checks, have the owner open outputs in PowerPoint, fix
   what breaks. **Beta blocker.**
 
-### Macro-enabled variants aren't recognized
-- **Evidence:** `.pptx`, `.potx` and `.ppsx` open and save with their own main content types
-  (`crates/pptx/src/lib.rs` `export_as`); `.pptm`/`.potm`/`.ppsm` aren't recognized.
-- **Impact:** macro decks can't be opened even to view.
-- **Estimate:** 2–4 h (content types; keep `vbaProject.bin` untouched without running it).
+### Macro-enabled variants open but their macros are dropped
+- **Evidence:** `.pptm`, `.potm` and `.ppsm` open (a notice says the macros are not run or kept) and
+  the Open dialog lists them; Save asks for `.pptx`, `.potx` or `.ppsx`, so a copy has no macros.
+  Not done: OS file associations and icons for the three, writing `vbaProject.bin` back.
+- **Impact:** macro decks open to view and edit, but a saved copy loses the macros.
+- **Estimate:** 2–3 h for associations and icons (`packaging/`); writing the project back is out of scope (no macro runtime).
 
 ### Legacy `.ppt` import is partial
 - **Evidence:** `crates/ppt` opens PowerPoint 97–2003 files (slides, masters, text and styles, shapes,

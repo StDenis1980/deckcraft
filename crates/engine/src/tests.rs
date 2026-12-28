@@ -230,6 +230,33 @@ fn new_presentation_and_slides() {
 }
 
 #[test]
+fn a_deck_with_a_macro_project_opens_and_is_reported_as_having_macros() {
+    use std::io::{Read, Write};
+    let pres = deckcraft_model::defaults::new_presentation(None);
+    let plain = deckcraft_pptx::export(&pres).expect("export");
+    // The same package with a VBA project part added, as `.pptm` files carry it.
+    let mut src = zip::ZipArchive::new(std::io::Cursor::new(&plain)).expect("zip");
+    let mut out = zip::ZipWriter::new(std::io::Cursor::new(Vec::new()));
+    let o = zip::write::SimpleFileOptions::default();
+    for i in 0..src.len() {
+        let mut f = src.by_index(i).expect("entry");
+        let mut data = Vec::new();
+        f.read_to_end(&mut data).expect("read");
+        out.start_file(f.name(), o).expect("start");
+        out.write_all(&data).expect("write");
+    }
+    out.start_file("ppt/vbaProject.bin", o).expect("start");
+    out.write_all(b"\xD0\xCF\x11\xE0 not a real project").expect("write");
+    let with_macros = out.finish().expect("finish").into_inner();
+
+    let (_, damage) = crate::cmd::file::open_checked("deck.pptm", &with_macros).expect("opens");
+    assert!(damage.macros, "reported");
+    assert!(damage.is_empty(), "a macro project is not damage: no Repaired title, no repair message");
+    let (_, damage) = crate::cmd::file::open_checked("deck.pptx", &plain).expect("opens");
+    assert!(!damage.macros);
+}
+
+#[test]
 fn do_not_rotate_text_sets_and_undoes() {
     let mut s = session();
     let r = s.execute("shape.insert", &json!({"preset": "rect", "rect": [80.0, 80.0, 420.0, 160.0], "text": "Upright"})).unwrap();

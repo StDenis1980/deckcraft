@@ -160,6 +160,9 @@ pub struct Damage {
     pub slides: Vec<String>,
     /// Content a `.pptx` had that was cut to fit a limit; the file still opened.
     pub warnings: Vec<String>,
+    /// The file carries a VBA macro project (`.pptm`, `.potm`, `.ppsm`). Not damage: DeckCraft opens
+    /// the slides, runs no macro and writes none, and says so.
+    pub macros: bool,
 }
 
 impl Damage {
@@ -174,7 +177,8 @@ pub fn open_checked(name: &str, bytes: &[u8]) -> Result<(Presentation, Damage)> 
         let (p, media) = deckcraft_format::load_checked(bytes).map_err(|e| EngineError::Other(e.to_string()))?;
         return Ok((p, Damage { media, ..Default::default() }));
     }
-    open_other(name, bytes).map(|(p, slides, warnings)| (p, Damage { slides, warnings, ..Default::default() }))
+    open_other(name, bytes)
+        .map(|(p, slides, warnings)| (p, Damage { slides, warnings, macros: deckcraft_pptx::has_macros(bytes), ..Default::default() }))
 }
 
 fn open_other(name: &str, bytes: &[u8]) -> Result<(Presentation, Vec<String>, Vec<String>)> {
@@ -540,6 +544,13 @@ fn open_bytes(s: &mut Session, p: &Value) -> Result<Value> {
 
 /// Tell the user which pictures, media and slides a damaged file lost, and mark the copy repaired.
 fn report_damage(s: &mut Session, damaged: &Damage) -> Result<()> {
+    if damaged.macros {
+        s.ui_requests.push(crate::UiRequest::Message {
+            text:
+                "This file contains macros. DeckCraft doesn't run them, and a copy saved from it has none. Keep the original file if you need them."
+                    .into(),
+        });
+    }
     if damaged.is_empty() {
         return Ok(());
     }

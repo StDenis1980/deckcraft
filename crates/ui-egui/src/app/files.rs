@@ -116,11 +116,13 @@ fn open_request(purpose: &str) -> PickRequest {
         "audio" => request
             .filter("Audio", &["wav", "mp3", "m4a", "m4b", "aac", "flac", "ogg", "oga", "opus", "aif", "aiff", "aifc", "caf", "wma", "weba", "mka"]),
         "video" => request.filter("Video", &["mp4", "m4v", "mov", "webm", "mkv", "wmv"]),
-        "theme" => request.filter("Themes and presentations", &["thmx", "pptx", "potx", "ppsx"]).filter("Office Theme", &["thmx"]),
+        "theme" => {
+            request.filter("Themes and presentations", &["thmx", "pptx", "potx", "ppsx", "pptm", "potm", "ppsm"]).filter("Office Theme", &["thmx"])
+        }
         _ => request
-            .filter("Presentations", &["deckcraft", "pptx", "potx", "ppsx", "ppt", "pot", "pps"])
+            .filter("Presentations", &["deckcraft", "pptx", "potx", "ppsx", "pptm", "potm", "ppsm", "ppt", "pot", "pps"])
             .filter(deckcraft_engine::brand::NAME, &["deckcraft"])
-            .filter("PowerPoint", &["pptx", "potx", "ppsx"])
+            .filter("PowerPoint", &["pptx", "potx", "ppsx", "pptm", "potm", "ppsm"])
             .filter("PowerPoint 97-2003", &["ppt", "pot", "pps"])
             .filter("Outline", &["txt", "md", "rtf"]),
     }
@@ -141,6 +143,9 @@ fn is_presentation_name(lower: &str) -> bool {
         || lower.ends_with(".pptx")
         || lower.ends_with(".potx")
         || lower.ends_with(".ppsx")
+        || lower.ends_with(".pptm")
+        || lower.ends_with(".potm")
+        || lower.ends_with(".ppsm")
         || lower.ends_with(".ppt")
         || lower.ends_with(".pot")
         || lower.ends_with(".pps")
@@ -389,7 +394,7 @@ impl SlideApp {
         }
         if last.is_some_and(|p| {
             let p = p.to_ascii_lowercase();
-            p.ends_with(".ppsx") || p.ends_with(".pps")
+            p.ends_with(".ppsx") || p.ends_with(".ppsm") || p.ends_with(".pps")
         }) {
             self.start_show(self.show_start_index(), false);
         }
