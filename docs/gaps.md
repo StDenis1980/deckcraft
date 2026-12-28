@@ -196,7 +196,8 @@ the owner, is needed before writing it.
   counters): a click on a shape whose action is "play sound" (`ppaction://media`, 126 and 486
   shapes in two decks) now plays the shape's sound (`a:snd`, also on text links; it shares the
   transition sound's voice, so a new one replaces the playing one). Still open: triggers that start
-  on `onStopAudio` or `begin` conditions are not read as triggers; click boxes are the shape's bounding box (a hexagon's corners count).
+  on `onStopAudio` or `begin` conditions are not read as triggers. A shape with an action is clicked on its outline, not its bounding box
+  (top-level shapes only; shapes inside groups keep the box).
   Slide-show click targets now follow animated translations and scales, including text links.
   Trigger sequences now keep their separate
   click steps on PPTX save, including paragraph builds (`crates/pptx/tests/it/trigger_steps.rs`).

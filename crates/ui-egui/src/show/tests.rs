@@ -2612,3 +2612,25 @@ fn a_click_on_a_shape_with_a_sound_plays_it() {
     harness.run_steps(2);
     assert!(harness.state().media.is_playing(super::media::TRANSITION_SOUND), "the shape's sound plays");
 }
+
+/// A click lands on a button's outline, not its bounding box: the corner of a hexagon's box is
+/// background (it advances), its middle runs the action.
+#[test]
+fn a_click_box_follows_the_shape_outline() {
+    let mut session = deckcraft_engine::Session::with_new();
+    let size = session.active().unwrap().doc.slide_size;
+    let r = session.execute("shape.insert", &json!({"preset": "hexagon", "rect": [0.0, 0.0, size.width, size.height]})).unwrap();
+    session.execute("shape.action", &json!({"action": "endShow", "ids": [r["id"]]})).unwrap();
+    session.execute("slide.new", &json!({"layout": "blank"})).unwrap();
+    let mut harness =
+        harness_with(session, Services::default(), egui_kittest::Harness::builder().with_size(vec2(1000.0, 700.0)).with_step_dt(0.25), |_| {});
+    harness.state_mut().ui.presenter_view = false;
+    harness.run_steps(3);
+    harness.state_mut().start_show(0, false);
+    harness.run_steps(2);
+    // Just inside the slide's top-left corner, outside the hexagon's slanted edge.
+    click_at(&mut harness, pos2(4.0, 69.0 + 3.0));
+    harness.run_steps(2);
+    let show = harness.state().show.as_ref().expect("the corner is not the button: the show goes on");
+    assert_eq!(show.state.slide, 1, "the corner click advanced like a click on the background");
+}

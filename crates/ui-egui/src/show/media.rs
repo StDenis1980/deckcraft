@@ -190,6 +190,21 @@ pub(crate) struct Under {
     pub(super) pick: Option<Pick>,
 }
 
+/// Is the slide-space point inside the outline of a top-level shape that has an action? A hexagon's
+/// corners, or the gap inside a ring, are not part of the button. Anything else (a shape inside a
+/// group, or one the slide does not list) keeps its bounding box.
+fn in_geometry(doc: &Presentation, slide: usize, id: ShapeId, (x, y): (f64, f64)) -> bool {
+    use deckcraft_geom::KurboShape as _;
+    let Some(shape) = doc.slides.get(slide).and_then(|s| s.shapes.iter().find(|sh| sh.id == id)) else { return true };
+    let Some(xfrm) = shape.xfrm else { return true };
+    if !matches!(shape.kind, deckcraft_model::ShapeKind::Shape) {
+        return true;
+    }
+    let local = xfrm.affine().inverse() * craft::behavior::kurbo::Point::new(x, y);
+    let outline = deckcraft_render::shape_geometry(shape, xfrm.w, xfrm.h).outline();
+    outline.winding(local) != 0 || deckcraft_geom::near_path(&outline, local, 2.0)
+}
+
 /// Convert a slide-space point back into a shape's own coordinates, undoing its animation.
 fn hit_point(point: (f64, f64), shapes: &[PlacedShape], states: &[AnimState], index: usize) -> Option<(f64, f64)> {
     let shape = shapes.get(index)?;
@@ -229,11 +244,14 @@ pub(super) fn shapes_under_pointer(show: &mut Show, doc: &Presentation, at: Poin
     let states: Vec<AnimState> = shapes.iter().map(|s| tl.state_ordered(s.id, None, step, t, &plays, &stamps)).collect();
     let point_for = |i: usize| hit_point((x, y), shapes, &states, i);
     let sounds = shapes.iter().map(|s| s.link.as_ref().map(|l| (l.sound, l.stop_sound))).collect();
+    let i0 = i;
     let hits: Vec<HitShape> = shapes
         .iter()
         .enumerate()
         .map(|(i, s)| {
-            let under_pointer = point_for(i).is_some_and(|(x, y)| s.rect.x0 <= x && x <= s.rect.x1 && s.rect.y0 <= y && y <= s.rect.y1);
+            let under_pointer = point_for(i).is_some_and(|(x, y)| {
+                s.rect.x0 <= x && x <= s.rect.x1 && s.rect.y0 <= y && y <= s.rect.y1 && (s.link.is_none() || in_geometry(doc, i0, s.id, (x, y)))
+            });
             HitShape { id: s.id, parent: s.parent, is_group: s.is_group, link: s.link.as_ref().map(|l| l.action.clone()), under_pointer }
         })
         .collect();
