@@ -44,11 +44,10 @@ pub(crate) fn first_start(app: &mut SlideApp, ui: &mut Ui) {
     }
     // The framework's modal layer holds the card, so the window below takes no keys or
     // shortcuts while the question is up, as under any dialog.
-    let dark = ui.ctx().global_style().visuals.dark_mode;
     let card = crate::tinta_consent_card::Card {
         lang: crate::i18n::current().code(),
         app: "Tinta Presenta",
-        accent: ACCENT[usize::from(dark)],
+        accent: None,
         title: tl(TITLE),
         yes: tl(YES),
         no: tl(NO),
@@ -71,9 +70,6 @@ pub(crate) fn first_start(app: &mut SlideApp, ui: &mut Ui) {
         set(app, json!({"value": answer}));
     }
 }
-
-/// The app's colour (its icon's), light and dark.
-const ACCENT: [egui::Color32; 2] = [egui::Color32::from_rgb(0x9A, 0x58, 0x0C), egui::Color32::from_rgb(0xE8, 0xA9, 0x55)];
 
 /// What the Preferences (File › Options) section shows: a copy of the settings, refreshed each
 /// pass, because the dialog doesn't hold the app.
