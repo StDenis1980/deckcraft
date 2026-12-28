@@ -60,7 +60,7 @@ render() {
     # The release's from-source manifest has no Tinta counterpart (yet), so the comment pointing
     # at it goes too.
     grep -v -F -e "$ARTCRAFT_GRANT" "$UPSTREAM_MANIFEST" |
-      sed -e '/(same directory) is the from-source manifest/,/packaging-lint/c\
+      sed -e '/(same directory) is the from-source manifest/,/packaging-lint\|flatpak_updates checks/c\
 # A from-source manifest under the Tinta id (for Flathub) does not exist yet.'
   } >"$tmp"
   brand_rewrite "$tmp"
