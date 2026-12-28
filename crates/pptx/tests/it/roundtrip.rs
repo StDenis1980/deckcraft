@@ -206,6 +206,8 @@ pub fn rich_deck() -> Presentation {
             shape: ids[3],
             class: AnimClass::Emphasis,
             effect: "spin".into(),
+            // The engine always names the direction; a file says it by the sign of the turn.
+            option: "clockwise".into(),
             start: AnimStart::AfterPrevious,
             duration_ms: 2000,
             ..Default::default()
@@ -2137,7 +2139,8 @@ fn compress_pictures_shrinks_the_file_and_keeps_shared_originals() {
     assert!(s.execute("picture.compress", &json!({"ppi": 5, "all": true})).is_err());
 }
 
-/// #203: SmartArt we can't draw kept its XML but lost its diagram parts on save.
+/// #203: SmartArt we can't draw kept its XML but lost its diagram parts on save. (Updated with the
+/// craft-libs move that reads a diagram without a cached drawing as a diagram.)
 #[test]
 fn smartart_without_a_drawing_keeps_its_parts() {
     let mut p = defaults::new_presentation(None);
@@ -2161,14 +2164,18 @@ fn smartart_without_a_drawing_keeps_its_parts() {
     s.shapes.push(frame);
     p.slides.push(Arc::new(s));
 
-    // Twice: the second save starts from what the first one wrote.
+    // Twice: the second save starts from what the first one wrote. A diagram with text but no
+    // cached drawing now comes back as a diagram (nodes, layout, style and colours), not as an
+    // opaque object: its data survives in the nodes and is written as diagram parts.
     let q = round(&round(&p));
-    let ShapeKind::Opaque { parts, .. } = &by_name(&q.slides[1], "Diagram 3").kind else { panic!("not kept as an object") };
-    assert_eq!(parts.len(), 4, "data, layout, style and colours all kept");
-    let data = q.media(parts.iter().find(|(_, k, _)| k.ends_with("/diagramData")).expect("data").2).expect("media");
-    let data = String::from_utf8_lossy(&data.data);
-    assert!(data.contains("Manager"), "{data}");
-    assert!(!data.contains("dataModelExt"), "the link to a drawing that isn't written is dropped: {data}");
+    let g = by_name(&q.slides[1], "Diagram 3");
+    let d = g.diagram.as_ref().expect("kept as a diagram");
+    assert_eq!(d.nodes.iter().map(|n| n.text.as_str()).collect::<Vec<_>>(), ["Manager"]);
+    assert!(d.layout_xml.is_some() && d.style_xml.is_some() && d.colors_xml.is_some(), "layout, style and colours all kept");
+    let bytes = deckcraft_pptx::export(&q).expect("export");
+    let zip = zip::ZipArchive::new(std::io::Cursor::new(bytes)).expect("zip");
+    assert!(zip.file_names().any(|n| n.contains("diagrams/data")), "written as diagram parts");
+    assert!(!zip.file_names().any(|n| n.starts_with("ppt/media/") && n.ends_with(".xml")), "not as media");
 }
 
 /// #203: a legacy OLE object (preview in the VML drawing we don't write) is saved in PowerPoint's
