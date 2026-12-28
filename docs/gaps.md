@@ -192,11 +192,11 @@ the owner, is needed before writing it.
 
 ### Interactive decks: media-action links, audio-triggered effects and click boxes
 - **Evidence:** the slide show plays click-triggered animations, keeps each slide's state across
-  visits and ignores shapes an animation has hidden (`crates/anim/src/interact.rs`). Still open,
-  found by running three classroom game decks (Jeopardy-style boards, hide-and-reveal, score
+  visits and ignores shapes an animation has hidden (`crates/anim/src/interact.rs`). Found by running three classroom game decks (Jeopardy-style boards, hide-and-reveal, score
   counters): a click on a shape whose action is "play sound" (`ppaction://media`, 126 and 486
-  shapes in two decks) does nothing; triggers that start on `onStopAudio` or `begin` conditions are
-  not read as triggers; click boxes are the shape's bounding box (a hexagon's corners count).
+  shapes in two decks) now plays the shape's sound (`a:snd`, also on text links; it shares the
+  transition sound's voice, so a new one replaces the playing one). Still open: triggers that start
+  on `onStopAudio` or `begin` conditions are not read as triggers; click boxes are the shape's bounding box (a hexagon's corners count).
   Slide-show click targets now follow animated translations and scales, including text links.
   Trigger sequences now keep their separate
   click steps on PPTX save, including paragraph builds (`crates/pptx/tests/it/trigger_steps.rs`).

@@ -106,6 +106,8 @@ pub struct Show {
     media_clock: Option<(usize, f64)>,
     /// Media effects set off and not yet carried out: (shape, effect id).
     media_cues: Vec<(ShapeId, String)>,
+    /// Sounds set off by clicks on shapes and links, until the media pass plays them.
+    link_sounds: Vec<(Option<deckcraft_model::MediaId>, bool)>,
     /// Hidden-logic time anchor: the last visible egui time and the monotonic instant of that
     /// visible frame. `run_logic` does not refresh `InputState::time`, so this lets a hidden show
     /// keep playing from wall time without a draw.
@@ -254,6 +256,7 @@ impl Show {
             links: None,
             media_clock: None,
             media_cues: vec![],
+            link_sounds: vec![],
             hidden_anchor: None,
         }
     }

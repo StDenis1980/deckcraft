@@ -2579,3 +2579,36 @@ fn finishing_a_transition_holds_an_elapsed_after_timing_for_that_pass() {
     assert!(show.queue_clock_actions(&doc, &media, now + 0.25, &mut actions));
     assert!(!actions.is_empty(), "a later pass takes the elapsed After timing");
 }
+
+/// A click on a shape whose action plays a sound (`a:snd`, as the game decks use) starts that sound,
+/// whatever the action is; the click on the background starts none.
+#[test]
+fn a_click_on_a_shape_with_a_sound_plays_it() {
+    let mut session = deckcraft_engine::Session::with_new();
+    let size = session.active().unwrap().doc.slide_size;
+    let r = session.execute("shape.insert", &json!({"preset": "rect", "rect": [0.0, 0.0, size.width / 2.0, size.height]})).unwrap();
+    session.execute("shape.action", &json!({"action": "playMedia", "ids": [r["id"]]})).unwrap();
+    session.execute("slide.new", &json!({"layout": "blank"})).unwrap();
+    session
+        .edit(|doc, _| {
+            let media = doc.add_media("ding.wav", "audio/wav", silent_wav(10)).unwrap();
+            let slide = std::sync::Arc::make_mut(&mut doc.slides[0]);
+            for shape in &mut slide.shapes {
+                if let Some(link) = shape.click.as_mut() {
+                    link.sound = Some(media);
+                }
+            }
+            Ok(())
+        })
+        .unwrap();
+    let mut harness =
+        harness_with(session, Services::default(), egui_kittest::Harness::builder().with_size(vec2(1000.0, 700.0)).with_step_dt(0.25), |_| {});
+    harness.state_mut().ui.presenter_view = false;
+    harness.run_steps(3);
+    harness.state_mut().start_show(0, false);
+    harness.run_steps(2);
+    assert!(!harness.state().media.is_playing(super::media::TRANSITION_SOUND));
+    click_at(&mut harness, pos2(150.0, 350.0));
+    harness.run_steps(2);
+    assert!(harness.state().media.is_playing(super::media::TRANSITION_SOUND), "the shape's sound plays");
+}
