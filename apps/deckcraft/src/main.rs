@@ -31,6 +31,7 @@ mod nightly_session;
 mod platform_dir;
 mod process_identity;
 mod profile_root;
+mod start_failure;
 mod tinta_feedback_send;
 mod tinta_report;
 
@@ -561,6 +562,10 @@ fn main() -> eframe::Result {
     );
     // The exit hook normally finished it already; this covers a start that never created a window.
     nightly_session::finish_once(&session, notice_shown.load(std::sync::atomic::Ordering::Relaxed));
+    // Say why instead of exiting silently (`start_failure`).
+    if let Err(e) = &result {
+        start_failure::report(e);
+    }
     result
 }
 

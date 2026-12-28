@@ -182,8 +182,11 @@ pub(crate) mod tests {
         h.get_by_label(CHECKBOX).click();
         h.run_steps(2);
         assert_eq!(h.state().session.prefs.tinta_reports.consent, Some(false));
+        // The Preferences page is long now; bring the button into view before the click.
+        h.get_by_label(FORGET).scroll_to_me();
+        h.run_steps(3);
         h.get_by_label(FORGET).click();
-        h.run_steps(2);
+        h.run_steps(5);
         assert!(h.state().session.prefs.tinta_reports.forget_pending.is_some());
         let _ = h.get_by_label(PENDING);
     }
