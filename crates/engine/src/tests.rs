@@ -4108,6 +4108,43 @@ mod copy_remap {
     }
 
     #[test]
+    fn copied_text_with_a_picture_bullet_keeps_it_in_another_deck() {
+        let mut a = Session::with_new();
+        let mut b = Session::with_new();
+        let bullet = |s: &mut Session, tag: &str| {
+            let doc = Arc::make_mut(&mut s.doc_mut().unwrap().doc);
+            doc.add_media("bullet.png", "image/png", format!("{tag} bullet").into_bytes()).expect("media")
+        };
+        let ma = bullet(&mut a, "a");
+        // Deck b already uses that id for other bytes, so the pasted picture needs a new one.
+        let mb = bullet(&mut b, "b");
+        assert_eq!(ma, mb);
+        let r = a.execute("shape.insert", &json!({"preset": "rect", "rect": [50.0, 50.0, 300.0, 100.0], "text": "one\nitem"})).unwrap();
+        let ida = r["id"].as_u64().unwrap();
+        {
+            let doc = Arc::make_mut(&mut a.doc_mut().unwrap().doc);
+            let slide = Arc::make_mut(&mut doc.slides[0]);
+            let sh = slide.shapes.iter_mut().find(|x| u64::from(x.id.0) == ida).unwrap();
+            sh.text.as_mut().unwrap().paragraphs[1].props.bullet = Some(Bullet::Picture { media: ma });
+        }
+        a.execute("text.edit", &json!({"id": ida})).unwrap();
+        a.execute("text.selectAll", &json!({})).unwrap();
+        a.execute("edit.copy", &json!({})).unwrap();
+
+        b.clipboard = a.clipboard.clone();
+        let r = b.execute("shape.insert", &json!({"preset": "rect", "rect": [50.0, 50.0, 300.0, 100.0], "text": ""})).unwrap();
+        let idb = r["id"].as_u64().unwrap();
+        b.execute("text.edit", &json!({"id": idb})).unwrap();
+        b.execute("edit.paste", &json!({})).unwrap();
+        let d = b.doc().unwrap();
+        let sh = d.doc.slides[0].shapes.iter().find(|x| u64::from(x.id.0) == idb).unwrap();
+        // The first pasted paragraph joins the one at the caret; the next one brings its own bullet.
+        let Some(Bullet::Picture { media }) = &sh.text.as_ref().unwrap().paragraphs[1].props.bullet else { panic!("the picture bullet was lost") };
+        assert_eq!(d.doc.media(*media).unwrap().data.as_ref(), b"a bullet");
+        assert_eq!(d.doc.media(mb).unwrap().data.as_ref(), b"b bullet", "deck b's own picture is untouched");
+    }
+
+    #[test]
     fn a_slide_pasted_into_another_deck_keeps_its_table_pictures_and_transition_sound() {
         let mut a = Session::with_new();
         let mut b = Session::with_new();
