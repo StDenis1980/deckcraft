@@ -257,7 +257,7 @@ the owner, is needed before writing it.
 
 ### Smaller missing rows
 Zoom: live thumbnails, the zoom-in animation and the native `p166:sldZm` element (3–5 h;
-`insert.zoom` makes linked pictures with Return to Zoom), reuse slides pane with thumbnails
+`insert.zoom` makes linked pictures with Return to Zoom), reuse slides (thumbnails beside the titles: done; a docked pane that stays open is not)
 (1–2 h; `slide.reuseList` picks which slides of a file to insert, #1103; reused content now fits the destination size), laser pointer from the presenter window (1–2 h),
 artistic effects (3–6 h for the other 15 of 22; 7 approximated and round-tripped), remove
 background (6–10 h; needs a model or a classical matte), insert screenshot (2–3 h), record
