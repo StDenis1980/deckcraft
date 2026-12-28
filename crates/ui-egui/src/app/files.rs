@@ -5,7 +5,7 @@ use std::sync::Arc;
 
 use craft::host::{PickId, PickRequest, Picked, WriteIntent};
 use deckcraft_engine::cmd::file::{
-    WRITABLE_EXTENSIONS, format_for_path, is_presentation_save_format, mark_saved_snapshot, presentation_save_format, save_bytes,
+    WRITABLE_EXTENSIONS, format_for_path, is_presentation_save_format, mark_saved_snapshot, presentation_save_format, save_bytes, save_document_bytes,
 };
 use deckcraft_model::Presentation;
 
@@ -367,6 +367,34 @@ impl SlideApp {
             path,
             |path| files.read_metadata(Path::new(path)).map_err(|e| e.to_string()),
             |path| files.read(Path::new(path)).map_err(|e| e.to_string()),
+        );
+        let loaded = match loaded {
+            Ok(loaded) => loaded,
+            // A protected presentation: ask for its password; the prompt opens it.
+            Err(e) if e.to_string().contains(deckcraft_engine::cmd::file::PASSWORD_REQUIRED) => {
+                self.open_dialog("password", json!({"path": path}));
+                return Ok(());
+            }
+            Err(e) => return Err(e.to_string()),
+        };
+        let token = self.session.stage_loaded(loaded);
+        self.session.execute("file.adopt", &json!({"path": path, "token": token})).map_err(|e| e.to_string())?;
+        self.note_recent(path);
+        Ok(())
+    }
+
+    /// Opens a password-protected presentation with the password typed for it. A wrong one is an
+    /// error that contains [`deckcraft_engine::cmd::file::WRONG_PASSWORD`], so the prompt asks again.
+    pub fn open_path_with_password(&mut self, path: &str, password: &str) -> Result<(), String> {
+        if self.show_if_open(path) {
+            return Ok(());
+        }
+        let files = self.host.files();
+        let loaded = deckcraft_engine::cmd::file::read_presentation_file_with_password_via(
+            path,
+            |path| files.read_metadata(Path::new(path)).map_err(|e| e.to_string()),
+            |path| files.read(Path::new(path)).map_err(|e| e.to_string()),
+            Some(password),
         )
         .map_err(|e| e.to_string())?;
         let token = self.session.stage_loaded(loaded);
@@ -508,12 +536,13 @@ impl SlideApp {
             return SaveOutcome::Failed("the presentation is no longer open".into());
         };
         let snapshot = doc.doc.clone();
+        let password = doc.password.clone();
         if self.document_save_pending(uid) {
             return self.file_failure("A save of this presentation is still waiting".into());
         }
         let ext = if is_presentation_save_format(format) { format } else { "deckcraft" };
         let name = suggested.to_owned();
-        let bytes = match save_bytes(&snapshot, ext) {
+        let bytes = match save_document_bytes(&snapshot, ext, password.as_ref()) {
             Ok(bytes) => bytes,
             Err(e) => return self.file_failure(e.to_string()),
         };
@@ -940,6 +969,7 @@ impl SlideApp {
             return outcome;
         };
         let snapshot = d.doc.clone();
+        let password = d.password.clone();
         let mut own = d.path.clone();
         let (name, format, refused) = save_target(d);
         if let Some(original) = refused {
@@ -952,7 +982,7 @@ impl SlideApp {
             ));
             own = None;
         }
-        let bytes = match save_bytes(&snapshot, format) {
+        let bytes = match save_document_bytes(&snapshot, format, password.as_ref()) {
             Ok(bytes) => bytes,
             Err(e) => {
                 let outcome = self.file_failure(e.to_string());
@@ -1192,7 +1222,9 @@ impl SlideApp {
                         bytes
                     } else {
                         // The picker may choose a different writable extension; the captured snapshot stays fixed.
-                        encoded = save_bytes(snapshot, format).map_err(|e| e.to_string())?;
+                        let uid = transfer.batch.borrow().uid;
+                        let password = self.session.documents().iter().find(|d| d.uid == uid).and_then(|d| d.password.clone());
+                        encoded = save_document_bytes(snapshot, format, password.as_ref()).map_err(|e| e.to_string())?;
                         &encoded
                     }
                 }

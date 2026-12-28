@@ -15,6 +15,8 @@ repository = "https://github.com/storytold/deckcraft"
 craft-opc = { git = "https://github.com/StDenis1980/craft-libs", rev = "a7de8362e6c71e0b0360f899718969afd0e2df59", version = "0.1.0" }
 # Compound File Binary directory reads (password-protected deck detection).
 craft-cfb = { git = "https://github.com/StDenis1980/craft-libs", rev = "a7de8362e6c71e0b0360f899718969afd0e2df59", version = "0.1.0" }
+# Password-protected Office packages (MS-OFFCRYPTO agile and standard encryption).
+craft-offcrypto = { git = "https://github.com/StDenis1980/craft-libs", rev = "a7de8362e6c71e0b0360f899718969afd0e2df59", version = "0.1.0" }
 # Bounded XML reader and writer primitives.
 craft-xml = { git = "https://github.com/StDenis1980/craft-libs", rev = "a7de8362e6c71e0b0360f899718969afd0e2df59", version = "0.1.0" }
 # DrawingML colours, themes, charts, tables and text (craft-libs#778, #792).

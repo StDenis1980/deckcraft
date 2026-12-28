@@ -32,6 +32,7 @@ mod hyperlink;
 mod insert_forms;
 mod language;
 mod paragraph;
+mod password;
 mod photo_album;
 /// Preferences drafts and their nested AutoCorrect transaction.
 pub(crate) mod preferences;
@@ -243,6 +244,7 @@ pub(crate) fn open_now(app: &mut SlideApp, ctx: &Context, host: &mut DialogHost,
         "quit" => closing::open(app, ctx, host, craft::quit::CloseScope::Quit),
         "close" => closing::open(app, ctx, host, craft::quit::CloseScope::Close),
         "about" => about::open(app, ctx, host, params),
+        "password" => password::open(app, ctx, host, params),
         "keyboard" => crate::tinta_keys::open(app, ctx, host, params),
         "preferences" => preferences::open(app, ctx, host, params),
         "autocorrect" => preferences::open_autocorrect(app, ctx, host, params),
@@ -299,6 +301,7 @@ fn settle(app: &mut SlideApp, ctx: &Context, host: &mut DialogHost, spelled: &mu
     closing::pump(app, ctx, host);
     save_failure::pump(app, ctx, host);
     about::pump(app, ctx, host);
+    password::pump(app, ctx, host);
     crate::tinta_keys::pump(app, ctx, host);
 }
 

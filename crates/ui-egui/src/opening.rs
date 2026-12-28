@@ -165,6 +165,10 @@ impl SlideApp {
                         Err(e) => self.notify(e.to_string()),
                     }
                 }
+                // A protected presentation: ask for its password; the prompt opens it.
+                Err(e) if e.contains(deckcraft_engine::cmd::file::PASSWORD_REQUIRED) => {
+                    self.open_dialog("password", serde_json::json!({"path": o.path}));
+                }
                 Err(e) => self.notify(e),
             }
         }

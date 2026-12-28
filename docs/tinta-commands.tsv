@@ -67,6 +67,7 @@ edit.selectAll	reads_document
 edit.undo	reads_document
 file.adopt	reads_disk,reads_document
 file.close	reads_document
+file.encrypt	reads_document
 file.errorReports	network,reads_document
 file.export	reads_document,writes_disk
 file.info	reads_document

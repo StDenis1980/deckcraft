@@ -9,6 +9,7 @@ description = "DeckCraft engine: sessions, undo history, selection, the command 
 workspace = true
 
 [dependencies]
+zeroize = "1"
 deckcraft-brand = { workspace = true }
 craft-mime = { workspace = true }
 # Tells EMF from WMF when a picture is inserted (#2392).
