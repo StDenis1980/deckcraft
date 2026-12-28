@@ -341,8 +341,8 @@ mod tests {
         let pic = Shape {
             kind: ShapeKind::Picture {
                 fill: PictureFill {
-                    artistic: Some(Artistic { effect: "artisticBlur".into(), original: MediaId(9002) }),
                     svg: Some(MediaId(9011)),
+                    artistic: Some(Artistic { effect: "artisticBlur".into(), original: MediaId(9002) }),
                     ..pf(9001)
                 },
             },
@@ -388,7 +388,9 @@ mod tests {
         assert_eq!(got, (9001..=9011).map(MediaId).collect::<Vec<_>>());
         let mut slide = p.slides.first().map(|s| slide_media(s)).unwrap_or_default();
         slide.sort();
-        assert_eq!(slide, (9001..=9008).chain([9011]).map(MediaId).collect::<Vec<_>>());
+        let mut expected_slide: Vec<MediaId> = (9001..=9008).map(MediaId).collect();
+        expected_slide.push(MediaId(9011));
+        assert_eq!(slide, expected_slide);
     }
 
     #[test]
@@ -398,7 +400,9 @@ mod tests {
         visit_mut::slide(&mut s, &mut |id: &mut MediaId| id.0 += 100);
         let mut got = slide_media(&s);
         got.sort();
-        assert_eq!(got, (9101..=9108).chain([9111]).map(MediaId).collect::<Vec<_>>());
+        let mut expected_slide: Vec<MediaId> = (9101..=9108).map(MediaId).collect();
+        expected_slide.push(MediaId(9111));
+        assert_eq!(got, expected_slide);
     }
 
     /// SmartArt and OLE objects keep their parts as media items (#209); those count as used.
