@@ -83,6 +83,24 @@ fn elements_menu(app: &mut SlideApp, ui: &mut egui::Ui, id: u32, chart: &deckcra
                 cx.request_close();
             }
         }
+        if MenuItem::new(tl!("Format Axes…")).show(ui).ran {
+            app.open_dialog(
+                "chartAxis",
+                json!({
+                    "id": id,
+                    "yMin": chart.y_min,
+                    "yMax": chart.y_max,
+                    "yMajor": chart.y_major,
+                    "yLog": chart.y_log_base,
+                    "yFormat": chart.y_format,
+                    "catReversed": chart.cat_reversed,
+                    "yHidden": chart.y_hidden,
+                    "gapWidth": chart.gap_width,
+                    "overlap": chart.overlap,
+                }),
+            );
+            cx.request_close();
+        }
         Divider::horizontal().show(ui);
         for (label, value) in [
             (tl!("Legend: None"), None),

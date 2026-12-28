@@ -183,6 +183,78 @@ pub(crate) mod chart_text {
     }
 }
 
+/// The chart axis form: the value axis scale and the category order, through `chart.options`.
+pub(crate) mod chart_axis {
+    use super::{Context, DialogFields, DialogHost, FieldValue, HostedParamDialog, Param, ParamKind, ParamResult, SlideApp, Value, form, json};
+
+    /// A number as the text field shows it: empty for "automatic".
+    fn shown(v: Option<&Value>) -> String {
+        v.and_then(Value::as_f64).map(|n| n.to_string()).unwrap_or_default()
+    }
+
+    /// Opens the form with the chart's current axis settings (`id`, `yMin`, `yMax`, `yMajor`, `yLog`,
+    /// `yFormat`, `catReversed`, `yHidden`, `gapWidth`, `overlap`).
+    pub(crate) fn open(_: &SlideApp, ctx: &Context, params: &Value) -> HostedParamDialog {
+        let mut fields = DialogFields::from_pairs([
+            ("min", shown(params.get("yMin"))),
+            ("max", shown(params.get("yMax"))),
+            ("major", shown(params.get("yMajor"))),
+            ("log", shown(params.get("yLog"))),
+            ("format", params.get("yFormat").and_then(Value::as_str).unwrap_or_default().to_string()),
+        ]);
+        fields.set("id", FieldValue::Json(params.get("id").cloned().unwrap_or_default()));
+        fields.set("reversed", params.get("catReversed").and_then(Value::as_bool).unwrap_or(false));
+        fields.set("hidden", params.get("yHidden").and_then(Value::as_bool).unwrap_or(false));
+        fields.set("gap", params.get("gapWidth").and_then(Value::as_f64).unwrap_or(150.0));
+        fields.set("overlap", params.get("overlap").and_then(Value::as_f64).unwrap_or(0.0));
+        let rows = vec![
+            Param::read_only_text("note", "", tl!("Leave a box empty for the automatic value.")).full_width(),
+            Param::new("min", tl!("Minimum:"), ParamKind::text("")),
+            Param::new("max", tl!("Maximum:"), ParamKind::text("")),
+            Param::new("major", tl!("Major unit:"), ParamKind::text("")),
+            Param::new("log", tl!("Logarithmic scale, base (2 to 1000):"), ParamKind::text("")),
+            Param::new("format", tl!("Number format:"), ParamKind::text("")),
+            Param::new("hidden", tl!("Hide the value axis"), ParamKind::bool(false)),
+            Param::new("reversed", tl!("Categories in reverse order"), ParamKind::bool(false)),
+            Param::new("gap", tl!("Gap width (%):"), ParamKind::number(Some(0.0), Some(500.0), 150.0, 1.0, 0)),
+            Param::new("overlap", tl!("Series overlap (%):"), ParamKind::number(Some(-100.0), Some(100.0), 0.0, 1.0, 0)),
+            Param::new("id", "id", ParamKind::int(Some(0), None, 0)).shown(false),
+        ];
+        form(ctx, "chartAxis", "Format Axes", fields, rows, "OK")
+    }
+
+    /// A box that is empty means automatic (`null`); anything else must be a number.
+    fn number(fields: &DialogFields, key: &str, what: &str) -> Result<Value, String> {
+        let text = fields.text(key).unwrap_or_default().trim();
+        if text.is_empty() {
+            return Ok(Value::Null);
+        }
+        text.parse::<f64>().ok().filter(|n| n.is_finite()).map(|n| json!(n)).ok_or_else(|| format!("{what} must be a number"))
+    }
+
+    /// Applies the settings in one `chart.options` call, so one Undo takes them back.
+    pub(crate) fn finish(app: &mut SlideApp, result: &ParamResult, _: &mut DialogHost) -> Result<(), String> {
+        let f = &result.fields;
+        let format = f.text("format").unwrap_or_default().trim();
+        app.run(
+            "chart.options",
+            json!({
+                "id": f.get("id"),
+                "yMin": number(f, "min", "Minimum")?,
+                "yMax": number(f, "max", "Maximum")?,
+                "yMajor": number(f, "major", "Major unit")?,
+                "yLog": number(f, "log", "The logarithmic base")?,
+                "yFormat": if format.is_empty() { Value::Null } else { json!(format) },
+                "yHidden": f.bool("hidden").unwrap_or(false),
+                "catReversed": f.bool("reversed").unwrap_or(false),
+                "gapWidth": f.number("gap"),
+                "overlap": f.number("overlap"),
+            }),
+        )
+        .map(|_| ())
+    }
+}
+
 /// The layout rename form.
 pub(crate) mod rename_layout {
     use super::{Context, DialogHost, HostedParamDialog, ParamResult, SlideApp, Value, finish_rename, rename};

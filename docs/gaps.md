@@ -146,7 +146,7 @@ Detail in [file-format-parity.md](file-format-parity.md).
   (`corpus_charts.rs`) and are drawn: linear, exponential, logarithmic, polynomial, power and
   moving average, with forecast and the equation and R² label. A moving average is drawn with
   neither label. A combo chart's secondary value axis is read (`y2_*`,
-  `Series.secondary_axis`) and is not written back when the chart is rebuilt.
+  `Series.secondary_axis`) and written back when the chart is rebuilt.
   An unchanged chart's embedded workbook now survives save (#335); editing the chart still
   drops it rather than writing a stale spreadsheet. The workbook and other retained chart parts
   also survive `.deckcraft` save/reopen (`crates/engine/tests/it/chart_native.rs`), with binary
@@ -154,9 +154,11 @@ Detail in [file-format-parity.md](file-format-parity.md).
 - **Elements:** Chart Design ▸ Chart Elements adds or removes the title, the two axis titles, the
   legend (none, right, top, bottom, left), data labels and major or minor gridlines; `chart.options`
   also takes `yMin`, `yMax`, `yLog`, `yFormat`, `catReversed`, `legendOverlay`, `gapWidth`, `overlap`,
-  `holeSize`, `yMajor` and `yHidden` (no panel for those yet). The axis titles and the chart title are edited in a small dialog
+  `holeSize`, `yMajor` and `yHidden`; Chart Elements ▸ Format Axes… sets the value axis scale (minimum,
+  maximum, major unit, logarithmic base, number format, hidden), the category order, gap width and series
+  overlap in one dialog (hole size has no panel yet). The axis titles and the chart title are edited in a small dialog
   (Chart Elements ▸ Edit …). `yMajor` and `yHidden` are options too (saved
-  in .pptx since craft-libs#19). A combo chart's secondary axis is still not written.
+  in .pptx since craft-libs#19). A combo chart's secondary value axis is written (craft-libs#22).
 - **Impact:** most business decks have charts; editing their data is routine.
 - **Estimate:** 12–20 h. Data and elements are **beta blockers** (6–10 h).
 

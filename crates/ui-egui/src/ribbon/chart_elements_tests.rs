@@ -99,3 +99,35 @@ fn an_axis_title_is_edited_in_a_dialog_and_an_empty_one_removes_it() {
     h.run_steps(4);
     assert_eq!(chart(&h).axis_titles.1, None);
 }
+
+#[test]
+fn the_axis_scale_is_set_in_a_dialog_and_an_empty_box_means_automatic() {
+    use egui::accesskit::Role;
+    let mut h = harness();
+    let set = |h: &mut Harness<'_, SlideApp>, fields: serde_json::Value| {
+        h.get_by_label("Chart Elements").click();
+        h.run_steps(2);
+        h.get_by_label("Format Axes…").click();
+        h.run_steps(4);
+        let ctx = h.ctx.clone();
+        crate::dialogs::control(h.state_mut(), &ctx, "ui.dialog.set", &json!({"dialog": "top", "fields": fields})).unwrap().unwrap();
+        h.run_steps(2);
+        h.get_by_role(Role::Dialog).get_by_role_and_label(Role::Button, "OK").click();
+        h.run_steps(4);
+    };
+    set(
+        &mut h,
+        json!([
+            {"field": "min", "value": "10"},
+            {"field": "max", "value": "90"},
+            {"field": "major", "value": "20"},
+            {"field": "reversed", "value": true}
+        ]),
+    );
+    let c = chart(&h);
+    assert_eq!((c.y_min, c.y_max, c.y_major, c.cat_reversed), (Some(10.0), Some(90.0), Some(20.0), true));
+    // The dialog starts from what the chart has, and an emptied box goes back to automatic.
+    set(&mut h, json!([{"field": "min", "value": ""}, {"field": "major", "value": ""}, {"field": "reversed", "value": false}]));
+    let c = chart(&h);
+    assert_eq!((c.y_min, c.y_max, c.y_major, c.cat_reversed), (None, Some(90.0), None, false));
+}
