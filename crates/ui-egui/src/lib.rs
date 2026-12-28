@@ -59,6 +59,7 @@ mod app;
 mod icon_sheet;
 mod services;
 mod state;
+mod tinta_consent_card;
 pub mod tinta_convert;
 pub mod tinta_feedback;
 pub mod tinta_keys;
