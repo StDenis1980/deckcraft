@@ -1369,3 +1369,34 @@ animation	Stop	Зупинка
 	■ Stop	■ Зупинити
 	▶ Play All	▶ Відтворити все
 	▶ Play From	▶ Відтворити звідси
+	Slide recording is not supported yet.	Запис слайдів ще не підтримується.
+	Use From Beginning or From Current Slide to rehearse timings.	Щоб відрепетирувати хронометраж, скористайтеся «З початку» або «З поточного слайда».
+	Saturation {pct}%	Насиченість {pct}%
+	DeckCraft can't find “{text}”.	DeckCraft не знаходить «{text}».
+	Match {n} of {total} on slide {slide} (notes).	Збіг {n} з {total} на слайді {slide} (примітки).
+	Match {n} of {total} on slide {slide}.	Збіг {n} з {total} на слайді {slide}.
+	Automatically preview transitions when selecting them	Автоматично показувати попередній перегляд переходів під час вибору
+	Equations currently insert as plain text without formatted math layout.	Наразі рівняння вставляються як звичайний текст без форматованої математичної розмітки.
+	Slide {n}: {issue} — {name}	Слайд {n}: {issue} — {name}
+	Slide {n}: {issue}	Слайд {n}: {issue}
+	Heading sample  {font}	Зразок заголовка  {font}
+	Body sample  {font}	Зразок тексту  {font}
+	Custom width	Власна ширина
+	Slides: choose a range from 1 to {n}	Слайди: виберіть діапазон від 1 до {n}
+	No dictionary installed for {lang}. Only common misspellings are checked.	Для мови {lang} не встановлено словника. Перевіряються лише поширені помилки.
+	Selected text	Вибраний текст
+	Mark all text in the presentation as:	Позначити весь текст презентації як:
+	Mark selected text as:	Позначити вибраний текст як:
+	The presentation changed while Replace Font was open. Close and reopen the dialog.	Презентація змінилася, поки було відкрито «Замінити шрифт». Закрийте й знову відкрийте діалог.
+	“{font}” isn't used explicitly.	«{font}» не використовується явно.
+	Replaced “{font}” with “{replacement}”.	«{font}» замінено на «{replacement}».
+	Accent 1	Акцент 1
+	Accent 2	Акцент 2
+	Accent 3	Акцент 3
+	Accent 4	Акцент 4
+	Accent 5	Акцент 5
+	Accent 6	Акцент 6
+	Very tight	Дуже щільно
+	Tight	Щільно
+	Loose	Вільно
+	Very loose	Дуже вільно

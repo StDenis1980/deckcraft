@@ -1365,3 +1365,34 @@ animation	Stop	Detener
 	− Row	− Fila
 	− Series	− Serie
 	Switch Row/Column	Cambiar filas/columnas
+	Slide recording is not supported yet.	La grabación de diapositivas aún no es compatible.
+	Use From Beginning or From Current Slide to rehearse timings.	Use Desde el principio o Desde la diapositiva actual para ensayar los tiempos.
+	Saturation {pct}%	Saturación {pct} %
+	DeckCraft can't find “{text}”.	DeckCraft no encuentra «{text}».
+	Match {n} of {total} on slide {slide} (notes).	Coincidencia {n} de {total} en la diapositiva {slide} (notas).
+	Match {n} of {total} on slide {slide}.	Coincidencia {n} de {total} en la diapositiva {slide}.
+	Automatically preview transitions when selecting them	Previsualizar automáticamente las transiciones al seleccionarlas
+	Equations currently insert as plain text without formatted math layout.	Por ahora las ecuaciones se insertan como texto sin formato matemático.
+	Slide {n}: {issue} — {name}	Diapositiva {n}: {issue} — {name}
+	Slide {n}: {issue}	Diapositiva {n}: {issue}
+	Heading sample  {font}	Ejemplo de título  {font}
+	Body sample  {font}	Ejemplo de texto  {font}
+	Custom width	Ancho personalizado
+	Slides: choose a range from 1 to {n}	Diapositivas: elija un intervalo de 1 a {n}
+	No dictionary installed for {lang}. Only common misspellings are checked.	No hay diccionario instalado para {lang}. Solo se revisan las erratas comunes.
+	Selected text	Texto seleccionado
+	Mark all text in the presentation as:	Marcar todo el texto de la presentación como:
+	Mark selected text as:	Marcar el texto seleccionado como:
+	The presentation changed while Replace Font was open. Close and reopen the dialog.	La presentación cambió mientras estaba abierto Reemplazar fuente. Cierre y vuelva a abrir el cuadro de diálogo.
+	“{font}” isn't used explicitly.	«{font}» no se usa de forma explícita.
+	Replaced “{font}” with “{replacement}”.	Se reemplazó «{font}» por «{replacement}».
+	Accent 1	Énfasis 1
+	Accent 2	Énfasis 2
+	Accent 3	Énfasis 3
+	Accent 4	Énfasis 4
+	Accent 5	Énfasis 5
+	Accent 6	Énfasis 6
+	Very tight	Muy ajustado
+	Tight	Ajustado
+	Loose	Holgado
+	Very loose	Muy holgado
