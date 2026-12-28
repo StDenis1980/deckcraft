@@ -10,7 +10,7 @@ use kurbo::{Affine, BezPath, PathEl, Point, Rect, Shape as _};
 use vello_cpu::{RenderContext, peniko};
 
 use crate::text_draw::{LineIndex, draw_picture_bullets};
-use crate::{ParaState, ShapeState, color, glyph, scale_of, text_transform};
+use crate::{ParaState, ShapeState, color, glyph, layout_transform, scale_of};
 
 /// Most points one warped glyph may have (a hostile size or zoom can't explode the work).
 const MAX_POINTS: usize = 40_000;
@@ -117,7 +117,7 @@ pub(crate) fn draw(
     track_picture_bullet: impl FnMut(Affine, Rect),
 ) {
     let para = |i: usize| state.paras.iter().find(|(p, _)| *p == i).map(|(_, s)| *s).unwrap_or_default();
-    let m = text_transform(m, tr, l.rotation);
+    let m = layout_transform(m, tr, l);
     let n = l.lines.len();
     let lines_of = LineIndex::new(l);
     let mut ink: Vec<Option<Rect>> = vec![None; n];

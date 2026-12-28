@@ -138,6 +138,7 @@ format.textShadow	changes_document,reads_document
 format.textTransparency	changes_document,reads_document
 format.textWarp	changes_document,reads_document
 format.underline	changes_document,reads_document
+format.upright	changes_document,reads_document
 format.wrap	changes_document,reads_document
 guide.add	changes_document,reads_document
 guide.delete	changes_document,reads_document

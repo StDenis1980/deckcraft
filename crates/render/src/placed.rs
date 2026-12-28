@@ -475,7 +475,7 @@ fn place_text(
     vector: bool,
 ) {
     let layout = deckcraft_text::layout(rctx, s, body, &Opts { rect: tr, fields, prompt_color: None, no_shrink: false });
-    let m = crate::text_transform(m, tr, layout.rotation);
+    let m = crate::layout_transform(m, tr, &layout);
     // Field runs carry their saved text (`‹#›`); the layout drew their values, so the body that
     // goes with it (character offsets, text layer) must hold the same values.
     let mut placed = body.clone();
@@ -547,7 +547,7 @@ pub fn text_outline(rctx: &Ctx, s: &Shape, m: Affine) -> (kurbo::BezPath, Option
     let x = resolve::xfrm(rctx, s);
     let tr = shape_geometry(s, x.w, x.h).text_rect;
     let layout = deckcraft_text::layout(rctx, s, body, &Opts { rect: tr, fields: &deckcraft_text::NoFields, prompt_color: None, no_shrink: false });
-    let m = crate::text_transform(m, tr, layout.rotation);
+    let m = crate::layout_transform(m, tr, &layout);
     let mut first = None;
     for run in &layout.runs {
         let k = run.size / run.face.upem.max(1.0);

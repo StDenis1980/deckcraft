@@ -110,6 +110,25 @@ pub fn text_transform(m: Affine, tr: Rect, rotation: f64) -> Affine {
     t
 }
 
+/// [`text_transform`] for a laid-out block. With "Do not rotate text" (`l.upright`) the turn of the
+/// shape (and of the groups it stands in) is taken back out about the text rect's centre, so the
+/// text reads upright on the slide while the shape turns. The text rect keeps its size.
+pub fn layout_transform(m: Affine, tr: Rect, l: &deckcraft_text::TextLayout) -> Affine {
+    let t = text_transform(m, tr, l.rotation);
+    if !l.upright {
+        return t;
+    }
+    // The turn of `m` itself, past any mirroring (which `text_transform` already undid).
+    let c = m.as_coeffs();
+    let (a, b) = if m.determinant() < 0.0 { (-c[0], -c[1]) } else { (c[0], c[1]) };
+    let turn = b.atan2(a);
+    let centre = m * tr.center();
+    if !turn.is_finite() || !centre.is_finite() || turn.abs() < 1e-9 {
+        return t;
+    }
+    Affine::translate(centre.to_vec2()) * Affine::rotate(-turn) * Affine::translate(-centre.to_vec2()) * t
+}
+
 /// The WordArt warp of `s`'s text over its text rectangle `tr`, if it has one DeckCraft draws.
 pub fn text_warp(rctx: &Ctx, s: &Shape, tr: Rect) -> Option<deckcraft_geom::warp::Warp> {
     let bp = resolve::body(rctx, s);
@@ -203,7 +222,7 @@ pub(crate) fn draw_animated_layout(
     track_picture_bullet: impl FnMut(Affine, Rect),
 ) {
     let para = |i: usize| paras.iter().find(|(p, _)| *p == i).map(|(_, s)| *s).unwrap_or_default();
-    let m = text_transform(m, tr, l.rotation);
+    let m = layout_transform(m, tr, l);
     let lines_of = LineIndex::new(l);
     let deco = |ctx: &mut RenderContext, d: &deckcraft_text::Deco| {
         let ps = para(d.para);

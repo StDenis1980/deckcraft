@@ -120,6 +120,8 @@ pub struct TextLayout {
     pub overflow: bool,
     /// Text rotation about the shape centre, degrees (vertical text = 90/270).
     pub rotation: f64,
+    /// "Do not rotate text": the text stays upright on the slide whatever the shape's turn.
+    pub upright: bool,
     /// Per paragraph: (first line index, line count).
     pub para_lines: Vec<(usize, usize)>,
     /// Per paragraph: whether a caret may stand at each character offset 0..=len (grapheme

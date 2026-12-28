@@ -99,7 +99,7 @@ pub(crate) use stroke::stroke;
 use stroke::{MAX_DASHES, dash_with_caps, head_size, limit_dash_count, trim_ends};
 use text_draw::preview_empty_bullets;
 pub(crate) use text_draw::{draw_glyph, fill_deco, glyph, glyph_place};
-pub use text_draw::{draw_layout, draw_layout_with, draw_text, set_prompt_text, text_transform, text_warp};
+pub use text_draw::{draw_layout, draw_layout_with, draw_text, layout_transform, set_prompt_text, text_transform, text_warp};
 
 #[cfg(test)]
 mod tests;

@@ -6,7 +6,7 @@ use super::raster::Image;
 use super::slide::{SlidePart, needs_filters, output_size};
 use super::stroke::{arrowheads, head_trims, stroke, trim_ends};
 use super::text_draw::{
-    desaturate_layout, draw_animated_layout, draw_text, line_bounds, preview_empty_bullets, prompt_body, text_transform, text_warp,
+    desaturate_layout, draw_animated_layout, draw_text, layout_transform, line_bounds, preview_empty_bullets, prompt_body, text_warp,
 };
 use super::*;
 
@@ -1106,7 +1106,7 @@ impl Renderer {
                     preview_empty_bullets(&mut l);
                 }
                 desaturate_layout(&mut l, st, rctx);
-                let tm = text_transform(m, tr, l.rotation);
+                let tm = layout_transform(m, tr, &l);
                 for b in l.lines.iter().filter_map(line_bounds) {
                     // Glyphs reach a little past their carets and line box (italics, swashes).
                     let pad = b.height() * 0.3;
