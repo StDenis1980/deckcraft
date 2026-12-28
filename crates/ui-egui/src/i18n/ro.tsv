@@ -838,3 +838,183 @@
 	▶ Play All	▶ Redă tot
 	▶ Play From	▶ Redă de aici
 	▼ Move Later	▼ Mută mai târziu
+	End Show	Terminare prezentare
+	End of slide show	Sfârșitul prezentării
+	Click to add first slide	Faceți clic pentru a adăuga primul diapozitiv
+	Smaller PDF (150 DPI)	PDF mai mic (150 DPI)
+	Columns…	Coloane…
+	Saved in .deckcraft files only; a .pptx file does not keep it yet.	Se salvează doar în fișierele .deckcraft; un fișier .pptx nu o păstrează încă.
+	Search for a word	Căutare cuvânt
+	Select a word on the slide, or type one above.	Selectați un cuvânt de pe diapozitiv sau tastați unul mai sus.
+	Top Left Corner	Colț stânga sus
+	Play this slide's transition	Redă tranziția acestui diapozitiv
+	Transition to This Slide	Tranziție la acest diapozitiv
+	Effect Options	Opțiuni efect
+	Sound	Sunet
+	Duration	Durată
+	After	După
+	Quick Access Toolbar	Bară de instrumente acces rapid
+	Animation	Animație
+	Advanced Animation	Animație avansată
+	Add Animation	Adăugare animație
+	On Click Of	La clic pe
+	Timing	Temporizare
+	On Click	La clic
+	With Previous	Cu precedentul
+	After Previous	După precedentul
+	Start	Pornire
+	Variants	Variante
+	Style {n}	Stil {n}
+	Design Ideas	Idei de design
+	Opened presentation	Prezentare deschisă
+	Presenter View	Vizualizare prezentator
+	Hide Slide	Ascundere diapozitiv
+	Camera	Cameră
+	Slide recording is not supported yet.	Înregistrarea diapozitivelor nu este încă acceptată.
+	Use From Beginning or From Current Slide to rehearse timings.	Folosiți De la început sau De la diapozitivul curent pentru a repeta temporizările.
+	Pause	Pauză
+	Play	Redare
+	Adjust	Ajustare
+	Remove Background	Eliminare fundal
+	Saturation {pct}%	Saturație {pct}%
+	Artistic Effects	Efecte artistice
+	Compression options	Opțiuni de comprimare
+	Picture Styles	Stiluri de imagine
+	Reset Style	Resetare stil
+	Apply only to this picture	Aplicare doar acestei imagini
+	Delete cropped areas of pictures	Ștergere zone decupate ale imaginilor
+	Compress	Comprimare
+	Tables	Tabele
+	Links	Linkuri
+	Action Button: {kind}	Buton de acțiune: {kind}
+	Text	Text
+	Decorative Text	Text decorativ
+	Decorative Text style {n}	Stil de text decorativ {n}
+	Symbols	Simboluri
+	Media	Media
+	Tools	Instrumente
+	Pens	Creioane
+	Ink to Shape	Scris de mână în formă
+	No Outline	Fără contur
+	No Soft Edges	Fără margini estompate
+	Quick Styles	Stiluri rapide
+	Insert Layout	Inserare aspect
+	Insert Placeholder	Inserare substituent
+	Slides Per Page	Diapozitive pe pagină
+	Reuse Slides…	Reutilizare diapozitive…
+	Reuse Slides (Keep Source Formatting)…	Reutilizare diapozitive (păstrare formatare sursă)…
+	Download Missing Fonts…	Descărcare fonturi lipsă…
+	No Color	Fără culoare
+	Bullet	Marcator
+	No Fill	Fără umplere
+	Clipboard	Clipboard
+	Drawing	Desen
+	Shape Styles	Stiluri de formă
+	Change Chart Type	Schimbare tip grafic
+	Edit Data	Editare date
+	Chart Elements	Elemente de grafic
+	Chart Title	Titlu grafic
+	Category Axis Title	Titlu axă categorii
+	Value Axis Title	Titlu axă valori
+	Axis Title	Titlu axă
+	Edit Chart Title…	Editare titlu grafic…
+	Edit Category Axis Title…	Editare titlu axă categorii…
+	Edit Value Axis Title…	Editare titlu axă valori…
+	Legend: None	Legendă: fără
+	Legend: Right	Legendă: dreapta
+	Legend: Top	Legendă: sus
+	Legend: Bottom	Legendă: jos
+	Legend: Left	Legendă: stânga
+	Data Labels	Etichete de date
+	Major Gridlines	Linii de grilă principale
+	Minor Gridlines	Linii de grilă secundare
+	Dark appearance, switch to light	Aspect întunecat, comutare la deschis
+	Light appearance, switch to dark	Aspect deschis, comutare la întunecat
+	Search commands	Căutare comenzi
+	Text Pane	Panou de text
+	Smooth Corners	Colțuri netezite
+	For rectangles and rounded rectangles	Pentru dreptunghiuri și dreptunghiuri rotunjite
+	DeckCraft can't find “{text}”.	DeckCraft nu găsește „{text}”.
+	Match {n} of {total} on slide {slide} (notes).	Potrivirea {n} din {total} pe diapozitivul {slide} (note).
+	Match {n} of {total} on slide {slide}.	Potrivirea {n} din {total} pe diapozitivul {slide}.
+	Mouse Click	Clic de mouse
+	Action on click	Acțiune la clic
+	Mouse Over	Trecere cu mouse-ul
+	Action on mouse over	Acțiune la trecerea cu mouse-ul
+	Slide	Diapozitiv
+	Custom show	Prezentare personalizată
+	This presentation has no custom shows.	Această prezentare nu are prezentări personalizate.
+	Download Missing Fonts	Descărcare fonturi lipsă
+	Download and Install	Descărcare și instalare
+	The fonts are free and openly licensed. They come from Google Fonts and are installed for every Craft app.	Fonturile sunt gratuite și au licență deschisă. Provin de la Google Fonts și se instalează pentru fiecare aplicație Craft.
+	None of the missing fonts is available from Google Fonts.	Niciunul dintre fonturile lipsă nu este disponibil la Google Fonts.
+	These fonts are missing on this computer. Downloading them connects to the internet.	Aceste fonturi lipsesc de pe acest calculator. Descărcarea lor se conectează la internet.
+	Total:	Total:
+	Replacements	Înlocuiri
+	Agents use DeckCraft without a window. The ArtCraft Launcher's Settings › AI agents switch lets them into the open window once the suite's AI-MCP flag is on.	Agenții folosesc DeckCraft fără fereastră. Comutatorul Setări › Agenți AI din ArtCraft Launcher îi lasă în fereastra deschisă după ce indicatorul AI-MCP al suitei este activat.
+	System language	Limba sistemului
+	Interface size	Dimensiunea interfeței
+	Interface language	Limba interfeței
+	Measurement units	Unități de măsură
+	Your name (comments)	Numele dumneavoastră (comentarii)
+	Automatically preview transitions when selecting them	Previzualizare automată a tranzițiilor la selectarea lor
+	Text:	Text:
+	Equations currently insert as plain text without formatted math layout.	Ecuațiile se inserează deocamdată ca text simplu, fără aspect matematic formatat.
+	Graphic	Grafic
+	Slide {n}: {issue} — {name}	Diapozitivul {n}: {issue} — {name}
+	Slide {n}: {issue}	Diapozitivul {n}: {issue}
+	Heading sample  {font}	Exemplu de titlu  {font}
+	Body sample  {font}	Exemplu de text  {font}
+	Published by {publisher}.	Publicat de {publisher}.
+	MIT OR Apache-2.0 · © 2026 ArtCraft Team and the DeckCraft contributors	MIT OR Apache-2.0 · © 2026 ArtCraft Team și contribuitorii DeckCraft
+	Select All	Selectare totală
+	Select None	Anulare selecție
+	The file was not saved	Fișierul nu a fost salvat
+	Custom width	Lățime personalizată
+	Slides: choose a range from 1 to {n}	Diapozitive: alegeți un interval de la 1 la {n}
+	No dictionary installed for {lang}. Only common misspellings are checked.	Nu este instalat niciun dicționar pentru {lang}. Se verifică doar greșelile obișnuite.
+	Apply to	Aplicare la
+	Selected text	Text selectat
+	Mark all text in the presentation as:	Marcați tot textul din prezentare ca:
+	Mark selected text as:	Marcați textul selectat ca:
+	The presentation changed while Replace Font was open. Close and reopen the dialog.	Prezentarea s-a schimbat cât timp Înlocuire font era deschis. Închideți și redeschideți dialogul.
+	“{font}” isn't used explicitly.	„{font}” nu este folosit explicit.
+	Replaced “{font}” with “{replacement}”.	„{font}” a fost înlocuit cu „{replacement}”.
+	Size (% of text)	Dimensiune (% din text)
+	Accent 1	Accent 1
+	Accent 2	Accent 2
+	Accent 3	Accent 3
+	Accent 4	Accent 4
+	Accent 5	Accent 5
+	Accent 6	Accent 6
+	Custom character	Caracter personalizat
+	Start at	Pornire de la
+	Format:	Format:
+	Presented by a speaker (full screen)	Prezentată de un orator (ecran complet)
+	Browsed by an individual (window)	Răsfoită de o persoană (fereastră)
+	Browsed at a kiosk (full screen)	Răsfoită la un chioșc (ecran complet)
+	Keep mouse cursor visible	Păstrare cursor mouse vizibil
+	Use Destination Theme	Folosire temă destinație
+	Keep Source Formatting	Păstrare formatare sursă
+	Picture (PNG)	Imagine (PNG)
+	Keep Text Only	Păstrare doar text
+	Copy shapes to keep their source formatting.	Copiați formele pentru a le păstra formatarea sursă.
+	Copy shapes to paste them as a picture.	Copiați formele pentru a le lipi ca imagine.
+	Edit the data: first row = series names, first column = X values.	Editați datele: primul rând = numele seriilor, prima coloană = valorile X.
+	− Row	− Rând
+	− Series	− Serie
+	Switch Row/Column	Comutare rând/coloană
+	Very tight	Foarte strâns
+	Tight	Strâns
+	Loose	Larg
+	Very loose	Foarte larg
+	AaBbCcDd	AaBbCcDd
+	Rulers	Rigle
+	Text ruler	Riglă de text
+	Selection	Selecție
+	DeckCraft	DeckCraft
+	(missing)	(lipsă)
+	No recent presentations match “{query}”.	Nicio prezentare recentă nu corespunde „{query}”.
+	No themes or templates match “{query}”.	Nicio temă sau șablon nu corespunde „{query}”.
+	Open from	Deschidere din
+	Print in Grayscale	Imprimare în tonuri de gri
