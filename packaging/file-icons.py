@@ -32,7 +32,7 @@ TYPES = {
     "texto": [("docx", ""), ("doc", ""), ("docm", "M"), ("dotx", "T"), ("dotm", "TM"), ("dot", "T"),
               ("odt", ""), ("rtf", ""), ("md", ""), ("txt", "")],
     "calculo": [("xlsx", ""), ("xlsm", "M"), ("xlsb", ""), ("ods", ""), ("csv", ""), ("tsv", "")],
-    "presenta": [("pptx", ""), ("ppt", ""), ("potx", "T"), ("pot", "T"), ("ppsx", "S"), ("pps", "S"), ("deckcraft", "")],
+    "presenta": [("pptx", ""), ("ppt", ""), ("potx", "T"), ("pot", "T"), ("pptm", "M"), ("potm", "TM"), ("ppsm", "SM"), ("ppsx", "S"), ("pps", "S"), ("deckcraft", "")],
     "correo": [("eml", ""), ("msg", ""), ("pst", ""), ("ics", ""), ("vcf", "")],
 }
 PAGE = "M96 40 H318 L416 138 V472 H96 Z"
@@ -58,7 +58,10 @@ def svg(kind, ext, flags, small=False):
         extra += (f'<circle cx="140" cy="84" r="26" fill="{IVORY}"/><text x="140" y="95" font-family="{FONT}" '
                   f'font-weight="bold" font-size="34" fill="{c}" text-anchor="middle">M</text>')
     if "S" in flags and not small:
-        extra += f'<path d="M132 70 L168 94 L132 118Z" fill="{IVORY}" stroke="{IVORY}" stroke-width="8" stroke-linejoin="round"/>'
+        # Beside the round "M" when the file is macro-enabled too (a slide show with macros).
+        dx = 84 if "M" in flags else 0
+        extra += (f'<path d="M{132 + dx} 70 L{168 + dx} 94 L{132 + dx} 118Z" fill="{IVORY}" stroke="{IVORY}" '
+                  f'stroke-width="8" stroke-linejoin="round"/>')
     text = (f'<text x="256" y="{262 if small else (270 if fs > 60 else 262)}" font-family="{FONT}" font-weight="bold" '
             f'font-size="{fs}" fill="{IVORY}" text-anchor="middle">{label}</text>')
     uid = f"{kind}-{ext}{'-s' if small else ''}"

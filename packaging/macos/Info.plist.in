@@ -120,6 +120,44 @@
       <key>CFBundleTypeMIMETypes</key>
       <array><string>application/vnd.openxmlformats-officedocument.presentationml.slideshow</string></array>
     </dict>
+    <!-- Macro-enabled PowerPoint files: opened for their slides; the macros are neither run nor kept, so
+         a saved copy is a plain .pptx. Matched by extension (no UTI is declared for them), one entry per type for its icon. -->
+    <dict>
+      <key>CFBundleTypeName</key>
+      <string>PowerPoint Macro-Enabled Presentation</string>
+      <key>CFBundleTypeRole</key>
+      <string>Viewer</string>
+      <key>LSHandlerRank</key>
+      <string>Alternate</string>
+      <key>CFBundleTypeIconFile</key>
+      <string>pptm</string>
+      <key>CFBundleTypeExtensions</key>
+      <array><string>pptm</string></array>
+    </dict>
+    <dict>
+      <key>CFBundleTypeName</key>
+      <string>PowerPoint Macro-Enabled Template</string>
+      <key>CFBundleTypeRole</key>
+      <string>Viewer</string>
+      <key>LSHandlerRank</key>
+      <string>Alternate</string>
+      <key>CFBundleTypeIconFile</key>
+      <string>potm</string>
+      <key>CFBundleTypeExtensions</key>
+      <array><string>potm</string></array>
+    </dict>
+    <dict>
+      <key>CFBundleTypeName</key>
+      <string>PowerPoint Macro-Enabled Slide Show</string>
+      <key>CFBundleTypeRole</key>
+      <string>Viewer</string>
+      <key>LSHandlerRank</key>
+      <string>Alternate</string>
+      <key>CFBundleTypeIconFile</key>
+      <string>ppsm</string>
+      <key>CFBundleTypeExtensions</key>
+      <array><string>ppsm</string></array>
+    </dict>
     <!-- PowerPoint 97-2003: opened (imported), never written back. One entry per type, for its icon. -->
     <dict>
       <key>CFBundleTypeName</key>

@@ -86,11 +86,12 @@ Detail in [file-format-parity.md](file-format-parity.md).
   what breaks. **Beta blocker.**
 
 ### Macro-enabled variants open but their macros are dropped
-- **Evidence:** `.pptm`, `.potm` and `.ppsm` open (a notice says the macros are not run or kept) and
-  the Open dialog lists them; Save asks for `.pptx`, `.potx` or `.ppsx`, so a copy has no macros.
-  Not done: OS file associations and icons for the three, writing `vbaProject.bin` back.
+- **Evidence:** `.pptm`, `.potm` and `.ppsm` open (a notice says the macros are not run or kept), are
+  listed by the Open dialog, and have file associations ("Open with"), icons and MIME types on
+  Windows, macOS and Linux. Save asks for `.pptx`, `.potx` or `.ppsx`, so a copy has no macros.
+  Not checked in the installers (the WiX, Info.plist and desktop-file edits were not built here).
 - **Impact:** macro decks open to view and edit, but a saved copy loses the macros.
-- **Estimate:** 2–3 h for associations and icons (`packaging/`); writing the project back is out of scope (no macro runtime).
+- **Estimate:** writing `vbaProject.bin` back is out of scope (no macro runtime).
 
 ### Legacy `.ppt` import is partial
 - **Evidence:** `crates/ppt` opens PowerPoint 97–2003 files (slides, masters, text and styles, shapes,
