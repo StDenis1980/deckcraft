@@ -839,3 +839,162 @@
 	▶ Play All	▶ Alle abspielen
 	▶ Play From	▶ Ab hier abspielen
 	▼ Move Later	▼ Später verschieben
+	End Show	Präsentation beenden
+	End of slide show	Ende der Bildschirmpräsentation
+	Click to add first slide	Klicken, um die erste Folie hinzuzufügen
+	Smaller PDF (150 DPI)	Kleineres PDF (150 DPI)
+	Columns…	Spalten…
+	Saved in .deckcraft files only; a .pptx file does not keep it yet.	Nur in .deckcraft-Dateien gespeichert; eine .pptx-Datei behält es noch nicht.
+	Search for a word	Nach einem Wort suchen
+	Select a word on the slide, or type one above.	Wählen Sie ein Wort auf der Folie aus oder geben Sie oben eines ein.
+	Top Left Corner	Obere linke Ecke
+	Play this slide's transition	Übergang dieser Folie abspielen
+	Transition to This Slide	Übergang zu dieser Folie
+	Effect Options	Effektoptionen
+	Sound	Sound
+	Duration	Dauer
+	After	Danach
+	Quick Access Toolbar	Symbolleiste für den Schnellzugriff
+	Advanced Animation	Erweiterte Animation
+	Add Animation	Animation hinzufügen
+	On Click Of	Beim Klicken auf
+	Timing	Zeitplanung
+	On Click	Beim Klicken
+	With Previous	Mit vorheriger
+	After Previous	Nach vorheriger
+	Start	Start
+	Variants	Varianten
+	Style {n}	Stil {n}
+	Design Ideas	Designideen
+	Opened presentation	Geöffnete Präsentation
+	Presenter View	Referentenansicht
+	Hide Slide	Folie ausblenden
+	Camera	Kamera
+	Slide recording is not supported yet.	Folienaufzeichnung wird noch nicht unterstützt.
+	Use From Beginning or From Current Slide to rehearse timings.	Verwenden Sie Von Beginn an oder Ab aktueller Folie, um die Zeiten zu proben.
+	Saturation {pct}%	Sättigung {pct} %
+	Artistic Effects	Künstlerische Effekte
+	Compression options	Komprimierungsoptionen
+	Picture Styles	Bildformatvorlagen
+	Reset Style	Format zurücksetzen
+	Apply only to this picture	Nur auf dieses Bild anwenden
+	Delete cropped areas of pictures	Zugeschnittene Bildbereiche löschen
+	Compress	Komprimieren
+	Action Button: {kind}	Aktionsschaltfläche: {kind}
+	Decorative Text	Dekorativer Text
+	Decorative Text style {n}	Stil für dekorativen Text {n}
+	Media	Medien
+	Pens	Stifte
+	Ink to Shape	Freihand in Form
+	No Outline	Keine Kontur
+	No Soft Edges	Keine weichen Kanten
+	Quick Styles	Schnellformatvorlagen
+	Insert Layout	Layout einfügen
+	Insert Placeholder	Platzhalter einfügen
+	Slides Per Page	Folien pro Seite
+	Reuse Slides…	Folien wiederverwenden…
+	Reuse Slides (Keep Source Formatting)…	Folien wiederverwenden (Quellformatierung beibehalten)…
+	Download Missing Fonts…	Fehlende Schriften herunterladen…
+	No Fill	Keine Füllung
+	Drawing	Zeichnung
+	Shape Styles	Formenformatvorlagen
+	Change Chart Type	Diagrammtyp ändern
+	Edit Data	Daten bearbeiten
+	Chart Elements	Diagrammelemente
+	Chart Title	Diagrammtitel
+	Category Axis Title	Titel der Kategorieachse
+	Value Axis Title	Titel der Werteachse
+	Axis Title	Achsentitel
+	Edit Chart Title…	Diagrammtitel bearbeiten…
+	Edit Category Axis Title…	Titel der Kategorieachse bearbeiten…
+	Edit Value Axis Title…	Titel der Werteachse bearbeiten…
+	Legend: None	Legende: Keine
+	Legend: Right	Legende: Rechts
+	Legend: Top	Legende: Oben
+	Legend: Bottom	Legende: Unten
+	Legend: Left	Legende: Links
+	Data Labels	Datenbeschriftungen
+	Major Gridlines	Primäre Gitternetzlinien
+	Minor Gridlines	Sekundäre Gitternetzlinien
+	Dark appearance, switch to light	Dunkles Erscheinungsbild, zu Hell wechseln
+	Light appearance, switch to dark	Helles Erscheinungsbild, zu Dunkel wechseln
+	Search commands	Befehle suchen
+	Text Pane	Textbereich
+	Smooth Corners	Ecken abrunden
+	For rectangles and rounded rectangles	Für Rechtecke und abgerundete Rechtecke
+	DeckCraft can't find “{text}”.	DeckCraft findet „{text}“ nicht.
+	Match {n} of {total} on slide {slide} (notes).	Treffer {n} von {total} auf Folie {slide} (Notizen).
+	Match {n} of {total} on slide {slide}.	Treffer {n} von {total} auf Folie {slide}.
+	Mouse Click	Mausklick
+	Action on click	Aktion beim Klicken
+	Mouse Over	Mauszeiger darüber
+	Action on mouse over	Aktion beim Darüberfahren mit der Maus
+	Slide	Folie
+	Custom show	Benutzerdefinierte Präsentation
+	This presentation has no custom shows.	Diese Präsentation hat keine benutzerdefinierten Präsentationen.
+	Download Missing Fonts	Fehlende Schriften herunterladen
+	Download and Install	Herunterladen und installieren
+	The fonts are free and openly licensed. They come from Google Fonts and are installed for every Craft app.	Die Schriften sind kostenlos und offen lizenziert. Sie stammen von Google Fonts und werden für jede Craft-App installiert.
+	None of the missing fonts is available from Google Fonts.	Keine der fehlenden Schriften ist bei Google Fonts verfügbar.
+	These fonts are missing on this computer. Downloading them connects to the internet.	Diese Schriften fehlen auf diesem Computer. Das Herunterladen stellt eine Internetverbindung her.
+	Replacements	Ersetzungen
+	Agents use DeckCraft without a window. The ArtCraft Launcher's Settings › AI agents switch lets them into the open window once the suite's AI-MCP flag is on.	Agenten nutzen DeckCraft ohne Fenster. Der Schalter Einstellungen › KI-Agenten des ArtCraft Launchers lässt sie in das geöffnete Fenster, sobald das AI-MCP-Flag der Suite aktiv ist.
+	System language	Systemsprache
+	Interface size	Oberflächengröße
+	Measurement units	Maßeinheiten
+	Your name (comments)	Ihr Name (Kommentare)
+	Automatically preview transitions when selecting them	Übergänge beim Auswählen automatisch in der Vorschau zeigen
+	Equations currently insert as plain text without formatted math layout.	Gleichungen werden derzeit als einfacher Text ohne formatiertes Mathe-Layout eingefügt.
+	Slide {n}: {issue} — {name}	Folie {n}: {issue} — {name}
+	Slide {n}: {issue}	Folie {n}: {issue}
+	Heading sample  {font}	Überschriftenmuster  {font}
+	Body sample  {font}	Textmuster  {font}
+	Published by {publisher}.	Veröffentlicht von {publisher}.
+	MIT OR Apache-2.0 · © 2026 ArtCraft Team and the DeckCraft contributors	MIT OR Apache-2.0 · © 2026 ArtCraft Team und die DeckCraft-Mitwirkenden
+	Select None	Auswahl aufheben
+	The file was not saved	Die Datei wurde nicht gespeichert
+	Custom width	Benutzerdefinierte Breite
+	Slides: choose a range from 1 to {n}	Folien: Wählen Sie einen Bereich von 1 bis {n}
+	No dictionary installed for {lang}. Only common misspellings are checked.	Kein Wörterbuch für {lang} installiert. Es werden nur häufige Tippfehler geprüft.
+	Apply to	Anwenden auf
+	Selected text	Ausgewählter Text
+	Mark all text in the presentation as:	Gesamten Text der Präsentation markieren als:
+	Mark selected text as:	Ausgewählten Text markieren als:
+	The presentation changed while Replace Font was open. Close and reopen the dialog.	Die Präsentation hat sich geändert, während Schrift ersetzen geöffnet war. Schließen Sie den Dialog und öffnen Sie ihn erneut.
+	“{font}” isn't used explicitly.	„{font}“ wird nicht ausdrücklich verwendet.
+	Replaced “{font}” with “{replacement}”.	„{font}“ durch „{replacement}“ ersetzt.
+	Size (% of text)	Größe (% des Texts)
+	Accent 1	Akzent 1
+	Accent 2	Akzent 2
+	Accent 3	Akzent 3
+	Accent 4	Akzent 4
+	Accent 5	Akzent 5
+	Accent 6	Akzent 6
+	Custom character	Benutzerdefiniertes Zeichen
+	Start at	Beginnen bei
+	Presented by a speaker (full screen)	Von einem Referenten präsentiert (Vollbild)
+	Browsed by an individual (window)	Von einer Einzelperson durchgesehen (Fenster)
+	Browsed at a kiosk (full screen)	An einem Kiosk durchgesehen (Vollbild)
+	Keep mouse cursor visible	Mauszeiger sichtbar lassen
+	Use Destination Theme	Zieldesign verwenden
+	Keep Source Formatting	Quellformatierung beibehalten
+	Picture (PNG)	Bild (PNG)
+	Keep Text Only	Nur Text behalten
+	Copy shapes to keep their source formatting.	Formen kopieren, um ihre Quellformatierung beizubehalten.
+	Copy shapes to paste them as a picture.	Formen kopieren, um sie als Bild einzufügen.
+	Edit the data: first row = series names, first column = X values.	Daten bearbeiten: erste Zeile = Datenreihennamen, erste Spalte = X-Werte.
+	− Row	− Zeile
+	− Series	− Datenreihe
+	Switch Row/Column	Zeile/Spalte vertauschen
+	Very tight	Sehr eng
+	Tight	Eng
+	Loose	Weit
+	Very loose	Sehr weit
+	AaBbCcDd	AaBbCcDd
+	Text ruler	Textlineal
+	DeckCraft	DeckCraft
+	(missing)	(fehlt)
+	No recent presentations match “{query}”.	Keine zuletzt verwendeten Präsentationen passen zu „{query}“.
+	No themes or templates match “{query}”.	Keine Designs oder Vorlagen passen zu „{query}“.
+	Open from	Öffnen aus
+	Print in Grayscale	In Graustufen drucken
