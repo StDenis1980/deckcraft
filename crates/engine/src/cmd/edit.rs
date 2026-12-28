@@ -104,7 +104,8 @@ fn copy_inner(s: &mut Session, p: &Value) -> Result<String> {
     }
     // Selected table cells copy as their text: a tab between cells and a paragraph per row.
     if let Some(plain) = super::table::selected_cells_text(st).filter(|_| p.get("id").is_none() && p.get("ids").is_none()) {
-        s.clipboard = crate::Clipboard { text: Some(TextBody::from_text(&plain)), plain: plain.clone(), ..Default::default() };
+        let cells = super::table::selected_cells_block(st);
+        s.clipboard = crate::Clipboard { text: Some(TextBody::from_text(&plain)), plain: plain.clone(), cells, ..Default::default() };
         return Ok(plain);
     }
     let mut shapes: Vec<Shape> = st
@@ -358,6 +359,12 @@ fn paste(s: &mut Session, p: &Value) -> Result<Value> {
         }
         let plain = s.clipboard.plain.clone();
         return paste_plain(s, &plain);
+    }
+    // Copied cells paste as cells: into the selected table, or as a table of their own.
+    if s.clipboard.cells.is_some()
+        && let Some(done) = super::table::paste_cells(s)
+    {
+        return done;
     }
     let clip = s.clipboard.clone();
     if !clip.slides.is_empty() {

@@ -248,12 +248,12 @@ the owner, is needed before writing it.
   back, which PowerPoint does not.
 - **Estimate:** 1–2 h (bundle openly licensed dictionaries; under 1 h for the AutoFormat option).
 
-### Copying text and cell ranges
+### Copying text with picture bullets
 - **Evidence:** a copied text range carries no media, so a picture bullet in it is lost when
-  pasted into another deck; the writer saves a bullet whose picture is missing as `•`. A copied
-  range of table cells is tab-separated text, not a table, so pasting it makes text rather than
-  cells.
-- **Estimate:** 2–4 h.
+  pasted into another deck; the writer saves a bullet whose picture is missing as `•`. (A copied
+  range of table cells now pastes as cells: into the selected table from its first selected
+  cell, or as a table of its own; a merge in the copied range pastes as separate cells.)
+- **Estimate:** 1–2 h.
 
 ### Equations
 - **Evidence:** checklist row missing; PR #55 (OMML editor, +10.5k lines) is open.

@@ -2752,6 +2752,44 @@ fn table_merge_and_split_only_use_the_target_tables_selection() {
 }
 
 #[test]
+fn copied_cells_paste_as_cells_into_a_table_and_as_a_table_on_a_slide() {
+    let mut s = session();
+    let source = table_at(&mut s, &[100.0, 100.0, 100.0], json!([["a", "b", "x"], ["c", "d", "y"]]));
+    let target = table_at(&mut s, &[100.0, 100.0, 100.0], json!([["1", "2", "3"], ["4", "5", "6"], ["7", "8", "9"]]));
+    s.execute("table.selectCells", &json!({"id": source, "from": [0, 0], "to": [1, 1]})).unwrap();
+    s.execute("table.cellFill", &json!({"color": "#FF0000"})).unwrap();
+    s.execute("table.selectCells", &json!({"id": source, "from": [0, 0], "to": [1, 1]})).unwrap();
+    assert_eq!(s.execute("edit.copy", &json!({})).unwrap()["text"], json!("a\tb\nc\td"));
+
+    // Into the middle of another table: the block lands from the selected cell, and what would
+    // fall past the table's edge is left out.
+    s.execute("table.selectCells", &json!({"id": target, "from": [1, 1]})).unwrap();
+    s.execute("edit.paste", &json!({})).unwrap();
+    let t = table_of(&s, target);
+    let text = |r, c| t.cell(r, c).unwrap().text.text();
+    assert_eq!(
+        (text(0, 0), text(1, 0), text(1, 1), text(1, 2), text(2, 1), text(2, 2)),
+        ("1".into(), "4".into(), "a".into(), "b".into(), "c".into(), "d".into())
+    );
+    assert!(t.cell(1, 1).unwrap().fill.is_some(), "the cell's look comes with its text");
+    assert_eq!(t.n_rows() * t.n_cols(), 9, "the table keeps its size");
+
+    // With no cells selected, a table of those cells is added.
+    s.execute("selection.clear", &json!({})).ok();
+    s.select(|_, sel| {
+        sel.shapes.clear();
+        sel.cells = None;
+    })
+    .unwrap();
+    let before = s.doc().unwrap().shapes().len();
+    s.execute("edit.paste", &json!({})).unwrap();
+    assert_eq!(s.doc().unwrap().shapes().len(), before + 1);
+    let id = *s.doc().unwrap().selection.shapes.first().unwrap();
+    let t = table_of(&s, id);
+    assert_eq!((t.n_rows(), t.n_cols(), t.cell(1, 1).unwrap().text.text()), (2, 2, "d".into()));
+}
+
+#[test]
 fn invalid_named_table_edits_keep_other_tables_selection_data_and_history() {
     let mut s = session();
     let source = table_at(&mut s, &[100.0, 100.0], json!([["a", "b"], ["c", "source"]]));
