@@ -167,12 +167,12 @@ Detail in [file-format-parity.md](file-format-parity.md).
   Shape, Promote, Demote, Remove and layout switching (`crates/engine/src/cmd/smartart.rs`). On
   `.pptx` the outline is written as a real diagram (data, layout, quick style, colours and the
   cached drawing; `crates/pptx/src/dgm.rs`), and PowerPoint diagrams read their outline from the
-  data model, so they get the Text Pane too. 15 layouts (bullet and block lists, five process, two cycle and
-  a radial, hierarchy, two pyramids, two matrices), four SmartArt Styles and Change Colors
-  (colourful or one accent). Still missing: DeckCraft's own layout definitions are simple (not yet
-  checked in PowerPoint itself); PowerPoint has ~200 layouts, picture layouts and 3-D styles; editing an
-  imported diagram's outline redraws it with DeckCraft's layout; a diagram with no cached drawing
-  isn't drawn.
+  data model, so they get the Text Pane too. 45 layouts (lists, processes, cycles, hierarchies,
+  pyramids, matrices, relationship layouts such as Venn, target, gear and funnel, and picture lists),
+  four SmartArt Styles and Change Colors (colourful or one accent). A diagram with no cached drawing
+  is drawn from its nodes when the file opens. Still missing: DeckCraft's own layout definitions are
+  simple (not yet checked in PowerPoint itself); PowerPoint has ~200 layouts and 3-D styles; editing
+  an imported diagram's outline redraws it with DeckCraft's layout.
 - **Impact:** a PowerPoint diagram edited in DeckCraft changes look.
 - **Estimate:** 6–10 h.
 
