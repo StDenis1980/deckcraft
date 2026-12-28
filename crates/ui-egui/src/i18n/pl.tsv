@@ -839,3 +839,161 @@
 	▶ Play All	▶ Odtwórz wszystko
 	▶ Play From	▶ Odtwórz od tego miejsca
 	▼ Move Later	▼ Przenieś później
+	End Show	Zakończ pokaz
+	End of slide show	Koniec pokazu slajdów
+	Click to add first slide	Kliknij, aby dodać pierwszy slajd
+	Smaller PDF (150 DPI)	Mniejszy PDF (150 DPI)
+	Columns…	Kolumny…
+	Saved in .deckcraft files only; a .pptx file does not keep it yet.	Zapisane tylko w plikach .deckcraft; plik .pptx jeszcze tego nie zachowuje.
+	Search for a word	Szukaj słowa
+	Select a word on the slide, or type one above.	Zaznacz słowo na slajdzie lub wpisz je powyżej.
+	Top Left Corner	Lewy górny róg
+	Play this slide's transition	Odtwórz przejście tego slajdu
+	Transition to This Slide	Przejście do tego slajdu
+	Effect Options	Opcje efektu
+	Sound	Dźwięk
+	After	Po
+	Quick Access Toolbar	Pasek narzędzi szybkiego dostępu
+	Advanced Animation	Zaawansowana animacja
+	Add Animation	Dodaj animację
+	On Click Of	Po kliknięciu
+	Timing	Czas
+	On Click	Po kliknięciu
+	With Previous	Z poprzednią
+	After Previous	Po poprzedniej
+	Start	Rozpocznij
+	Variants	Warianty
+	Style {n}	Styl {n}
+	Design Ideas	Pomysły na projekt
+	Opened presentation	Otwarta prezentacja
+	Presenter View	Widok prezentera
+	Hide Slide	Ukryj slajd
+	Camera	Kamera
+	Slide recording is not supported yet.	Nagrywanie slajdów nie jest jeszcze obsługiwane.
+	Use From Beginning or From Current Slide to rehearse timings.	Użyj Od początku lub Od bieżącego slajdu, aby przećwiczyć czasy.
+	Saturation {pct}%	Nasycenie {pct}%
+	Artistic Effects	Efekty artystyczne
+	Compression options	Opcje kompresji
+	Picture Styles	Style obrazu
+	Reset Style	Resetuj styl
+	Apply only to this picture	Zastosuj tylko do tego obrazu
+	Delete cropped areas of pictures	Usuń przycięte obszary obrazów
+	Compress	Kompresuj
+	Action Button: {kind}	Przycisk akcji: {kind}
+	Decorative Text	Tekst dekoracyjny
+	Decorative Text style {n}	Styl tekstu dekoracyjnego {n}
+	Media	Multimedia
+	Pens	Pisaki
+	Ink to Shape	Odręczne na kształt
+	No Outline	Brak konturu
+	No Soft Edges	Brak miękkich krawędzi
+	Quick Styles	Szybkie style
+	Insert Layout	Wstaw układ
+	Insert Placeholder	Wstaw symbol zastępczy
+	Slides Per Page	Slajdów na stronę
+	Reuse Slides…	Użyj ponownie slajdów…
+	Reuse Slides (Keep Source Formatting)…	Użyj ponownie slajdów (zachowaj formatowanie źródła)…
+	Download Missing Fonts…	Pobierz brakujące czcionki…
+	No Fill	Brak wypełnienia
+	Drawing	Rysunek
+	Shape Styles	Style kształtu
+	Change Chart Type	Zmień typ wykresu
+	Edit Data	Edytuj dane
+	Chart Elements	Elementy wykresu
+	Chart Title	Tytuł wykresu
+	Category Axis Title	Tytuł osi kategorii
+	Value Axis Title	Tytuł osi wartości
+	Axis Title	Tytuł osi
+	Edit Chart Title…	Edytuj tytuł wykresu…
+	Edit Category Axis Title…	Edytuj tytuł osi kategorii…
+	Edit Value Axis Title…	Edytuj tytuł osi wartości…
+	Legend: None	Legenda: brak
+	Legend: Right	Legenda: z prawej
+	Legend: Top	Legenda: u góry
+	Legend: Bottom	Legenda: u dołu
+	Legend: Left	Legenda: z lewej
+	Data Labels	Etykiety danych
+	Major Gridlines	Główne linie siatki
+	Minor Gridlines	Pomocnicze linie siatki
+	Dark appearance, switch to light	Ciemny wygląd, przełącz na jasny
+	Light appearance, switch to dark	Jasny wygląd, przełącz na ciemny
+	Search commands	Szukaj poleceń
+	Text Pane	Okienko tekstu
+	Smooth Corners	Zaokrąglij rogi
+	For rectangles and rounded rectangles	Dla prostokątów i prostokątów z zaokrąglonymi rogami
+	DeckCraft can't find “{text}”.	DeckCraft nie może znaleźć „{text}”.
+	Match {n} of {total} on slide {slide} (notes).	Wynik {n} z {total} na slajdzie {slide} (notatki).
+	Match {n} of {total} on slide {slide}.	Wynik {n} z {total} na slajdzie {slide}.
+	Mouse Click	Kliknięcie myszą
+	Action on click	Akcja po kliknięciu
+	Mouse Over	Najechanie myszą
+	Action on mouse over	Akcja po najechaniu myszą
+	Slide	Slajd
+	Custom show	Pokaz niestandardowy
+	This presentation has no custom shows.	Ta prezentacja nie ma pokazów niestandardowych.
+	Download Missing Fonts	Pobierz brakujące czcionki
+	Download and Install	Pobierz i zainstaluj
+	The fonts are free and openly licensed. They come from Google Fonts and are installed for every Craft app.	Czcionki są darmowe i mają otwartą licencję. Pochodzą z Google Fonts i są instalowane dla każdej aplikacji Craft.
+	None of the missing fonts is available from Google Fonts.	Żadna z brakujących czcionek nie jest dostępna w Google Fonts.
+	These fonts are missing on this computer. Downloading them connects to the internet.	Tych czcionek brakuje na tym komputerze. Pobieranie ich wymaga połączenia z internetem.
+	Replacements	Zamienniki
+	Agents use DeckCraft without a window. The ArtCraft Launcher's Settings › AI agents switch lets them into the open window once the suite's AI-MCP flag is on.	Agenci używają DeckCraft bez okna. Przełącznik Ustawienia › Agenci AI w ArtCraft Launcher wpuszcza ich do otwartego okna, gdy flaga AI-MCP pakietu jest włączona.
+	System language	Język systemu
+	Interface size	Rozmiar interfejsu
+	Measurement units	Jednostki miary
+	Your name (comments)	Twoje imię i nazwisko (komentarze)
+	Automatically preview transitions when selecting them	Automatycznie pokazuj podgląd przejść po ich wybraniu
+	Equations currently insert as plain text without formatted math layout.	Równania są obecnie wstawiane jako zwykły tekst, bez sformatowanego układu matematycznego.
+	Slide {n}: {issue} — {name}	Slajd {n}: {issue} — {name}
+	Slide {n}: {issue}	Slajd {n}: {issue}
+	Heading sample  {font}	Przykład nagłówka  {font}
+	Body sample  {font}	Przykład treści  {font}
+	Published by {publisher}.	Opublikowane przez {publisher}.
+	MIT OR Apache-2.0 · © 2026 ArtCraft Team and the DeckCraft contributors	MIT OR Apache-2.0 · © 2026 ArtCraft Team i współtwórcy DeckCraft
+	Select None	Odznacz wszystko
+	The file was not saved	Plik nie został zapisany
+	Custom width	Szerokość niestandardowa
+	Slides: choose a range from 1 to {n}	Slajdy: wybierz zakres od 1 do {n}
+	No dictionary installed for {lang}. Only common misspellings are checked.	Nie zainstalowano słownika dla {lang}. Sprawdzane są tylko częste literówki.
+	Apply to	Zastosuj do
+	Selected text	Zaznaczony tekst
+	Mark all text in the presentation as:	Oznacz cały tekst prezentacji jako:
+	Mark selected text as:	Oznacz zaznaczony tekst jako:
+	The presentation changed while Replace Font was open. Close and reopen the dialog.	Prezentacja zmieniła się, gdy było otwarte Zamień czcionkę. Zamknij i otwórz okno dialogowe ponownie.
+	“{font}” isn't used explicitly.	„{font}” nie jest używana jawnie.
+	Replaced “{font}” with “{replacement}”.	Zamieniono „{font}” na „{replacement}”.
+	Size (% of text)	Rozmiar (% tekstu)
+	Accent 1	Akcent 1
+	Accent 2	Akcent 2
+	Accent 3	Akcent 3
+	Accent 4	Akcent 4
+	Accent 5	Akcent 5
+	Accent 6	Akcent 6
+	Custom character	Znak niestandardowy
+	Start at	Zacznij od
+	Presented by a speaker (full screen)	Prezentowane przez prelegenta (pełny ekran)
+	Browsed by an individual (window)	Przeglądane przez osobę (okno)
+	Browsed at a kiosk (full screen)	Przeglądane w kiosku (pełny ekran)
+	Keep mouse cursor visible	Pokazuj kursor myszy
+	Use Destination Theme	Użyj motywu docelowego
+	Keep Source Formatting	Zachowaj formatowanie źródła
+	Picture (PNG)	Obraz (PNG)
+	Keep Text Only	Zachowaj tylko tekst
+	Copy shapes to keep their source formatting.	Skopiuj kształty, aby zachować ich formatowanie źródłowe.
+	Copy shapes to paste them as a picture.	Skopiuj kształty, aby wkleić je jako obraz.
+	Edit the data: first row = series names, first column = X values.	Edytuj dane: pierwszy wiersz = nazwy serii, pierwsza kolumna = wartości X.
+	− Row	− Wiersz
+	− Series	− Seria
+	Switch Row/Column	Zamień wiersze/kolumny
+	Very tight	Bardzo ciasne
+	Tight	Ciasne
+	Loose	Luźne
+	Very loose	Bardzo luźne
+	AaBbCcDd	AaBbCcDd
+	Text ruler	Linijka tekstu
+	DeckCraft	DeckCraft
+	(missing)	(brak)
+	No recent presentations match “{query}”.	Żadna ostatnia prezentacja nie pasuje do „{query}”.
+	No themes or templates match “{query}”.	Żaden motyw ani szablon nie pasuje do „{query}”.
+	Open from	Otwórz z
+	Print in Grayscale	Drukuj w skali szarości
