@@ -1348,3 +1348,20 @@ animation	Stop	Detener
 	▶ Play All	▶ Reproducir todo
 	▶ Play From	▶ Reproducir desde aquí
 	▼ Move Later	▼ Mover después
+	Click to add first slide	Haga clic para añadir la primera diapositiva
+	Smaller PDF (150 DPI)	PDF más pequeño (150 PPP)
+	Opened presentation	Presentación abierta
+	Download Missing Fonts…	Descargar fuentes que faltan…
+	Dark appearance, switch to light	Apariencia oscura, cambiar a clara
+	Light appearance, switch to dark	Apariencia clara, cambiar a oscura
+	Download Missing Fonts	Descargar fuentes que faltan
+	Download and Install	Descargar e instalar
+	The fonts are free and openly licensed. They come from Google Fonts and are installed for every Craft app.	Las fuentes son gratuitas y de licencia abierta. Proceden de Google Fonts y se instalan para todas las aplicaciones Craft.
+	None of the missing fonts is available from Google Fonts.	Ninguna de las fuentes que faltan está disponible en Google Fonts.
+	These fonts are missing on this computer. Downloading them connects to the internet.	Estas fuentes no están en este equipo. Para descargarlas hace falta conexión a internet.
+	Published by {publisher}.	Publicada por {publisher}.
+	The file was not saved	No se guardó el archivo
+	Edit the data: first row = series names, first column = X values.	Edite los datos: primera fila = nombres de las series, primera columna = valores de X.
+	− Row	− Fila
+	− Series	− Serie
+	Switch Row/Column	Cambiar filas/columnas
