@@ -4,7 +4,7 @@ use std::collections::HashMap;
 use std::sync::Arc;
 
 use deckcraft_media::MediaInfo;
-use deckcraft_model::{MediaId, MediaItem, Presentation, Shape, ShapeKind, defaults};
+use deckcraft_model::{MediaId, MediaItem, Presentation, Shape, ShapeId, ShapeKind, defaults};
 use serde_json::{Value, json};
 
 use super::{CommandSpec, always, bad, base64_decode, base64_encode, bool_or, cmd, f64_or, has_doc, ok, opt_usize_param, str_param, usize_param};
@@ -183,6 +183,7 @@ fn open_other(name: &str, bytes: &[u8]) -> Result<(Presentation, Vec<String>, Ve
         deckcraft_format::repair(&mut p);
         probe_clips(&mut p);
         give_svgs_a_png(&mut p);
+        draw_empty_diagrams(&mut p);
         return Ok((p, lost_slides, warnings));
     }
     if deckcraft_pptx::is_encrypted(bytes) {
@@ -216,6 +217,44 @@ fn open_other(name: &str, bytes: &[u8]) -> Result<(Presentation, Vec<String>, Ve
         return Ok((p, vec![], vec![]));
     }
     Err(EngineError::Other(format!("{name}: not a presentation DeckCraft can read")))
+}
+
+/// Draw each SmartArt graphic a file carries without cached shapes (PowerPoint never laid it out, an
+/// empty placeholder) from its nodes, so it shows and edits like any other diagram. The shapes are
+/// DeckCraft's own layout, which a PowerPoint that opens the saved file replaces with its own.
+fn draw_empty_diagrams(p: &mut Presentation) {
+    fn rec(shapes: &mut [Shape], next: &mut dyn FnMut() -> Option<ShapeId>, depth: usize) {
+        if depth > 64 {
+            return;
+        }
+        for s in shapes {
+            if let (ShapeKind::Group { children, child }, Some(d)) = (&mut s.kind, &mut s.diagram)
+                && children.is_empty()
+                && !d.nodes.is_empty()
+            {
+                let mut kids = crate::cmd::smartart::layout(d, *child);
+                for k in &mut kids {
+                    match next() {
+                        Some(id) => k.id = id,
+                        None => return,
+                    }
+                }
+                *children = kids;
+                // The shapes are ours now: text typed into them goes back to the nodes.
+                d.imported = false;
+            } else if let Some(children) = s.children_mut() {
+                rec(children, next, depth + 1);
+            }
+        }
+    }
+    let mut slides = std::mem::take(&mut p.slides);
+    for slide in &mut slides {
+        if slide.shapes.iter().any(|s| s.diagram.is_some() || !s.children().is_empty()) {
+            let slide = std::sync::Arc::make_mut(slide);
+            rec(&mut slide.shapes, &mut || p.alloc_id().map(ShapeId), 0);
+        }
+    }
+    p.slides = slides;
 }
 
 /// Fill in each audio and video clip's length and picture size from its bytes: a `.pptx` doesn't
