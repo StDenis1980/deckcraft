@@ -838,3 +838,161 @@
 	▶ Play All	▶ Atkurti viską
 	▶ Play From	▶ Atkurti nuo čia
 	▼ Move Later	▼ Perkelti vėliau
+	End Show	Baigti demonstravimą
+	End of slide show	Skaidrių demonstravimo pabaiga
+	Click to add first slide	Spustelėkite, kad pridėtumėte pirmą skaidrę
+	Smaller PDF (150 DPI)	Mažesnis PDF (150 DPI)
+	Columns…	Stulpeliai…
+	Saved in .deckcraft files only; a .pptx file does not keep it yet.	Įrašoma tik .deckcraft failuose; .pptx failas kol kas jos neišsaugo.
+	Search for a word	Ieškoti žodžio
+	Select a word on the slide, or type one above.	Pažymėkite skaidrės žodį arba įveskite jį viršuje.
+	Top Left Corner	Viršutinis kairysis kampas
+	Play this slide's transition	Paleisti šios skaidrės perėjimą
+	Transition to This Slide	Perėjimas į šią skaidrę
+	Effect Options	Efekto parinktys
+	Sound	Garsas
+	Duration	Trukmė
+	After	Po
+	Quick Access Toolbar	Spartiosios prieigos įrankių juosta
+	Advanced Animation	Išplėstinė animacija
+	Add Animation	Pridėti animaciją
+	On Click Of	Spustelėjus
+	Timing	Laikas
+	On Click	Spustelėjus
+	With Previous	Kartu su ankstesniu
+	After Previous	Po ankstesnio
+	Start	Pradžia
+	Variants	Variantai
+	Style {n}	{n} stilius
+	Design Ideas	Dizaino idėjos
+	Opened presentation	Atverta pateiktis
+	Presenter View	Pranešėjo rodinys
+	Hide Slide	Slėpti skaidrę
+	Camera	Kamera
+	Slide recording is not supported yet.	Skaidrių įrašymas kol kas nepalaikomas.
+	Use From Beginning or From Current Slide to rehearse timings.	Naudokite Nuo pradžių arba Nuo dabartinės skaidrės, kad repetuotumėte laiką.
+	Saturation {pct}%	Sodrumas {pct} %
+	Artistic Effects	Meniniai efektai
+	Compression options	Glaudinimo parinktys
+	Picture Styles	Paveikslėlių stiliai
+	Reset Style	Atstatyti stilių
+	Apply only to this picture	Taikyti tik šiam paveikslėliui
+	Delete cropped areas of pictures	Naikinti apkarpytas paveikslėlių sritis
+	Compress	Glaudinti
+	Action Button: {kind}	Veiksmo mygtukas: {kind}
+	Decorative Text	Dekoratyvinis tekstas
+	Decorative Text style {n}	Dekoratyvinio teksto {n} stilius
+	Media	Medija
+	Pens	Rašikliai
+	Ink to Shape	Rašalas į figūrą
+	No Outline	Be kontūro
+	No Soft Edges	Be minkštų kraštų
+	Quick Styles	Greitieji stiliai
+	Insert Layout	Įterpti maketą
+	Insert Placeholder	Įterpti vietos rezervavimo ženklą
+	Slides Per Page	Skaidrių puslapyje
+	Reuse Slides…	Pakartotinai naudoti skaidres…
+	Reuse Slides (Keep Source Formatting)…	Pakartotinai naudoti skaidres (išlaikyti šaltinio formatavimą)…
+	Download Missing Fonts…	Atsisiųsti trūkstamus šriftus…
+	No Fill	Be užpildo
+	Drawing	Piešinys
+	Shape Styles	Figūrų stiliai
+	Change Chart Type	Keisti diagramos tipą
+	Edit Data	Redaguoti duomenis
+	Chart Elements	Diagramos elementai
+	Chart Title	Diagramos pavadinimas
+	Category Axis Title	Kategorijų ašies pavadinimas
+	Value Axis Title	Verčių ašies pavadinimas
+	Axis Title	Ašies pavadinimas
+	Edit Chart Title…	Redaguoti diagramos pavadinimą…
+	Edit Category Axis Title…	Redaguoti kategorijų ašies pavadinimą…
+	Edit Value Axis Title…	Redaguoti verčių ašies pavadinimą…
+	Legend: None	Legenda: nėra
+	Legend: Right	Legenda: dešinėje
+	Legend: Top	Legenda: viršuje
+	Legend: Bottom	Legenda: apačioje
+	Legend: Left	Legenda: kairėje
+	Data Labels	Duomenų etiketės
+	Major Gridlines	Pagrindinės tinklelio linijos
+	Minor Gridlines	Pagalbinės tinklelio linijos
+	Dark appearance, switch to light	Tamsi išvaizda, perjungti į šviesią
+	Light appearance, switch to dark	Šviesi išvaizda, perjungti į tamsią
+	Search commands	Ieškoti komandų
+	Text Pane	Teksto sritis
+	Smooth Corners	Lygūs kampai
+	For rectangles and rounded rectangles	Stačiakampiams ir suapvalintiems stačiakampiams
+	DeckCraft can't find “{text}”.	DeckCraft nerado „{text}“.
+	Match {n} of {total} on slide {slide} (notes).	{n} atitikmuo iš {total} {slide} skaidrėje (pastabos).
+	Match {n} of {total} on slide {slide}.	{n} atitikmuo iš {total} {slide} skaidrėje.
+	Mouse Click	Pelės spustelėjimas
+	Action on click	Veiksmas spustelėjus
+	Mouse Over	Užvedus pelę
+	Action on mouse over	Veiksmas užvedus pelę
+	Slide	Skaidrė
+	Custom show	Pasirinktinis rodymas
+	This presentation has no custom shows.	Šioje pateiktyje nėra pasirinktinių rodymų.
+	Download Missing Fonts	Atsisiųsti trūkstamus šriftus
+	Download and Install	Atsisiųsti ir įdiegti
+	The fonts are free and openly licensed. They come from Google Fonts and are installed for every Craft app.	Šriftai nemokami ir atvirai licencijuoti. Jie gaunami iš Google Fonts ir įdiegiami visoms Craft programoms.
+	None of the missing fonts is available from Google Fonts.	Nė vieno trūkstamo šrifto nėra Google Fonts.
+	These fonts are missing on this computer. Downloading them connects to the internet.	Šių šriftų šiame kompiuteryje nėra. Atsisiunčiant prisijungiama prie interneto.
+	Total:	Iš viso:
+	Replacements	Pakaitalai
+	Agents use DeckCraft without a window. The ArtCraft Launcher's Settings › AI agents switch lets them into the open window once the suite's AI-MCP flag is on.	Agentai naudoja DeckCraft be lango. ArtCraft Launcher nuostatų › DI agentai jungiklis leidžia jiems patekti į atvertą langą, kai paketo AI-MCP vėliavėlė įjungta.
+	System language	Sistemos kalba
+	Interface size	Sąsajos dydis
+	Measurement units	Matavimo vienetai
+	Your name (comments)	Jūsų vardas (komentarai)
+	Automatically preview transitions when selecting them	Automatiškai peržiūrėti perėjimus juos pasirinkus
+	Equations currently insert as plain text without formatted math layout.	Lygtys šiuo metu įterpiamos kaip grynasis tekstas, be formatuoto matematikos maketo.
+	Slide {n}: {issue} — {name}	{n} skaidrė: {issue} — {name}
+	Slide {n}: {issue}	{n} skaidrė: {issue}
+	Heading sample  {font}	Antraštės pavyzdys  {font}
+	Body sample  {font}	Pagrindinio teksto pavyzdys  {font}
+	Published by {publisher}.	Išleido {publisher}.
+	Select None	Nepažymėti nieko
+	The file was not saved	Failas neįrašytas
+	Custom width	Pasirinktinis plotis
+	Slides: choose a range from 1 to {n}	Skaidrės: pasirinkite intervalą nuo 1 iki {n}
+	No dictionary installed for {lang}. Only common misspellings are checked.	{lang} žodynas neįdiegtas. Tikrinamos tik dažnos rašybos klaidos.
+	Apply to	Taikyti
+	Selected text	Pažymėtas tekstas
+	Mark all text in the presentation as:	Pažymėti visą pateikties tekstą kaip:
+	Mark selected text as:	Pažymėti pažymėtą tekstą kaip:
+	The presentation changed while Replace Font was open. Close and reopen the dialog.	Pateiktis pasikeitė, kol buvo atviras Keisti šriftą. Uždarykite dialogą ir atverkite iš naujo.
+	“{font}” isn't used explicitly.	„{font}“ aiškiai nenaudojamas.
+	Replaced “{font}” with “{replacement}”.	„{font}“ pakeistas į „{replacement}“.
+	Size (% of text)	Dydis (% teksto)
+	Accent 1	Akcentas 1
+	Accent 2	Akcentas 2
+	Accent 3	Akcentas 3
+	Accent 4	Akcentas 4
+	Accent 5	Akcentas 5
+	Accent 6	Akcentas 6
+	Custom character	Pasirinktinis simbolis
+	Start at	Pradėti nuo
+	Presented by a speaker (full screen)	Pristato pranešėjas (visas ekranas)
+	Browsed by an individual (window)	Naršo atskiras asmuo (langas)
+	Browsed at a kiosk (full screen)	Naršoma kioske (visas ekranas)
+	Keep mouse cursor visible	Palikti matomą pelės žymeklį
+	Use Destination Theme	Naudoti paskirties temą
+	Keep Source Formatting	Išlaikyti šaltinio formatavimą
+	Picture (PNG)	Paveikslėlis (PNG)
+	Keep Text Only	Palikti tik tekstą
+	Copy shapes to keep their source formatting.	Kopijuokite figūras, kad išliktų jų šaltinio formatavimas.
+	Copy shapes to paste them as a picture.	Kopijuokite figūras, kad jas įklijuotumėte kaip paveikslėlį.
+	Edit the data: first row = series names, first column = X values.	Redaguokite duomenis: pirma eilutė = serijų pavadinimai, pirmas stulpelis = X reikšmės.
+	− Row	− Eilutė
+	− Series	− Serija
+	Switch Row/Column	Sukeisti eilutes/stulpelius
+	Very tight	Labai glaudus
+	Tight	Glaudus
+	Loose	Platus
+	Very loose	Labai platus
+	Rulers	Liniuotės
+	Text ruler	Teksto liniuotė
+	(missing)	(trūksta)
+	No recent presentations match “{query}”.	Nė viena neseniai naudota pateiktis neatitinka „{query}“.
+	No themes or templates match “{query}”.	Nė viena tema ar šablonas neatitinka „{query}“.
+	Open from	Atverti iš
+	Print in Grayscale	Spausdinti pilkais atspalviais

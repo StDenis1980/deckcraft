@@ -956,7 +956,7 @@ fn vector_path(s: &mut Surface, vp: &deckcraft_render::VectorPath, view: Affine,
     let grey = |c: deckcraft_model::Rgba| if grayscale { to_grey(c) } else { c };
     let rule = if vp.even_odd { krilla::paint::FillRule::EvenOdd } else { krilla::paint::FillRule::NonZero };
     s.set_fill(match &vp.gradient {
-        Some(g) => Some(Fill { paint: linear_gradient(g, view, grayscale).into(), opacity: NormalizedF32::ONE, rule }),
+        Some(g) => Some(Fill { paint: gradient_paint(g, view, grayscale), opacity: NormalizedF32::ONE, rule }),
         None => vp.fill.map(grey).map(|c| Fill { paint: krilla::color::rgb::Color::new(c.r, c.g, c.b).into(), opacity: unit(c.a), rule }),
     });
     s.set_stroke(vp.stroke.as_ref().map(|st| krilla::paint::Stroke {
@@ -981,30 +981,49 @@ fn vector_path(s: &mut Surface, vp: &deckcraft_render::VectorPath, view: Affine,
     s.set_stroke(None);
 }
 
-/// A shape's linear gradient as a PDF axial shading: its own coordinates, taken to the page by the
-/// shape's transform and `view`, with the ramped stops (each with its own opacity).
-fn linear_gradient(g: &deckcraft_render::VectorGradient, view: Affine, grayscale: bool) -> krilla::paint::LinearGradient {
+/// A shape's gradient as a PDF axial or radial shading: its own coordinates, taken to the page by
+/// the shape's transform and `view`, with the ramped stops (each with its own opacity).
+fn gradient_paint(g: &deckcraft_render::VectorGradient, view: Affine, grayscale: bool) -> krilla::paint::Paint {
+    use deckcraft_render::VectorGradientKind;
     let c = (view * g.to_slide).as_coeffs();
-    krilla::paint::LinearGradient {
-        x1: g.from.x as f32,
-        y1: g.from.y as f32,
-        x2: g.to.x as f32,
-        y2: g.to.y as f32,
-        transform: Transform::from_row(c[0] as f32, c[1] as f32, c[2] as f32, c[3] as f32, c[4] as f32, c[5] as f32),
-        spread_method: krilla::paint::SpreadMethod::Pad,
-        stops: g
-            .stops
-            .iter()
-            .map(|&(offset, c)| {
-                let c = if grayscale { to_grey(c) } else { c };
-                krilla::paint::Stop {
-                    offset: NormalizedF32::new(offset as f32).unwrap_or(NormalizedF32::ONE),
-                    color: krilla::color::rgb::Color::new(c.r, c.g, c.b).into(),
-                    opacity: NormalizedF32::new(f32::from(c.a) / 255.0).unwrap_or(NormalizedF32::ONE),
-                }
-            })
-            .collect(),
-        anti_alias: false,
+    let transform = Transform::from_row(c[0] as f32, c[1] as f32, c[2] as f32, c[3] as f32, c[4] as f32, c[5] as f32);
+    let stops: Vec<krilla::paint::Stop> = g
+        .stops
+        .iter()
+        .map(|&(offset, c)| {
+            let c = if grayscale { to_grey(c) } else { c };
+            krilla::paint::Stop {
+                offset: NormalizedF32::new(offset as f32).unwrap_or(NormalizedF32::ONE),
+                color: krilla::color::rgb::Color::new(c.r, c.g, c.b).into(),
+                opacity: NormalizedF32::new(f32::from(c.a) / 255.0).unwrap_or(NormalizedF32::ONE),
+            }
+        })
+        .collect();
+    match g.kind {
+        VectorGradientKind::Linear { from, to } => krilla::paint::LinearGradient {
+            x1: from.x as f32,
+            y1: from.y as f32,
+            x2: to.x as f32,
+            y2: to.y as f32,
+            transform,
+            spread_method: krilla::paint::SpreadMethod::Pad,
+            stops,
+            anti_alias: false,
+        }
+        .into(),
+        VectorGradientKind::Radial { focus, center, radius } => krilla::paint::RadialGradient {
+            fx: focus.x as f32,
+            fy: focus.y as f32,
+            fr: 0.0,
+            cx: center.x as f32,
+            cy: center.y as f32,
+            cr: radius as f32,
+            transform,
+            spread_method: krilla::paint::SpreadMethod::Pad,
+            stops,
+            anti_alias: false,
+        }
+        .into(),
     }
 }
 
