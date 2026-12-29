@@ -1396,3 +1396,24 @@ animation	Stop	Detener
 	Tight	Ajustado
 	Loose	Holgado
 	Very loose	Muy holgado
+	Format Axes	Format axes
+	Format Axes…	Formato de ejes…
+	Leave a box empty for the automatic value.	Deje un cuadro vacío para el valor automático.
+	Minimum:	Mínimo:
+	Maximum:	Máximo:
+	Major unit:	Unidad principal:
+	Logarithmic scale, base (2 to 1000):	Escala logarítmica, base (de 2 a 1000):
+	Number format:	Formato de número:
+	Hide the value axis	Ocultar el eje de valores
+	Categories in reverse order	Categorías en orden inverso
+	Gap width (%):	Ancho del intervalo (%):
+	Series overlap (%):	Superposición de series (%):
+	Doughnut hole size (%):	Tamaño del orificio del anillo (%):
+	That password isn't right. Check it (passwords are case-sensitive) and try again.	Esa contraseña no es correcta. Compruébela (distingue mayúsculas de minúsculas) e inténtelo de nuevo.
+	The password is removed. Save the presentation to keep the change.	Se ha quitado la contraseña. Guarde la presentación para conservar el cambio.
+	The presentation will be saved with a password. Save it to protect it.	La presentación se guardará con contraseña. Guárdela para protegerla.
+	Encrypt with Password	Cifrar con contraseña
+	Protect Presentation	Proteger presentación
+	A password is required to open this presentation. No recovery copy is kept while it is protected.	Se necesita una contraseña para abrir esta presentación. Mientras esté protegida no se guarda copia de recuperación.
+	Require a password to open this presentation. No recovery copy is kept of a protected presentation.	Exigir una contraseña para abrir esta presentación. De una presentación protegida no se guarda copia de recuperación.
+	This copy was saved without the password. Anyone can open it.	Esta copia se ha guardado sin la contraseña. Cualquiera puede abrirla.

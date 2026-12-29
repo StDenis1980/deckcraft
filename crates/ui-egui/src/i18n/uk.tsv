@@ -1400,3 +1400,24 @@ animation	Stop	Зупинка
 	Tight	Щільно
 	Loose	Вільно
 	Very loose	Дуже вільно
+	Format Axes	Формат осей
+	Format Axes…	Формат осей…
+	Leave a box empty for the automatic value.	Залиште поле порожнім для автоматичного значення.
+	Minimum:	Мінімум:
+	Maximum:	Максимум:
+	Major unit:	Основна одиниця:
+	Logarithmic scale, base (2 to 1000):	Логарифмічна шкала, основа (від 2 до 1000):
+	Number format:	Формат числа:
+	Hide the value axis	Приховати вісь значень
+	Categories in reverse order	Категорії у зворотному порядку
+	Gap width (%):	Ширина проміжку (%):
+	Series overlap (%):	Перекриття рядів (%):
+	Doughnut hole size (%):	Розмір отвору кільця (%):
+	That password isn't right. Check it (passwords are case-sensitive) and try again.	Пароль неправильний. Перевірте його (великі й малі літери мають значення) і спробуйте ще раз.
+	The password is removed. Save the presentation to keep the change.	Пароль знято. Збережіть презентацію, щоб зберегти зміну.
+	The presentation will be saved with a password. Save it to protect it.	Презентацію буде збережено з паролем. Збережіть її, щоб захистити.
+	Encrypt with Password	Зашифрувати паролем
+	Protect Presentation	Захистити презентацію
+	A password is required to open this presentation. No recovery copy is kept while it is protected.	Для відкриття цієї презентації потрібен пароль. Поки вона захищена, копія для відновлення не зберігається.
+	Require a password to open this presentation. No recovery copy is kept of a protected presentation.	Вимагати пароль для відкриття цієї презентації. Для захищеної презентації копія для відновлення не зберігається.
+	This copy was saved without the password. Anyone can open it.	Цю копію збережено без пароля. Її може відкрити будь-хто.
