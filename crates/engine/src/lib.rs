@@ -516,6 +516,9 @@ pub struct Clipboard {
     pub media: Vec<deckcraft_model::MediaItem>,
     pub text: Option<deckcraft_model::TextBody>,
     pub plain: String,
+    /// A copied range of table cells, as a small table of just those cells (columns, rows, the
+    /// source table's style), so it pastes as cells and not as tab-separated text.
+    pub cells: Option<deckcraft_model::Table>,
     /// The theme the shapes were copied under, for Paste Special › Keep Source Formatting.
     pub source_theme: Option<SourceTheme>,
     /// How many times the shapes were pasted (each paste offsets further).

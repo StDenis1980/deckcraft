@@ -220,11 +220,21 @@ fn place(out: &mut Placed, rctx: &Ctx, fields: &SlideFields, s: &Shape, parent: 
             // Cell text, laid out exactly as the table draws it.
             // The table's style is looked up once, not once per cell.
             let def = table::resolve_style(rctx, t);
+            // A plain table (solid fills, plain borders) is drawn by a PDF export as paths; its cell
+            // text then goes over them as glyphs.
+            let paths = me.filter(|_| group.is_none() && depth == 0).and_then(|at| {
+                let paths = table::vector_paths(rctx, t, m, fields)?;
+                let covered = table::cell_rects(t, &table::row_heights(rctx, t, fields)).into_iter().map(|(_, _, r)| r).reduce(|a, b| a.union(b))?;
+                out.shapes[at].ink = m.transform_rect_bbox(covered).inflate(1.0, 1.0);
+                out.shapes[at].vector = Some(paths);
+                Some(())
+            });
+            let plain = paths.is_some();
             for (r, c, rect) in table::cell_rects(t, &table::row_heights(rctx, t, fields)) {
                 let Some(cell) = t.cell(r, c).filter(|cell| !cell.text.is_empty()) else { continue };
                 let body = table::cell_body_with_def(rctx, def, t, r, c, cell);
                 let tmp = Shape::table_cell(body.clone());
-                place_text(out, rctx, fields, s.id, &tmp, &body, rect, m, own, false);
+                place_text(out, rctx, fields, s.id, &tmp, &body, rect, m, own, plain);
             }
         }
         ShapeKind::Chart(_) | ShapeKind::Ink { .. } => {}
@@ -246,7 +256,15 @@ fn place(out: &mut Placed, rctx: &Ctx, fields: &SlideFields, s: &Shape, parent: 
             // Text the renderer draws on its own, in a layer or a transform of the shape's (a group, a
             // shape effect, a 3-D camera, warped text), stays in the raster.
             let (fx, _) = resolve::effects(rctx, s);
+            // Text clipped at the shape's box (`vertOverflow`/`horzOverflow` = clip) is cut by the
+            // renderer, which glyphs laid over it would not be.
+            let clipped = {
+                let bp = resolve::body(rctx, s);
+                let clip = Some(deckcraft_model::text::TextOverflow::Clip);
+                bp.vert_overflow == clip || bp.horz_overflow == clip
+            };
             let vector = own
+                && !clipped
                 && group.is_none()
                 && matches!(s.kind, ShapeKind::Shape)
                 && fx.is_none_or(|e| e.is_empty())

@@ -150,6 +150,7 @@ pub(crate) const FORMS: &[(&str, FormSpec)] = &[
     ("outline", FormSpec::new(insert_forms::outline::open, insert_forms::outline::finish, false)),
     ("renameSection", FormSpec::new(insert_forms::rename_section::open, insert_forms::rename_section::finish, false)),
     ("chartText", FormSpec::new(insert_forms::chart_text::open, insert_forms::chart_text::finish, false)),
+    ("chartAxis", FormSpec::new(insert_forms::chart_axis::open, insert_forms::chart_axis::finish, false)),
     ("renameShape", FormSpec::new(insert_forms::rename_shape::open, insert_forms::rename_shape::finish, false)),
     ("renameLayout", FormSpec::new(insert_forms::rename_layout::open, insert_forms::rename_layout::finish, false)),
     ("equation", FormSpec::new(insert_forms::equation::open, insert_forms::equation::finish, false)),

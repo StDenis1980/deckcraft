@@ -230,6 +230,33 @@ fn new_presentation_and_slides() {
 }
 
 #[test]
+fn a_deck_with_a_macro_project_opens_and_is_reported_as_having_macros() {
+    use std::io::{Read, Write};
+    let pres = deckcraft_model::defaults::new_presentation(None);
+    let plain = deckcraft_pptx::export(&pres).expect("export");
+    // The same package with a VBA project part added, as `.pptm` files carry it.
+    let mut src = zip::ZipArchive::new(std::io::Cursor::new(&plain)).expect("zip");
+    let mut out = zip::ZipWriter::new(std::io::Cursor::new(Vec::new()));
+    let o = zip::write::SimpleFileOptions::default();
+    for i in 0..src.len() {
+        let mut f = src.by_index(i).expect("entry");
+        let mut data = Vec::new();
+        f.read_to_end(&mut data).expect("read");
+        out.start_file(f.name(), o).expect("start");
+        out.write_all(&data).expect("write");
+    }
+    out.start_file("ppt/vbaProject.bin", o).expect("start");
+    out.write_all(b"\xD0\xCF\x11\xE0 not a real project").expect("write");
+    let with_macros = out.finish().expect("finish").into_inner();
+
+    let (_, damage) = crate::cmd::file::open_checked("deck.pptm", &with_macros).expect("opens");
+    assert!(damage.macros, "reported");
+    assert!(damage.is_empty(), "a macro project is not damage: no Repaired title, no repair message");
+    let (_, damage) = crate::cmd::file::open_checked("deck.pptx", &plain).expect("opens");
+    assert!(!damage.macros);
+}
+
+#[test]
 fn do_not_rotate_text_sets_and_undoes() {
     let mut s = session();
     let r = s.execute("shape.insert", &json!({"preset": "rect", "rect": [80.0, 80.0, 420.0, 160.0], "text": "Upright"})).unwrap();
@@ -2725,6 +2752,44 @@ fn table_merge_and_split_only_use_the_target_tables_selection() {
 }
 
 #[test]
+fn copied_cells_paste_as_cells_into_a_table_and_as_a_table_on_a_slide() {
+    let mut s = session();
+    let source = table_at(&mut s, &[100.0, 100.0, 100.0], json!([["a", "b", "x"], ["c", "d", "y"]]));
+    let target = table_at(&mut s, &[100.0, 100.0, 100.0], json!([["1", "2", "3"], ["4", "5", "6"], ["7", "8", "9"]]));
+    s.execute("table.selectCells", &json!({"id": source, "from": [0, 0], "to": [1, 1]})).unwrap();
+    s.execute("table.cellFill", &json!({"color": "#FF0000"})).unwrap();
+    s.execute("table.selectCells", &json!({"id": source, "from": [0, 0], "to": [1, 1]})).unwrap();
+    assert_eq!(s.execute("edit.copy", &json!({})).unwrap()["text"], json!("a\tb\nc\td"));
+
+    // Into the middle of another table: the block lands from the selected cell, and what would
+    // fall past the table's edge is left out.
+    s.execute("table.selectCells", &json!({"id": target, "from": [1, 1]})).unwrap();
+    s.execute("edit.paste", &json!({})).unwrap();
+    let t = table_of(&s, target);
+    let text = |r, c| t.cell(r, c).unwrap().text.text();
+    assert_eq!(
+        (text(0, 0), text(1, 0), text(1, 1), text(1, 2), text(2, 1), text(2, 2)),
+        ("1".into(), "4".into(), "a".into(), "b".into(), "c".into(), "d".into())
+    );
+    assert!(t.cell(1, 1).unwrap().fill.is_some(), "the cell's look comes with its text");
+    assert_eq!(t.n_rows() * t.n_cols(), 9, "the table keeps its size");
+
+    // With no cells selected, a table of those cells is added.
+    s.execute("selection.clear", &json!({})).ok();
+    s.select(|_, sel| {
+        sel.shapes.clear();
+        sel.cells = None;
+    })
+    .unwrap();
+    let before = s.doc().unwrap().shapes().len();
+    s.execute("edit.paste", &json!({})).unwrap();
+    assert_eq!(s.doc().unwrap().shapes().len(), before + 1);
+    let id = *s.doc().unwrap().selection.shapes.first().unwrap();
+    let t = table_of(&s, id);
+    assert_eq!((t.n_rows(), t.n_cols(), t.cell(1, 1).unwrap().text.text()), (2, 2, "d".into()));
+}
+
+#[test]
 fn invalid_named_table_edits_keep_other_tables_selection_data_and_history() {
     let mut s = session();
     let source = table_at(&mut s, &[100.0, 100.0], json!([["a", "b"], ["c", "source"]]));
@@ -4040,6 +4105,43 @@ mod copy_remap {
         assert_eq!(table_pictures(&b, &shape(&b, 0, new)), deck_pictures("a"));
         // Deck b's own table is untouched.
         assert_eq!(table_pictures(&b, &shape(&b, 0, tb)), deck_pictures("b"));
+    }
+
+    #[test]
+    fn copied_text_with_a_picture_bullet_keeps_it_in_another_deck() {
+        let mut a = Session::with_new();
+        let mut b = Session::with_new();
+        let bullet = |s: &mut Session, tag: &str| {
+            let doc = Arc::make_mut(&mut s.doc_mut().unwrap().doc);
+            doc.add_media("bullet.png", "image/png", format!("{tag} bullet").into_bytes()).expect("media")
+        };
+        let ma = bullet(&mut a, "a");
+        // Deck b already uses that id for other bytes, so the pasted picture needs a new one.
+        let mb = bullet(&mut b, "b");
+        assert_eq!(ma, mb);
+        let r = a.execute("shape.insert", &json!({"preset": "rect", "rect": [50.0, 50.0, 300.0, 100.0], "text": "one\nitem"})).unwrap();
+        let ida = r["id"].as_u64().unwrap();
+        {
+            let doc = Arc::make_mut(&mut a.doc_mut().unwrap().doc);
+            let slide = Arc::make_mut(&mut doc.slides[0]);
+            let sh = slide.shapes.iter_mut().find(|x| u64::from(x.id.0) == ida).unwrap();
+            sh.text.as_mut().unwrap().paragraphs[1].props.bullet = Some(Bullet::Picture { media: ma });
+        }
+        a.execute("text.edit", &json!({"id": ida})).unwrap();
+        a.execute("text.selectAll", &json!({})).unwrap();
+        a.execute("edit.copy", &json!({})).unwrap();
+
+        b.clipboard = a.clipboard.clone();
+        let r = b.execute("shape.insert", &json!({"preset": "rect", "rect": [50.0, 50.0, 300.0, 100.0], "text": ""})).unwrap();
+        let idb = r["id"].as_u64().unwrap();
+        b.execute("text.edit", &json!({"id": idb})).unwrap();
+        b.execute("edit.paste", &json!({})).unwrap();
+        let d = b.doc().unwrap();
+        let sh = d.doc.slides[0].shapes.iter().find(|x| u64::from(x.id.0) == idb).unwrap();
+        // The first pasted paragraph joins the one at the caret; the next one brings its own bullet.
+        let Some(Bullet::Picture { media }) = &sh.text.as_ref().unwrap().paragraphs[1].props.bullet else { panic!("the picture bullet was lost") };
+        assert_eq!(d.doc.media(*media).unwrap().data.as_ref(), b"a bullet");
+        assert_eq!(d.doc.media(mb).unwrap().data.as_ref(), b"b bullet", "deck b's own picture is untouched");
     }
 
     #[test]

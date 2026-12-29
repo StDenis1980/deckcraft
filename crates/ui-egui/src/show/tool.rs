@@ -204,6 +204,9 @@ impl CanvasTool for ShowTool<'_> {
         {
             self.show.media_cues.push((id, "pause".into()));
         } else if let Some(Pick::Text(link)) = self.under.as_ref().and_then(|under| under.pick.clone()) {
+            if link.sound.is_some() || link.stop_sound {
+                self.show.link_sounds.push((link.sound, link.stop_sound));
+            }
             match self.show.state.follow_link(self.doc, &link, self.show.last_viewed) {
                 LinkJump::Show(action) => self.out.actions.push(action),
                 LinkJump::Open(url) => cx.open_url(url),

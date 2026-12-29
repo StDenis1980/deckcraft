@@ -55,6 +55,23 @@ pub(crate) fn chart_design(app: &mut SlideApp, row: &mut RibbonRow<'_>) {
 /// The Add Chart Element menu: what the chart shows (title, axis titles, legend, data labels,
 /// gridlines), each a `chart.options` call. A ticked row hides its element; an unticked one adds it
 /// with a placeholder text that `chart.options` can replace.
+/// What the Format Axes form opens with. The model keeps gap and overlap as fractions of a bar;
+/// the form and `chart.options` speak percent.
+fn axis_dialog_params(id: u32, chart: &deckcraft_model::Chart) -> serde_json::Value {
+    json!({
+        "id": id,
+        "yMin": chart.y_min,
+        "yMax": chart.y_max,
+        "yMajor": chart.y_major,
+        "yLog": chart.y_log_base,
+        "yFormat": chart.y_format,
+        "catReversed": chart.cat_reversed,
+        "yHidden": chart.y_hidden,
+        "gapWidth": (chart.gap_width * 100.0).round(),
+        "overlap": (chart.overlap * 100.0).round(),
+    })
+}
+
 fn elements_menu(app: &mut SlideApp, ui: &mut egui::Ui, id: u32, chart: &deckcraft_model::Chart) {
     let opener = Button::new(tl!("Chart Elements"))
         .icon(Icon::ChangeChartType.id())
@@ -83,6 +100,10 @@ fn elements_menu(app: &mut SlideApp, ui: &mut egui::Ui, id: u32, chart: &deckcra
                 cx.request_close();
             }
         }
+        if MenuItem::new(tl!("Format Axes…")).show(ui).ran {
+            app.open_dialog("chartAxis", axis_dialog_params(id, chart));
+            cx.request_close();
+        }
         Divider::horizontal().show(ui);
         for (label, value) in [
             (tl!("Legend: None"), None),
@@ -98,4 +119,18 @@ fn elements_menu(app: &mut SlideApp, ui: &mut egui::Ui, id: u32, chart: &deckcra
         item(ui, tl!("Major Gridlines"), chart.gridlines, json!({"gridlines": !chart.gridlines}));
         item(ui, tl!("Minor Gridlines"), chart.minor_gridlines, json!({"minorGridlines": !chart.minor_gridlines}));
     });
+}
+
+#[cfg(test)]
+mod tests {
+    use super::axis_dialog_params;
+
+    /// The Format Axes form shows what `chart.options` takes back: with the form's own numbers
+    /// unchanged, OK leaves the chart as it was (it once read 2 % for a 219 % gap).
+    #[test]
+    fn the_axis_form_opens_with_the_percentages_the_command_takes() {
+        let chart = deckcraft_model::Chart { gap_width: 0.5, overlap: -0.25, ..Default::default() };
+        let params = axis_dialog_params(7, &chart);
+        assert_eq!((params["gapWidth"].as_f64(), params["overlap"].as_f64()), (Some(50.0), Some(-25.0)));
+    }
 }

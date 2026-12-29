@@ -84,7 +84,12 @@ fn copy_inner(s: &mut Session, p: &Value) -> Result<String> {
             let (a, b) = t.ordered();
             let plain = deckcraft_model::edit::text_range(&body, a, b);
             let sliced = deckcraft_model::edit::slice(&body, a, b);
-            s.clipboard = crate::Clipboard { text: Some(sliced), plain: plain.clone(), ..Default::default() };
+            // The pictures the text uses (picture bullets, picture fills of runs) travel with it, so
+            // a paste into another deck keeps them.
+            let mut used = vec![];
+            crate::media_refs::visit::text(&sliced, &mut |id| used.push(*id));
+            let media = st.doc.media.iter().filter(|m| used.contains(&m.id)).cloned().collect();
+            s.clipboard = crate::Clipboard { text: Some(sliced), plain: plain.clone(), media, ..Default::default() };
             return Ok(plain);
         }
         return Ok(String::new());
@@ -104,7 +109,8 @@ fn copy_inner(s: &mut Session, p: &Value) -> Result<String> {
     }
     // Selected table cells copy as their text: a tab between cells and a paragraph per row.
     if let Some(plain) = super::table::selected_cells_text(st).filter(|_| p.get("id").is_none() && p.get("ids").is_none()) {
-        s.clipboard = crate::Clipboard { text: Some(TextBody::from_text(&plain)), plain: plain.clone(), ..Default::default() };
+        let cells = super::table::selected_cells_block(st);
+        s.clipboard = crate::Clipboard { text: Some(TextBody::from_text(&plain)), plain: plain.clone(), cells, ..Default::default() };
         return Ok(plain);
     }
     let mut shapes: Vec<Shape> = st
@@ -353,11 +359,23 @@ fn paste(s: &mut Session, p: &Value) -> Result<Value> {
     let (editing, notes) = s.doc()?.selection.text.as_ref().map_or((false, false), |t| (true, t.notes));
     // Copied shapes are pasted as shapes even while a text box is being edited (the caret leaves it), but never into the notes.
     if editing && (notes || s.clipboard.text.is_some() || s.clipboard.shapes.is_empty()) {
-        if let Some(body) = s.clipboard.text.clone() {
+        if let Some(mut body) = s.clipboard.text.clone() {
+            // Pictures the text uses come into this deck first, under new ids if these are taken.
+            let media = s.clipboard.media.clone();
+            if !media.is_empty() {
+                let map = bring_media("edit.paste", Arc::make_mut(&mut s.doc_mut()?.doc), &media)?;
+                crate::media_refs::visit_mut::text(&mut body, &mut remap_media(&map));
+            }
             return super::text::paste_body(s, &body);
         }
         let plain = s.clipboard.plain.clone();
         return paste_plain(s, &plain);
+    }
+    // Copied cells paste as cells: into the selected table, or as a table of their own.
+    if s.clipboard.cells.is_some()
+        && let Some(done) = super::table::paste_cells(s)
+    {
+        return done;
     }
     let clip = s.clipboard.clone();
     if !clip.slides.is_empty() {

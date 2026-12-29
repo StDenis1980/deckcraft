@@ -7,7 +7,7 @@
   Tinta Office build of DeckCraft (keep the product identity in sync with package.ps1, sign.ps1 and
   the brand values in .cargo/config.toml). Per-machine install into
   Program Files\Tinta Office\Tinta Presenta, Start Menu and desktop shortcuts, `.deckcraft` owned by
-  Tinta Presenta, and Tinta Presenta offered under "Open with" for .pptx/.potx/.ppsx (without taking
+  Tinta Presenta, and Tinta Presenta offered under "Open with" for .pptx/.potx/.ppsx/.pptm/.potm/.ppsm (without taking
   over the user's default app for them), and listed in Settings > Default apps (Capabilities).
 
   The UpgradeCode and component GUIDs are this fork's own (not upstream DeckCraft's), so an
@@ -112,6 +112,18 @@
         <RegistryValue Root="HKLM" Key="Software\Classes\TintaPresenta.Ppsx\DefaultIcon" Value="[#FileIcon_ppsx]" Type="string" />
         <RegistryValue Root="HKLM" Key="Software\Classes\TintaPresenta.Ppsx\shell\open\command" Value="&quot;[#AppExe]&quot; &quot;%1&quot;" Type="string" />
         <RegistryValue Root="HKLM" Key="Software\Classes\SystemFileAssociations\.ppsx\DefaultIcon" Value="[#FileIcon_ppsx]" Type="string" />
+        <RegistryValue Root="HKLM" Key="Software\Classes\TintaPresenta.Pptm" Value="PowerPoint Macro-Enabled Presentation" Type="string" />
+        <RegistryValue Root="HKLM" Key="Software\Classes\TintaPresenta.Pptm\DefaultIcon" Value="[#FileIcon_pptm]" Type="string" />
+        <RegistryValue Root="HKLM" Key="Software\Classes\TintaPresenta.Pptm\shell\open\command" Value="&quot;[#AppExe]&quot; &quot;%1&quot;" Type="string" />
+        <RegistryValue Root="HKLM" Key="Software\Classes\SystemFileAssociations\.pptm\DefaultIcon" Value="[#FileIcon_pptm]" Type="string" />
+        <RegistryValue Root="HKLM" Key="Software\Classes\TintaPresenta.Potm" Value="PowerPoint Macro-Enabled Template" Type="string" />
+        <RegistryValue Root="HKLM" Key="Software\Classes\TintaPresenta.Potm\DefaultIcon" Value="[#FileIcon_potm]" Type="string" />
+        <RegistryValue Root="HKLM" Key="Software\Classes\TintaPresenta.Potm\shell\open\command" Value="&quot;[#AppExe]&quot; &quot;%1&quot;" Type="string" />
+        <RegistryValue Root="HKLM" Key="Software\Classes\SystemFileAssociations\.potm\DefaultIcon" Value="[#FileIcon_potm]" Type="string" />
+        <RegistryValue Root="HKLM" Key="Software\Classes\TintaPresenta.Ppsm" Value="PowerPoint Macro-Enabled Slide Show" Type="string" />
+        <RegistryValue Root="HKLM" Key="Software\Classes\TintaPresenta.Ppsm\DefaultIcon" Value="[#FileIcon_ppsm]" Type="string" />
+        <RegistryValue Root="HKLM" Key="Software\Classes\TintaPresenta.Ppsm\shell\open\command" Value="&quot;[#AppExe]&quot; &quot;%1&quot;" Type="string" />
+        <RegistryValue Root="HKLM" Key="Software\Classes\SystemFileAssociations\.ppsm\DefaultIcon" Value="[#FileIcon_ppsm]" Type="string" />
         <RegistryValue Root="HKLM" Key="Software\Classes\TintaPresenta.Ppt" Value="PowerPoint 97-2003 Presentation" Type="string" />
         <RegistryValue Root="HKLM" Key="Software\Classes\TintaPresenta.Ppt\DefaultIcon" Value="[#FileIcon_ppt]" Type="string" />
         <RegistryValue Root="HKLM" Key="Software\Classes\TintaPresenta.Ppt\shell\open\command" Value="&quot;[#AppExe]&quot; &quot;%1&quot;" Type="string" />
@@ -132,12 +144,18 @@
         <RegistryValue Root="HKLM" Key="Software\Classes\Applications\deckcraft.exe\SupportedTypes" Name=".pptx" Value="" Type="string" />
         <RegistryValue Root="HKLM" Key="Software\Classes\Applications\deckcraft.exe\SupportedTypes" Name=".potx" Value="" Type="string" />
         <RegistryValue Root="HKLM" Key="Software\Classes\Applications\deckcraft.exe\SupportedTypes" Name=".ppsx" Value="" Type="string" />
+        <RegistryValue Root="HKLM" Key="Software\Classes\Applications\deckcraft.exe\SupportedTypes" Name=".pptm" Value="" Type="string" />
+        <RegistryValue Root="HKLM" Key="Software\Classes\Applications\deckcraft.exe\SupportedTypes" Name=".potm" Value="" Type="string" />
+        <RegistryValue Root="HKLM" Key="Software\Classes\Applications\deckcraft.exe\SupportedTypes" Name=".ppsm" Value="" Type="string" />
         <RegistryValue Root="HKLM" Key="Software\Classes\Applications\deckcraft.exe\SupportedTypes" Name=".ppt" Value="" Type="string" />
         <RegistryValue Root="HKLM" Key="Software\Classes\Applications\deckcraft.exe\SupportedTypes" Name=".pot" Value="" Type="string" />
         <RegistryValue Root="HKLM" Key="Software\Classes\Applications\deckcraft.exe\SupportedTypes" Name=".pps" Value="" Type="string" />
         <RegistryValue Root="HKLM" Key="Software\Classes\.pptx\OpenWithProgids" Name="TintaPresenta.Pptx" Value="" Type="string" />
         <RegistryValue Root="HKLM" Key="Software\Classes\.potx\OpenWithProgids" Name="TintaPresenta.Potx" Value="" Type="string" />
         <RegistryValue Root="HKLM" Key="Software\Classes\.ppsx\OpenWithProgids" Name="TintaPresenta.Ppsx" Value="" Type="string" />
+        <RegistryValue Root="HKLM" Key="Software\Classes\.pptm\OpenWithProgids" Name="TintaPresenta.Pptm" Value="" Type="string" />
+        <RegistryValue Root="HKLM" Key="Software\Classes\.potm\OpenWithProgids" Name="TintaPresenta.Potm" Value="" Type="string" />
+        <RegistryValue Root="HKLM" Key="Software\Classes\.ppsm\OpenWithProgids" Name="TintaPresenta.Ppsm" Value="" Type="string" />
         <RegistryValue Root="HKLM" Key="Software\Classes\.ppt\OpenWithProgids" Name="TintaPresenta.Ppt" Value="" Type="string" />
         <RegistryValue Root="HKLM" Key="Software\Classes\.pot\OpenWithProgids" Name="TintaPresenta.Pot" Value="" Type="string" />
         <RegistryValue Root="HKLM" Key="Software\Classes\.pps\OpenWithProgids" Name="TintaPresenta.Pps" Value="" Type="string" />
@@ -153,6 +171,9 @@
         <RegistryValue Root="HKLM" Key="Software\Tinta Office\Tinta Presenta\Capabilities\FileAssociations" Name=".pptx" Value="TintaPresenta.Pptx" Type="string" />
         <RegistryValue Root="HKLM" Key="Software\Tinta Office\Tinta Presenta\Capabilities\FileAssociations" Name=".potx" Value="TintaPresenta.Potx" Type="string" />
         <RegistryValue Root="HKLM" Key="Software\Tinta Office\Tinta Presenta\Capabilities\FileAssociations" Name=".ppsx" Value="TintaPresenta.Ppsx" Type="string" />
+        <RegistryValue Root="HKLM" Key="Software\Tinta Office\Tinta Presenta\Capabilities\FileAssociations" Name=".pptm" Value="TintaPresenta.Pptm" Type="string" />
+        <RegistryValue Root="HKLM" Key="Software\Tinta Office\Tinta Presenta\Capabilities\FileAssociations" Name=".potm" Value="TintaPresenta.Potm" Type="string" />
+        <RegistryValue Root="HKLM" Key="Software\Tinta Office\Tinta Presenta\Capabilities\FileAssociations" Name=".ppsm" Value="TintaPresenta.Ppsm" Type="string" />
         <RegistryValue Root="HKLM" Key="Software\RegisteredApplications" Name="Tinta Presenta" Value="Software\Tinta Office\Tinta Presenta\Capabilities" Type="string" />
       </Component>
 
@@ -171,6 +192,15 @@
       </Component>
       <Component Id="FileIconComponent_ppsx">
         <File Id="FileIcon_ppsx" Source="$(var.BinDir)\icons\ppsx.ico" KeyPath="yes" />
+      </Component>
+      <Component Id="FileIconComponent_pptm">
+        <File Id="FileIcon_pptm" Source="$(var.BinDir)\icons\pptm.ico" KeyPath="yes" />
+      </Component>
+      <Component Id="FileIconComponent_potm">
+        <File Id="FileIcon_potm" Source="$(var.BinDir)\icons\potm.ico" KeyPath="yes" />
+      </Component>
+      <Component Id="FileIconComponent_ppsm">
+        <File Id="FileIcon_ppsm" Source="$(var.BinDir)\icons\ppsm.ico" KeyPath="yes" />
       </Component>
       <Component Id="FileIconComponent_ppt">
         <File Id="FileIcon_ppt" Source="$(var.BinDir)\icons\ppt.ico" KeyPath="yes" />

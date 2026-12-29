@@ -839,6 +839,12 @@ fn plain_slide_text_is_vector_glyphs_and_other_text_stays_in_the_raster() {
     let (n, _) = images(&deck_with_body(1, shadowed), true);
     assert_eq!(n, raster, "text with a shadow keeps its raster");
 
+    // Text cut at its shape's box is cut by the renderer: it stays in the raster.
+    let mut clipped = plain();
+    clipped.body.vert_overflow = Some(deckcraft_model::text::TextOverflow::Clip);
+    let (n, _) = images(&deck_with_body(1, clipped), true);
+    assert_eq!(n, raster, "clipped text keeps its raster");
+
     // A shape drawn after the text and over it would hide it in the raster, so the text stays there.
     let mut covered = deck_with_body(1, plain());
     Arc::make_mut(&mut covered.slides[0]).shapes.push(Shape {
@@ -1028,4 +1034,35 @@ fn embedding_a_jpeg_drops_exif_but_keeps_the_colour_profile_and_the_image() {
     assert!(has(b"ICC_PROFILE"), "the colour profile stays");
     assert!(out.ends_with(&[0x12, 0x34, 0xFF, 0xD9]), "the scan is unchanged");
     assert!(out.len() < jpeg.len());
+}
+
+#[cfg_attr(target_arch = "wasm32", wasm_bindgen_test::wasm_bindgen_test)]
+#[cfg_attr(not(target_arch = "wasm32"), test)]
+fn a_plain_table_is_vector_paths_and_a_gradient_cell_keeps_it_in_the_raster() {
+    use deckcraft_model::style::{Fill, Gradient, GradientShape, GradientStop};
+    use deckcraft_model::table::Table;
+    use deckcraft_model::{ColorRef, Rgba, Shape, ShapeId, ShapeKind, Xfrm};
+    let table = |fill: Fill| {
+        let mut t = Table::new(2, 2, 300.0, 40.0);
+        t.cell_mut(0, 0).unwrap().fill = Some(Fill::solid(ColorRef::rgb(Rgba::rgb(30, 90, 200))));
+        t.cell_mut(1, 1).unwrap().fill = Some(fill);
+        Shape { id: ShapeId(9100), xfrm: Some(Xfrm::new(40.0, 40.0, 300.0, 80.0)), kind: ShapeKind::Table(t), ..Default::default() }
+    };
+    let images = |shape: Shape, vector_shapes: bool| {
+        let mut p = deck(1);
+        Arc::make_mut(&mut p.slides[0]).shapes = vec![shape];
+        let bytes = export(&p, &PdfOptions { vector_shapes, ..opts(PageLayout::Slides) }).expect("export");
+        page_images(&bytes, 0)
+    };
+    let plain = table(Fill::solid(ColorRef::rgb(Rgba::rgb(200, 90, 30))));
+    assert!(images(plain.clone(), true) < images(plain, false), "a table of solid cells is vector now");
+    let stop = |pos, c: Rgba| GradientStop { pos, color: ColorRef::rgb(c) };
+    let graded = table(Fill::Gradient(Gradient {
+        stops: vec![stop(0.0, Rgba::BLACK), stop(1.0, Rgba::WHITE)],
+        shape: GradientShape::Linear { angle: 0.0, scaled: false },
+        flip: None,
+        rotate_with_shape: true,
+        tile: [0.0; 4],
+    }));
+    assert_eq!(images(graded.clone(), true), images(graded, false), "a gradient cell keeps the table in the raster");
 }

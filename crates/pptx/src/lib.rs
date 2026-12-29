@@ -73,6 +73,12 @@ pub fn sniff(bytes: &[u8]) -> bool {
     craft_pptx::sniff(bytes)
 }
 
+/// Does this package carry a VBA macro project (a `.pptm`, `.potm` or `.ppsm`)? Looked up in the
+/// archive's central directory. DeckCraft neither runs nor keeps macros.
+pub fn has_macros(bytes: &[u8]) -> bool {
+    craft_opc::LazyPackage::open(bytes, &craft_pptx::LIMITS).is_ok_and(|pkg| pkg.has("ppt/vbaProject.bin"))
+}
+
 /// Is this a password-protected presentation (an encrypted package inside a compound file)?
 pub fn is_encrypted(bytes: &[u8]) -> bool {
     cfb::is_encrypted(bytes)

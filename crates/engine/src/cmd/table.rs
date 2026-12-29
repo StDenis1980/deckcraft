@@ -932,6 +932,76 @@ pub(crate) fn selected_cells_text(st: &DocState) -> Option<String> {
     Some(rows.collect::<Vec<_>>().join("\n"))
 }
 
+/// The selected range of cells as a table of its own (the source's style and flags, the range's
+/// column widths and row heights), for Copy and Cut. A merge the range cuts through is trimmed to
+/// what lies inside it. `None` without a cell range of the selected table.
+pub(crate) fn selected_cells_block(st: &DocState) -> Option<Table> {
+    let id = st.selection.cells.filter(|c| st.selection.shapes == [c.0])?.0;
+    let ShapeKind::Table(t) = &st.shape(id)?.kind else { return None };
+    let ((r0, c0), (r1, c1)) = selected_range(st.selection.cells, id, t)?;
+    let mut block = Table { cols: (c0..=c1).filter_map(|c| t.cols.get(c).copied()).collect(), rows: vec![], ..t.clone() };
+    block.rows = (r0..=r1)
+        .filter_map(|r| {
+            let row = t.rows.get(r)?;
+            Some(deckcraft_model::table::Row { height: row.height, cells: (c0..=c1).filter_map(|c| row.cells.get(c).cloned()).collect() })
+        })
+        .collect();
+    block.normalize();
+    Some(block)
+}
+
+/// Paste a copied block of cells: into the selected table starting at the top left of the selected
+/// cells (each cell takes the block cell's text and look, the target keeps its own merges, and what
+/// would fall past the table is left out), or, with no cells selected, as a new table. Returns
+/// `None` when the clipboard holds no cell block.
+pub(crate) fn paste_cells(s: &mut Session) -> Option<Result<Value>> {
+    let block = s.clipboard.cells.clone().filter(|b| b.n_rows() > 0 && b.n_cols() > 0)?;
+    let target = s.doc().ok().and_then(|st| {
+        let id = st.selection.cells.filter(|c| st.selection.shapes == [c.0])?.0;
+        let ShapeKind::Table(t) = &st.shape(id)?.kind else { return None };
+        let ((r0, c0), _) = selected_range(st.selection.cells, id, t)?;
+        Some((id, r0, c0))
+    });
+    let Some((id, r0, c0)) = target else {
+        let size = match s.doc() {
+            Ok(st) => st.doc.slide_size,
+            Err(e) => return Some(Err(e)),
+        };
+        let (w, h) = (block.width(), block.height());
+        let rect = deckcraft_geom::Xfrm::new(((size.width - w) / 2.0).max(0.0), ((size.height - h) / 2.0).max(0.0), w, h);
+        return Some(
+            super::insert::add_shape(s, "edit.paste", Shape { xfrm: Some(rect), kind: ShapeKind::Table(block), ..Default::default() }, true)
+                .map(|id| json!({"id": id})),
+        );
+    };
+    let (rows, cols) = (block.n_rows(), block.n_cols());
+    let done = with_table(s, id, "edit.paste", move |t| {
+        for (i, src_row) in block.rows.iter().enumerate() {
+            for (j, src) in src_row.cells.iter().enumerate() {
+                if src.is_covered() {
+                    continue;
+                }
+                let Some(dst) = t.cell_mut(r0 + i, c0 + j).filter(|d| !d.is_covered()) else { continue };
+                dst.text = src.text.clone();
+                dst.fill = src.fill.clone();
+                dst.borders = src.borders.clone();
+                dst.diag_down = src.diag_down.clone();
+                dst.diag_up = src.diag_up.clone();
+                dst.margins = src.margins;
+                dst.anchor = src.anchor;
+                dst.anchor_ctr = src.anchor_ctr;
+                dst.vertical = src.vertical;
+            }
+        }
+        Ok(())
+    });
+    if let Err(e) = done {
+        return Some(Err(e));
+    }
+    let end = (r0 + rows - 1, c0 + cols - 1);
+    Some(s.select(|_, sel| sel.cells = Some((id, (r0, c0), end))).map(|()| json!({"id": id})))
+}
+
 /// Delete with a cell range selected: the text in those cells goes and the cells stay, each
 /// keeping its first paragraph's formatting.
 pub(crate) fn clear_selected_cells(s: &mut Session) -> Result<Value> {

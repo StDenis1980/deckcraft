@@ -67,7 +67,19 @@ fn show_media(media: &mut MediaHost, show: &mut Show, doc_uid: u64, doc: &Presen
 fn run_media_cues(media: &mut MediaHost, show: &mut Show, doc_uid: u64, doc: &Presentation) {
     if show.preview_only && !show.autoplay {
         show.media_cues.clear();
+        show.link_sounds.clear();
         return;
+    }
+    // Sounds of clicked shapes and links: they share the transition sound's voice, so a new one
+    // replaces the one playing, and Stop Previous Sound ends it.
+    for (sound, stop) in std::mem::take(&mut show.link_sounds) {
+        if stop {
+            media.stop(TRANSITION_SOUND);
+        }
+        if let Some(sound_id) = sound {
+            let clip = deckcraft_model::MediaClip { media: sound_id, volume: 1.0, ..Default::default() };
+            media.play(doc_uid, doc, TRANSITION_SOUND, &clip, None, Owner::Show);
+        }
     }
     for (id, effect) in std::mem::take(&mut show.media_cues) {
         let Some(clip) = crate::media::find_clip(doc, id, Some(show.state.slide)) else { continue };
@@ -171,8 +183,26 @@ pub(crate) struct Under {
     shapes: Vec<HitShape>,
     /// Whether each of `shapes` is currently shown (an animation may have hidden it).
     visible: Vec<bool>,
+    /// The sound each of `shapes` plays when clicked (`a:snd`): the clip, and whether it stops the
+    /// sound already playing.
+    sounds: Vec<Option<(Option<deckcraft_model::MediaId>, bool)>>,
     /// The topmost text link or actionable shape at this pass's pointer.
     pub(super) pick: Option<Pick>,
+}
+
+/// Is the slide-space point inside the outline of a top-level shape that has an action? A hexagon's
+/// corners, or the gap inside a ring, are not part of the button. Anything else (a shape inside a
+/// group, or one the slide does not list) keeps its bounding box.
+fn in_geometry(doc: &Presentation, slide: usize, id: ShapeId, (x, y): (f64, f64)) -> bool {
+    use deckcraft_geom::KurboShape as _;
+    let Some(shape) = doc.slides.get(slide).and_then(|s| s.shapes.iter().find(|sh| sh.id == id)) else { return true };
+    let Some(xfrm) = shape.xfrm else { return true };
+    if !matches!(shape.kind, deckcraft_model::ShapeKind::Shape) {
+        return true;
+    }
+    let local = xfrm.affine().inverse() * craft::behavior::kurbo::Point::new(x, y);
+    let outline = deckcraft_render::shape_geometry(shape, xfrm.w, xfrm.h).outline();
+    outline.winding(local) != 0 || deckcraft_geom::near_path(&outline, local, 2.0)
 }
 
 /// Convert a slide-space point back into a shape's own coordinates, undoing its animation.
@@ -213,17 +243,21 @@ pub(super) fn shapes_under_pointer(show: &mut Show, doc: &Presentation, at: Poin
     let t = if show.state.playing { now - show.step_start } else { 0.0 };
     let states: Vec<AnimState> = shapes.iter().map(|s| tl.state_ordered(s.id, None, step, t, &plays, &stamps)).collect();
     let point_for = |i: usize| hit_point((x, y), shapes, &states, i);
+    let sounds = shapes.iter().map(|s| s.link.as_ref().map(|l| (l.sound, l.stop_sound))).collect();
+    let i0 = i;
     let hits: Vec<HitShape> = shapes
         .iter()
         .enumerate()
         .map(|(i, s)| {
-            let under_pointer = point_for(i).is_some_and(|(x, y)| s.rect.x0 <= x && x <= s.rect.x1 && s.rect.y0 <= y && y <= s.rect.y1);
+            let under_pointer = point_for(i).is_some_and(|(x, y)| {
+                s.rect.x0 <= x && x <= s.rect.x1 && s.rect.y0 <= y && y <= s.rect.y1 && (s.link.is_none() || in_geometry(doc, i0, s.id, (x, y)))
+            });
             HitShape { id: s.id, parent: s.parent, is_group: s.is_group, link: s.link.as_ref().map(|l| l.action.clone()), under_pointer }
         })
         .collect();
     let hidden = current_hidden(show, doc, i);
     let visible: Vec<bool> = shapes.iter().zip(&states).map(|(s, a)| a.visible && a.opacity > 0.0 && !hidden.contains(&s.id)).collect();
-    let mut under = Under { shapes: hits, visible, pick: None };
+    let mut under = Under { shapes: hits, visible, sounds, pick: None };
     let shown = |id: ShapeId| under.visible(id);
     // A hyperlink in text applies when its shape is the one on top.
     let top = show.state.top(doc, tl, &under.shapes, &shown);
@@ -263,10 +297,14 @@ impl Show {
     pub(super) fn click_slide(&mut self, doc: &Presentation, under: &Under, now: f64) -> Click {
         self.timeline(doc);
         let last = self.last_viewed;
-        match &self.timeline {
-            Some((_, tl)) => self.state.click(doc, tl, &under.shapes, &|id| under.visible(id), now, last),
-            None => Click::None,
+        let Some((_, tl)) = &self.timeline else { return Click::None };
+        // The sound of the shape the click lands on plays whatever its action is.
+        let hit = self.state.target(doc, tl, &under.shapes, &|id| under.visible(id));
+        if let Some(sound) = hit.and_then(|t| under.shapes.iter().position(|h| h.id == t.shape)).and_then(|i| under.sounds.get(i).copied().flatten())
+        {
+            self.link_sounds.push(sound);
         }
+        self.state.click(doc, tl, &under.shapes, &|id| under.visible(id), now, last)
     }
 }
 

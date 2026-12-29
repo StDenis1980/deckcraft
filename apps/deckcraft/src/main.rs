@@ -686,6 +686,9 @@ mod tests {
                 "application/vnd.openxmlformats-officedocument.presentationml.template" => &["potx"],
                 "application/vnd.openxmlformats-officedocument.presentationml.slideshow" => &["ppsx"],
                 "application/vnd.ms-powerpoint" => &["ppt", "pot", "pps"],
+                "application/vnd.ms-powerpoint.presentation.macroEnabled.12" => &["pptm"],
+                "application/vnd.ms-powerpoint.template.macroEnabled.12" => &["potm"],
+                "application/vnd.ms-powerpoint.slideshow.macroEnabled.12" => &["ppsm"],
                 _ => return None,
             })
         };

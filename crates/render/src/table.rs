@@ -481,3 +481,84 @@ pub fn draw(
     }
     covered
 }
+
+/// The table's cell fills and borders as plain paths in slide points, in drawing order, when a PDF
+/// export can draw them as vector art: solid fills, solid single undashed borders, no diagonal
+/// borders and no table background. `None` when anything else is in the table (gradients,
+/// pictures, patterns, dashes, compound lines), which then stays in the raster.
+pub fn vector_paths(rctx: &Ctx, t: &Table, m: Affine, fields: &dyn Fields) -> Option<Vec<crate::VectorPath>> {
+    use deckcraft_model::style::{Compound, Line, LineAlign};
+    let style_def = resolve_style(rctx, t);
+    let plain_bg = |f: &Option<Fill>| f.as_ref().is_none_or(|f| matches!(f, Fill::None));
+    if !plain_bg(&t.background)
+        || !style_def.and_then(|d| d.background.as_ref()).and_then(|b| style_fill(rctx, b)).is_none_or(|(f, _)| matches!(f, Fill::None))
+    {
+        return None;
+    }
+    let rects = cell_rects(t, &row_heights_with_def(rctx, style_def, t, fields));
+    let plain_line = |l: &Line| {
+        matches!(l.fill, Some(Fill::Solid { .. }))
+            && l.dash.as_ref().is_none_or(|d| d.pattern().is_empty())
+            && l.head.as_ref().is_none_or(|e| e.kind == "none")
+            && l.tail.as_ref().is_none_or(|e| e.kind == "none")
+            && l.compound.is_none_or(|c| c == Compound::Single)
+            && l.align.is_none_or(|a| a == LineAlign::Center)
+    };
+    let mut out = Vec::new();
+    for (r, c, rect) in &rects {
+        let cell = t.cell(*r, *c)?;
+        if cell.diag_down.as_ref().is_some_and(|l| l.fill.as_ref().is_some_and(|f| !f.is_none()))
+            || cell.diag_up.as_ref().is_some_and(|l| l.fill.as_ref().is_some_and(|f| !f.is_none()))
+        {
+            return None;
+        }
+        let lk = look_with_def(rctx, style_def, t, *r, *c);
+        let fill = match (&cell.fill, &lk.paint) {
+            (Some(Fill::Solid { color: c }), _) => Some(rctx.color(c, None)),
+            (Some(Fill::None), _) => None,
+            (Some(_), _) => return None,
+            (None, Some((Fill::Solid { color: c }, ph))) => Some(rctx.color(c, *ph)),
+            (None, Some((Fill::None, _))) => None,
+            (None, Some(_)) => return None,
+            (None, None) => lk.fill,
+        };
+        if let Some(fc) = fill.filter(|f| f.a > 0) {
+            out.push(crate::VectorPath { path: m * rect.to_path(0.1), fill: Some(fc), gradient: None, even_odd: false, stroke: None });
+        }
+    }
+    for (r, c, rect) in &rects {
+        let cell = t.cell(*r, *c)?;
+        let lk = look_with_def(rctx, style_def, t, *r, *c);
+        let edges = [
+            (rect.x0, rect.y0, rect.x0, rect.y1),
+            (rect.x1, rect.y0, rect.x1, rect.y1),
+            (rect.x0, rect.y0, rect.x1, rect.y0),
+            (rect.x0, rect.y1, rect.x1, rect.y1),
+        ];
+        for (i, e) in edges.iter().enumerate() {
+            let stroke = match cell.borders.get(i).and_then(|b| b.as_ref()) {
+                Some(l) if l.fill.as_ref().is_some_and(|f| !f.is_none()) => {
+                    let Some(Fill::Solid { color: col }) = l.fill.as_ref().filter(|_| plain_line(l)) else { return None };
+                    crate::VectorStroke {
+                        color: rctx.color(col, None),
+                        width: l.width.unwrap_or(1.0).max(0.25),
+                        cap: l.cap.unwrap_or_default(),
+                        join: l.join.unwrap_or_default(),
+                    }
+                }
+                Some(_) => continue,
+                None => match lk.sides.get(i).copied().flatten().or(lk.border) {
+                    Some((col, wd)) if col.a > 0 && wd > 0.0 => {
+                        crate::VectorStroke { color: col, width: wd.max(0.25), cap: Default::default(), join: Default::default() }
+                    }
+                    _ => continue,
+                },
+            };
+            let mut p = BezPath::new();
+            p.move_to((e.0, e.1));
+            p.line_to((e.2, e.3));
+            out.push(crate::VectorPath { path: m * p, fill: None, gradient: None, even_odd: false, stroke: Some(stroke) });
+        }
+    }
+    Some(out)
+}

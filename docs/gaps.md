@@ -85,11 +85,13 @@ Detail in [file-format-parity.md](file-format-parity.md).
 - **Estimate:** 20–35 h: grow the owned corpus in `storytold/photocraft-corpus` style, add render checks, have the owner open outputs in PowerPoint, fix
   what breaks. **Beta blocker.**
 
-### Macro-enabled variants aren't recognized
-- **Evidence:** `.pptx`, `.potx` and `.ppsx` open and save with their own main content types
-  (`crates/pptx/src/lib.rs` `export_as`); `.pptm`/`.potm`/`.ppsm` aren't recognized.
-- **Impact:** macro decks can't be opened even to view.
-- **Estimate:** 2–4 h (content types; keep `vbaProject.bin` untouched without running it).
+### Macro-enabled variants open but their macros are dropped
+- **Evidence:** `.pptm`, `.potm` and `.ppsm` open (a notice says the macros are not run or kept), are
+  listed by the Open dialog, and have file associations ("Open with"), icons and MIME types on
+  Windows, macOS and Linux. Save asks for `.pptx`, `.potx` or `.ppsx`, so a copy has no macros.
+  Not checked in the installers (the WiX, Info.plist and desktop-file edits were not built here).
+- **Impact:** macro decks open to view and edit, but a saved copy loses the macros.
+- **Estimate:** writing `vbaProject.bin` back is out of scope (no macro runtime).
 
 ### Legacy `.ppt` import is partial
 - **Evidence:** `crates/ppt` opens PowerPoint 97–2003 files (slides, masters, text and styles, shapes,
@@ -110,9 +112,9 @@ Detail in [file-format-parity.md](file-format-parity.md).
 - **Estimate:** 12–20 h (read and write the common subset).
 
 ### PDF export still rasterizes part of the slide
-- **Evidence:** `crates/pdf` draws a slide as a backdrop image and a content image with vector layers over them: text (glyph outlines, selectable), plain shapes (solid or linear-gradient fill, solid single line, no effects; `PdfOptions.vector_shapes`) and plain pictures (embedded as images, a JPEG as it is without its Exif; `PdfOptions.vector_text`). Anything with a radial or rectangular gradient, a gradient fixed to the slide's axes on a turned shape, an effect, a dashed line, an arrowhead, a camera, an SVG or metafile picture, a bordered or adjusted picture, a table or a chart stays in the raster, as does any item a later raster shape overlaps. Not checked on real decks; the sample deck's PDF matches its raster render to 1.5–3.9 of 255 per channel (anti-aliasing).
+- **Evidence:** `crates/pdf` draws a slide as a backdrop image and a content image with vector layers over them: text (glyph outlines, selectable), plain shapes (solid or linear-gradient fill, solid single line, no effects; `PdfOptions.vector_shapes`) plain tables (solid cell fills, solid single borders and no table background; their cell text is vector glyphs too) and plain pictures (embedded as images, a JPEG as it is without its Exif; `PdfOptions.vector_text`). Anything with a radial or rectangular gradient, a gradient fixed to the slide's axes on a turned shape, an effect, a dashed line, an arrowhead, a camera, an SVG or metafile picture, a bordered or adjusted picture, a table with a gradient, picture or pattern cell, a dashed or double border or a diagonal border, or a chart stays in the raster, as does any item a later raster shape overlaps. Not checked on real decks; the sample deck's PDF matches its raster render to 1.5–3.9 of 255 per channel (anti-aliasing).
 - **Impact:** large PDFs and blur when zoomed for decks with those items; a 30-slide photo deck exported at 200 dpi was 91 MB for a 39 MB presentation before JPEGs went in as they are.
-- **Estimate:** 5–8 h (radial gradients, tables and charts through the PDF writer). **Beta blocker.**
+- **Estimate:** 3–5 h (charts and the remaining table looks through the PDF writer). **Beta blocker.**
 
 ### No video export; the animated GIF has no transitions or builds
 - **Evidence:** checklist row "Export video (MP4) / animated GIF" is partial: `file.export` writes
@@ -144,7 +146,7 @@ Detail in [file-format-parity.md](file-format-parity.md).
   (`corpus_charts.rs`) and are drawn: linear, exponential, logarithmic, polynomial, power and
   moving average, with forecast and the equation and R² label. A moving average is drawn with
   neither label. A combo chart's secondary value axis is read (`y2_*`,
-  `Series.secondary_axis`) and is not written back when the chart is rebuilt.
+  `Series.secondary_axis`) and written back when the chart is rebuilt.
   An unchanged chart's embedded workbook now survives save (#335); editing the chart still
   drops it rather than writing a stale spreadsheet. The workbook and other retained chart parts
   also survive `.deckcraft` save/reopen (`crates/engine/tests/it/chart_native.rs`), with binary
@@ -152,9 +154,11 @@ Detail in [file-format-parity.md](file-format-parity.md).
 - **Elements:** Chart Design ▸ Chart Elements adds or removes the title, the two axis titles, the
   legend (none, right, top, bottom, left), data labels and major or minor gridlines; `chart.options`
   also takes `yMin`, `yMax`, `yLog`, `yFormat`, `catReversed`, `legendOverlay`, `gapWidth`, `overlap`,
-  `holeSize`, `yMajor` and `yHidden` (no panel for those yet). The axis titles and the chart title are edited in a small dialog
+  `holeSize`, `yMajor` and `yHidden`; Chart Elements ▸ Format Axes… sets the value axis scale (minimum,
+  maximum, major unit, logarithmic base, number format, hidden), the category order, gap width and series
+  overlap in one dialog (hole size has no panel yet). The axis titles and the chart title are edited in a small dialog
   (Chart Elements ▸ Edit …). `yMajor` and `yHidden` are options too (saved
-  in .pptx since craft-libs#19). A combo chart's secondary axis is still not written.
+  in .pptx since craft-libs#19). A combo chart's secondary value axis is written (craft-libs#22).
 - **Impact:** most business decks have charts; editing their data is routine.
 - **Estimate:** 12–20 h. Data and elements are **beta blockers** (6–10 h).
 
@@ -163,12 +167,12 @@ Detail in [file-format-parity.md](file-format-parity.md).
   Shape, Promote, Demote, Remove and layout switching (`crates/engine/src/cmd/smartart.rs`). On
   `.pptx` the outline is written as a real diagram (data, layout, quick style, colours and the
   cached drawing; `crates/pptx/src/dgm.rs`), and PowerPoint diagrams read their outline from the
-  data model, so they get the Text Pane too. 15 layouts (bullet and block lists, five process, two cycle and
-  a radial, hierarchy, two pyramids, two matrices), four SmartArt Styles and Change Colors
-  (colourful or one accent). Still missing: DeckCraft's own layout definitions are simple (not yet
-  checked in PowerPoint itself); PowerPoint has ~200 layouts, picture layouts and 3-D styles; editing an
-  imported diagram's outline redraws it with DeckCraft's layout; a diagram with no cached drawing
-  isn't drawn.
+  data model, so they get the Text Pane too. 45 layouts (lists, processes, cycles, hierarchies,
+  pyramids, matrices, relationship layouts such as Venn, target, gear and funnel, and picture lists),
+  four SmartArt Styles and Change Colors (colourful or one accent). A diagram with no cached drawing
+  is drawn from its nodes when the file opens. Still missing: DeckCraft's own layout definitions are
+  simple (not yet checked in PowerPoint itself); PowerPoint has ~200 layouts and 3-D styles; editing
+  an imported diagram's outline redraws it with DeckCraft's layout.
 - **Impact:** a PowerPoint diagram edited in DeckCraft changes look.
 - **Estimate:** 6–10 h.
 
@@ -188,11 +192,12 @@ the owner, is needed before writing it.
 
 ### Interactive decks: media-action links, audio-triggered effects and click boxes
 - **Evidence:** the slide show plays click-triggered animations, keeps each slide's state across
-  visits and ignores shapes an animation has hidden (`crates/anim/src/interact.rs`). Still open,
-  found by running three classroom game decks (Jeopardy-style boards, hide-and-reveal, score
+  visits and ignores shapes an animation has hidden (`crates/anim/src/interact.rs`). Found by running three classroom game decks (Jeopardy-style boards, hide-and-reveal, score
   counters): a click on a shape whose action is "play sound" (`ppaction://media`, 126 and 486
-  shapes in two decks) does nothing; triggers that start on `onStopAudio` or `begin` conditions are
-  not read as triggers; click boxes are the shape's bounding box (a hexagon's corners count).
+  shapes in two decks) now plays the shape's sound (`a:snd`, also on text links; it shares the
+  transition sound's voice, so a new one replaces the playing one). Still open: triggers that start
+  on `onStopAudio` or `begin` conditions are not read as triggers. A shape with an action is clicked on its outline, not its bounding box
+  (top-level shapes only; shapes inside groups keep the box).
   Slide-show click targets now follow animated translations and scales, including text links.
   Trigger sequences now keep their separate
   click steps on PPTX save, including paragraph builds (`crates/pptx/tests/it/trigger_steps.rs`).
@@ -245,13 +250,6 @@ the owner, is needed before writing it.
   independently of Replace text as you type, and Backspace right after one puts the typed lead
   back, which PowerPoint does not.
 - **Estimate:** 1–2 h (bundle openly licensed dictionaries; under 1 h for the AutoFormat option).
-
-### Copying text and cell ranges
-- **Evidence:** a copied text range carries no media, so a picture bullet in it is lost when
-  pasted into another deck; the writer saves a bullet whose picture is missing as `•`. A copied
-  range of table cells is tab-separated text, not a table, so pasting it makes text rather than
-  cells.
-- **Estimate:** 2–4 h.
 
 ### Equations
 - **Evidence:** checklist row missing; PR #55 (OMML editor, +10.5k lines) is open.
