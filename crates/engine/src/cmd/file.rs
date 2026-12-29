@@ -1028,7 +1028,21 @@ fn picture_path(path: &str, format: &str) -> String {
     }
 }
 
+/// What an export of a password-protected presentation tells the person: the copy is not protected.
+pub const UNPROTECTED_COPY: &str = "This copy was saved without the password. Anyone can open it.";
+
+/// Exports a copy (`file.export`). A copy never carries the presentation's password, so the result
+/// of one made from a protected presentation says so in `warning`.
 fn export(s: &mut Session, p: &Value) -> Result<Value> {
+    let protected = s.doc()?.password.is_some();
+    let mut result = export_copy(s, p)?;
+    if protected {
+        result["warning"] = json!(UNPROTECTED_COPY);
+    }
+    Ok(result)
+}
+
+fn export_copy(s: &mut Session, p: &Value) -> Result<Value> {
     let path = str_param(p, "path").ok_or_else(|| bad("file.export", "missing `path`"))?.to_string();
     let format = match str_param(p, "format") {
         Some(f) => {
