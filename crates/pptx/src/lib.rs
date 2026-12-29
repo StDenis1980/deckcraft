@@ -84,6 +84,25 @@ pub fn is_encrypted(bytes: &[u8]) -> bool {
     cfb::is_encrypted(bytes)
 }
 
+pub use craft_offcrypto::Error as CryptError;
+
+/// The `.pptx` package inside a password-protected file: `password` unlocks it. Without one, or with
+/// a wrong one, the error says so ([`CryptError::PasswordRequired`], [`CryptError::WrongPassword`]).
+pub fn decrypt(bytes: &[u8], password: Option<&str>) -> Result<Vec<u8>, CryptError> {
+    craft_offcrypto::decrypt(bytes, password)
+}
+
+/// A `.pptx` package (from [`export_as`]) encrypted with `password`, as PowerPoint's Encrypt with
+/// Password stores it: AES-256 in a compound file.
+pub fn encrypt(package: &[u8], password: &str) -> Result<Vec<u8>, CryptError> {
+    craft_offcrypto::encrypt(package, password)
+}
+
+/// Is `password` one an encrypted save accepts (not empty, not longer than PowerPoint allows)?
+pub fn check_password(password: &str) -> Result<(), CryptError> {
+    craft_offcrypto::check_password(password)
+}
+
 const MAX_SLIDE_ENTRIES: usize = 10_000;
 
 /// Checks `ppt/presentation.xml` for > 10,000 slide-list entries (refused instead of truncated)

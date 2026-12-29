@@ -121,6 +121,12 @@ pub(crate) fn thumbnails(ctx: &egui::Context) -> Thumbnails<ThumbKey> {
     Thumbnails::in_context(ctx, "deckcraft.slides", ThumbnailOptions::new())
 }
 
+/// A thumbnail store of its own, for a presentation that is not the open one (its slide ids may
+/// repeat the open deck's).
+pub(crate) fn thumbnails_in(ctx: &egui::Context, name: &'static str) -> Thumbnails<ThumbKey> {
+    Thumbnails::in_context(ctx, name, ThumbnailOptions::new())
+}
+
 /// Shows a deck thumbnail picture.
 pub(crate) fn picture<'a>(label: impl Into<Label>, key: ThumbKey, thumbs: &'a Thumbnails<ThumbKey>, source: &'a DeckThumbs) -> Picture<'a> {
     Picture::rendered(label, key, thumbs, source)

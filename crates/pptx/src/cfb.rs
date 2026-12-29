@@ -97,9 +97,16 @@ mod tests {
     /// file.
     #[test]
     fn a_password_protected_presentation_is_named_as_such() {
-        let locked = build(&["EncryptionInfo", "EncryptedPackage"]);
+        // A real encrypted package asks for its password (it opens with one: see the engine's
+        // password round-trip test).
+        let locked = crate::encrypt(b"PK\x03\x04 not read without the password", "secret").unwrap();
         let err = deckcraft_engine::cmd::file::open_presentation("Locked.pptx", &locked).unwrap_err().to_string();
         assert!(err.contains("Locked.pptx is password-protected"), "{err}");
+        // A compound file that only has the stream names is damaged, and says so rather than
+        // asking for a password nobody can use.
+        let hollow = build(&["EncryptionInfo", "EncryptedPackage"]);
+        let err = deckcraft_engine::cmd::file::open_presentation("Hollow.pptx", &hollow).unwrap_err().to_string();
+        assert!(err.contains("Hollow.pptx") && !err.contains("is password-protected"), "{err}");
         let ppt = build(&["PowerPoint Document", "Current User"]);
         let err = deckcraft_engine::cmd::file::open_presentation("Old.ppt", &ppt).unwrap_err().to_string();
         assert!(!err.contains("password"), "{err}");

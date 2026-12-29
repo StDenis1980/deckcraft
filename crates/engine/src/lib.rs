@@ -256,6 +256,37 @@ pub struct DocState {
     /// The slide whose editor's consecutive notes changes share one undo step.
     pub notes_run: Option<SlideId>,
     notes_before: Option<Arc<Presentation>>,
+    /// The password the presentation is saved with (`.pptx`, `.potx`, `.ppsx`): the one it was opened
+    /// with, or one set by `file.encrypt`. Never journaled, saved or written to a recovery copy.
+    pub password: Option<Secret>,
+    /// `password` changed since the last save (a change Save must write).
+    pub password_changed: bool,
+}
+
+/// A password held in memory: its `Debug` never shows it and its bytes are wiped when it is dropped.
+#[derive(Clone, PartialEq, Eq)]
+pub struct Secret(String);
+
+impl Secret {
+    pub fn new(text: &str) -> Self {
+        Secret(text.to_string())
+    }
+    /// The password, to hand to the encryptor. Don't store or log it.
+    pub fn expose(&self) -> &str {
+        &self.0
+    }
+}
+
+impl std::fmt::Debug for Secret {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.write_str("Secret(***)")
+    }
+}
+
+impl Drop for Secret {
+    fn drop(&mut self) {
+        zeroize::Zeroize::zeroize(&mut self.0);
+    }
 }
 
 static NEXT_UID: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(0);
@@ -291,10 +322,12 @@ impl DocState {
             autocorrected: None,
             notes_run: None,
             notes_before: None,
+            password: None,
+            password_changed: false,
         }
     }
     pub fn is_dirty(&self) -> bool {
-        !Arc::ptr_eq(&self.doc, &self.saved_doc)
+        !Arc::ptr_eq(&self.doc, &self.saved_doc) || self.password_changed
     }
     pub fn title(&self) -> String {
         self.path

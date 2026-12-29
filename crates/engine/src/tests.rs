@@ -7294,6 +7294,7 @@ fn background_loads_are_adopted_through_a_command() {
         format: Some(cmd::file::OpenedFileFormat::OpenXml),
         powerpoint_source_directory: None,
         damaged: Default::default(),
+        password: None,
     });
     s.execute("file.adopt", &json!({"path": path, "token": other})).unwrap();
     assert_eq!(s.doc().unwrap().doc.slides.len(), 2);
@@ -10286,4 +10287,57 @@ fn restoring_the_artistic_original_drops_the_stale_svg() {
     set_svg(&mut s);
     s.execute("picture.reset", &json!({})).unwrap();
     assert!(state_of(&s).0.is_some(), "reset with no effect in place keeps the vector");
+}
+
+/// A presentation with a password is saved encrypted, asks for the password when it is opened, and
+/// opens again with it; the password is in no journal entry and no recovery copy, and no format
+/// that cannot keep it is written unprotected.
+#[cfg(not(target_arch = "wasm32"))]
+#[test]
+fn a_password_protects_the_saved_file_and_is_asked_for_on_opening() {
+    let mut s = Session::with_new();
+    s.execute("slide.new", &json!({})).unwrap();
+    let dir = std::env::temp_dir().join(format!("deckcraft-pw-{}", std::process::id()));
+    std::fs::create_dir_all(&dir).unwrap();
+    let path = dir.join("locked.pptx").to_string_lossy().to_string();
+    assert_eq!(s.execute("file.info", &json!({})).unwrap()["encrypted"], false);
+
+    assert!(s.execute("file.encrypt", &json!({"password": "abc", "confirmPassword": "different"})).is_err(), "a mismatch is refused");
+    s.execute("file.encrypt", &json!({"password": "correct horse"})).unwrap();
+    assert_eq!(s.execute("file.info", &json!({})).unwrap()["encrypted"], true);
+    assert!(s.doc().unwrap().is_dirty(), "a new password is a change Save must write");
+    assert!(!format!("{:?} {:?}", s.journal, s.doc().unwrap().password).contains("correct horse"), "the password is not journaled or printed");
+    // Formats that cannot carry a password are refused rather than written in the clear.
+    let plain_path = dir.join("locked.deckcraft").to_string_lossy().to_string();
+    assert!(s.execute("file.saveAs", &json!({"path": plain_path})).is_err());
+    assert!(!std::path::Path::new(&plain_path).exists());
+
+    s.execute("file.saveAs", &json!({"path": path})).unwrap();
+    assert!(!s.doc().unwrap().is_dirty());
+    let bytes = std::fs::read(&path).unwrap();
+    assert!(deckcraft_pptx::is_encrypted(&bytes) && !deckcraft_pptx::sniff(&bytes), "the file on disk is encrypted");
+
+    // Without the password the open is refused in words the interface recognises; a wrong one too.
+    let err = cmd::file::open_checked_with("locked.pptx", &bytes, None).unwrap_err().to_string();
+    assert!(err.contains(cmd::file::PASSWORD_REQUIRED), "{err}");
+    let err = cmd::file::open_checked_with("locked.pptx", &bytes, Some("wrong")).unwrap_err().to_string();
+    assert!(err.contains(cmd::file::WRONG_PASSWORD) && !err.contains("wrong\""), "{err}");
+    let mut t = Session::new();
+    assert!(t.execute("file.open", &json!({"path": path})).is_err());
+    let r = t.execute("file.open", &json!({"path": path, "password": "correct horse"})).unwrap();
+    assert_eq!(r["slides"], 2, "{r}");
+    // Saving it keeps the password; a presentation with a password gets no recovery copy.
+    assert_eq!(t.execute("file.info", &json!({})).unwrap()["encrypted"], true);
+    t.execute("slide.new", &json!({})).unwrap();
+    let recovery = dir.join("recovery");
+    t.recovery_dir = Some(recovery.clone());
+    assert_eq!(crate::recovery::save(&t, &recovery).unwrap(), 0, "no recovery copy of a protected presentation");
+    t.execute("file.save", &json!({})).unwrap();
+    assert!(deckcraft_pptx::is_encrypted(&std::fs::read(&path).unwrap()));
+
+    // Removing the password saves the file open to anyone again.
+    t.execute("file.encrypt", &json!({"password": ""})).unwrap();
+    t.execute("file.save", &json!({})).unwrap();
+    assert!(deckcraft_pptx::sniff(&std::fs::read(&path).unwrap()));
+    let _ = std::fs::remove_dir_all(&dir);
 }

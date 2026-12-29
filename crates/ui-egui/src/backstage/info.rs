@@ -96,6 +96,15 @@ pub(super) fn info(app: &mut SlideApp, ui: &mut Ui, _cx: &mut BodyCx<'_>, bs: &m
             ) {
                 let _ = app.run("app.dialog", json!({"id": "accessibility"}));
             }
+            let encrypted = v.get("encrypted").and_then(Value::as_bool).unwrap_or(false);
+            let protect = if encrypted {
+                "A password is required to open this presentation. No recovery copy is kept while it is protected."
+            } else {
+                "Require a password to open this presentation. No recovery copy is kept of a protected presentation."
+            };
+            if task_row(ui, Icon::Lock, "Encrypt with Password", "Protect Presentation", protect, true) {
+                let _ = app.run("app.dialog", json!({"id": "password"}));
+            }
             let (detail, enabled) = match (dirty, path.is_some()) {
                 (false, _) => ("There are no unsaved changes.", false),
                 (true, true) => ("This presentation has unsaved changes. Revert goes back to the saved file.", true),

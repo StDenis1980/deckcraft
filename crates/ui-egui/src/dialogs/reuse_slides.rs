@@ -12,10 +12,13 @@ use craft::ui::contract::{
 };
 use craft::ui::dialog::DialogHost;
 use craft::ui::layout_components::{Row, Stack};
-use craft::ui::list::{List, ListRow, ToggleCell, ToggleState};
+use craft::ui::list::{List, ListRow, ThumbAspect, ThumbSize, ToggleCell, ToggleState};
 use craft::ui::patterns::form_dialogs::{DialogFields, FieldValue, HostedParamDialog, Param, ParamDialog, ParamKind, ParamLayout, ParamResult};
 use craft::ui::runtime::env::{Env, Label};
 use serde_json::Value;
+use std::sync::Arc;
+
+use crate::thumb_source::{self, DeckThumbs, ThumbKey};
 
 const CHECK: ColumnKey = ColumnKey::new("check");
 
@@ -68,6 +71,13 @@ fn ticked_value(indices: &BTreeSet<usize>) -> FieldValue {
     FieldValue::List(indices.iter().filter_map(|index| i64::try_from(*index).ok().map(FieldValue::Int)).collect())
 }
 
+/// The source presentation named by the `slide.reuseList` arguments.
+fn source_deck(source: &Value) -> Option<Arc<deckcraft_model::Presentation>> {
+    let name = source.get("name").and_then(Value::as_str).unwrap_or_default();
+    let bytes = deckcraft_engine::cmd::base64_decode(source.get("data")?.as_str()?)?;
+    deckcraft_engine::cmd::file::open_presentation(name, &bytes).ok().map(Arc::new)
+}
+
 /// Opens a checklist over the source snapshot read by the file-opening command.
 pub(crate) fn open(_app: &crate::SlideApp, ctx: &egui::Context, params: &Value) -> HostedParamDialog {
     let path = params.get("path").and_then(Value::as_str).unwrap_or_default();
@@ -87,6 +97,11 @@ pub(crate) fn open(_app: &crate::SlideApp, ctx: &egui::Context, params: &Value) 
         .collect();
     let indices = slides.iter().map(|(index, _)| *index).collect();
     let source = params.get("source").cloned().unwrap_or_default();
+    // The source deck again, for the pictures beside the titles: they render as the rows come into view.
+    let pictures = source_deck(&source).map(|doc| {
+        let aspect = ThumbAspect::from_ratio((doc.slide_size.width / doc.slide_size.height.max(1.0)) as f32);
+        (Arc::new(DeckThumbs::new(doc.clone(), false)), doc, aspect)
+    });
     let keep = params.get("keep").and_then(Value::as_bool).unwrap_or(false);
     let fields = DialogFields::from_pairs([
         ("ticked", ticked_value(&indices)),
@@ -109,6 +124,7 @@ pub(crate) fn open(_app: &crate::SlideApp, ctx: &egui::Context, params: &Value) 
                         picked.clear();
                     }
                 });
+                let thumbs = thumb_source::thumbnails_in(ui.ctx(), "deckcraft.reuse");
                 let env = Env::of(ui);
                 let untitled = env.words.get(Word::plain("(no title)"));
                 let rows: Vec<_> = slides
@@ -123,11 +139,17 @@ pub(crate) fn open(_app: &crate::SlideApp, ctx: &egui::Context, params: &Value) 
                     .columns(vec![ColumnSpec::toggle(CHECK, Label::Empty, ToggleColumn::sweepable())])
                     .header(false)
                     .show_items(ui, &source, &mut |key, icx| {
-                        ListRow::new(rows[icx.at].1.clone()).cells(icx.cells()).toggle(ToggleCell::check(
+                        let row = ListRow::new(rows[icx.at].1.clone()).cells(icx.cells()).toggle(ToggleCell::check(
                             CHECK,
                             ToggleState::of(picked.contains(key)),
                             "{row}",
-                        ))
+                        ));
+                        let Some((deck, doc, aspect)) = pictures.as_ref() else { return row };
+                        let Some(slide) = doc.slides.get(*key) else { return row };
+                        let (id, deck, store) = (slide.id, deck.clone(), thumbs.clone());
+                        row.thumb_aspect(ThumbSize::Medium, *aspect, move |cx, rect| {
+                            thumb_source::paint(cx, rect, ThumbKey::Slide(id), &store, &deck)
+                        })
                     });
                 for event in out.events {
                     let CollectionEvent::Toggle(edit) = event else { continue };
@@ -172,4 +194,23 @@ pub(crate) fn finish(app: &mut crate::SlideApp, result: &ParamResult, _host: &mu
     let source = serde_json::to_value(source).map_err(|error| error.to_string())?;
     // PLAN: assumed fn reuse_slides(&mut self, source: &Value, keep: bool, picked: &[usize]) -> Result<(), String> (shell-w6)
     app.reuse_slides(&source, result.fields.bool("keep").unwrap_or(false), &picked)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::source_deck;
+    use serde_json::json;
+
+    /// The pictures beside the titles are a courtesy: a source that cannot be read again leaves the
+    /// plain list, and a readable one gives a deck with the slides that were listed.
+    #[test]
+    fn a_source_that_cannot_be_read_again_gives_no_pictures() {
+        assert!(source_deck(&json!({"name": "x.pptx", "data": "!!not base64!!"})).is_none());
+        assert!(source_deck(&json!({"name": "x.pptx"})).is_none());
+        let mut s = deckcraft_engine::Session::with_new();
+        s.execute("slide.new", &json!({})).unwrap();
+        let bytes = s.execute("file.saveBytes", &json!({"format": "pptx"})).unwrap();
+        let deck = source_deck(&json!({"name": "x.pptx", "data": bytes["data"]})).expect("readable");
+        assert_eq!(deck.slides.len(), 2);
+    }
 }
