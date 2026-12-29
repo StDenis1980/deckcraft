@@ -131,10 +131,7 @@ mod tests {
     /// unchanged, OK leaves the chart as it was (it once read 2 % for a 219 % gap).
     #[test]
     fn the_axis_form_opens_with_the_percentages_the_command_takes() {
-        let mut chart = deckcraft_model::Chart::default();
-        chart.gap_width = 0.5;
-        chart.overlap = -0.25;
-        chart.hole_size = 0.6;
+        let chart = deckcraft_model::Chart { gap_width: 0.5, overlap: -0.25, hole_size: 0.6, ..Default::default() };
         let params = axis_dialog_params(7, &chart);
         assert_eq!((params["gapWidth"].as_f64(), params["overlap"].as_f64(), params["holeSize"].as_f64()), (Some(50.0), Some(-25.0), Some(60.0)));
     }
