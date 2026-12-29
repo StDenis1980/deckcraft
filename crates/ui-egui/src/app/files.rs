@@ -467,8 +467,24 @@ impl SlideApp {
                 self.reuse_target = Some(target);
                 self.open_dialog("reuseSlides", json!({"path": path, "source": source, "keep": keep, "slides": list["slides"]}));
             }
+            // A protected presentation: ask for its password; the prompt reads the list again.
+            Err(e) if e.to_string().contains(deckcraft_engine::cmd::file::PASSWORD_REQUIRED) => {
+                self.open_dialog("password", json!({"path": path, "reuse": {"keep": keep}}));
+            }
             Err(e) => self.set_status(e.to_string()),
         }
+    }
+
+    /// Offers the slides of a password-protected presentation for reuse. The file is unlocked here,
+    /// so the password is in no command, journal or dialog value. A wrong password is an error that
+    /// contains [`deckcraft_engine::cmd::file::WRONG_PASSWORD`], so the prompt asks again.
+    pub(crate) fn begin_reuse_with_password(&mut self, path: &str, keep: bool, password: &str) -> Result<(), String> {
+        let target = self.capture_file_target();
+        let bytes = self.host.files().read(Path::new(path)).map_err(|e| e.to_string())?;
+        let name = Path::new(path).file_name().map(|n| n.to_string_lossy().to_string()).unwrap_or_default();
+        let package = deckcraft_engine::cmd::file::unlock_package(&name, &bytes, password).map_err(|e| e.to_string())?;
+        self.begin_reuse_bytes(path, &package, keep, target);
+        Ok(())
     }
 
     /// Insert the chosen source slides at the stable place captured by the picker.

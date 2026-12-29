@@ -13,6 +13,8 @@ use serde_json::{Value, json};
 enum Ask {
     /// The password of the file at `path`.
     Open { path: String },
+    /// The password of the file at `path`, whose slides are being reused.
+    Reuse { path: String, keep: bool },
     /// The password the open presentation is saved with, or none to remove it.
     Encrypt,
 }
@@ -42,7 +44,7 @@ impl StackDialog for PasswordPrompt {
 
     fn show(&mut self, ui: &mut Ui, _: &DialogStack) -> Option<DialogResult<PasswordReply>> {
         let purpose = match &self.ask {
-            Ask::Open { path } => {
+            Ask::Open { path } | Ask::Reuse { path, .. } => {
                 let name = std::path::Path::new(path).file_name().map(|n| n.to_string_lossy().into_owned()).unwrap_or_else(|| path.clone());
                 PasswordPurpose::open(name)
             }
@@ -64,9 +66,10 @@ impl StackDialog for PasswordPrompt {
 /// Opens the prompt: `{path}` asks for the password of that file, `{}` for the password the open
 /// presentation is saved with.
 pub(crate) fn open(_app: &mut SlideApp, _ctx: &Context, host: &mut DialogHost, params: &Value) -> Result<Option<DialogId>, String> {
-    let ask = match params.get("path").and_then(Value::as_str) {
-        Some(path) => Ask::Open { path: path.to_string() },
-        None => Ask::Encrypt,
+    let ask = match (params.get("path").and_then(Value::as_str), params.get("reuse")) {
+        (Some(path), Some(reuse)) => Ask::Reuse { path: path.to_string(), keep: reuse.get("keep").and_then(Value::as_bool).unwrap_or(false) },
+        (Some(path), None) => Ask::Open { path: path.to_string() },
+        (None, _) => Ask::Encrypt,
     };
     Ok(Some(host.open(PasswordPrompt { ask, error: None })))
 }
@@ -85,6 +88,16 @@ pub(crate) fn pump(app: &mut SlideApp, _ctx: &Context, host: &mut DialogHost) {
                     return;
                 };
                 host.open(PasswordPrompt { ask: Ask::Open { path }, error: Some(error) });
+            }
+        }
+        Ask::Reuse { path, keep } => {
+            if let Err(e) = app.begin_reuse_with_password(&path, keep, secret.expose()) {
+                if e.contains(deckcraft_engine::cmd::file::WRONG_PASSWORD) {
+                    let error = tl!("That password isn't right. Check it (passwords are case-sensitive) and try again.").to_string();
+                    host.open(PasswordPrompt { ask: Ask::Reuse { path, keep }, error: Some(error) });
+                } else {
+                    app.set_status(e);
+                }
             }
         }
         Ask::Encrypt => {

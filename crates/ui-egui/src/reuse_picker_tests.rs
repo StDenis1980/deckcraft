@@ -125,3 +125,28 @@ fn nothing_is_inserted_once_that_presentation_is_closed() {
     assert_eq!(titles(&h), unchanged, "a closed target never redirects insertion to the active presentation");
     assert!(crate::dialogs::open_keys(&h.ctx).iter().any(|key| key == "reuseSlides"), "the held refusal keeps the dialog open");
 }
+
+/// Reusing the slides of a password-protected presentation asks for its password (it once only
+/// wrote "password-protected" in the status bar), asks again after a wrong one, and lists the
+/// slides after the right one.
+#[test]
+fn a_protected_source_asks_for_its_password_then_lists_its_slides() {
+    let mut s = Session::with_new();
+    s.execute("slide.new", &json!({"layout": "titleAndContent", "title": "Secret"})).unwrap();
+    s.execute("file.encrypt", &json!({"password": "open sesame"})).unwrap();
+    let locked = deckcraft_engine::cmd::file::save_document_bytes(&s.doc().unwrap().doc, "pptx", s.doc().unwrap().password.as_ref()).unwrap();
+    let files = Arc::new(ScriptedFiles::new().with_file("/tmp/locked.pptx", locked));
+    let mut h = harness(&files);
+
+    control(&mut h, "app.reuseSlidesDialog", json!({"path": "/tmp/locked.pptx"}));
+    h.run_steps(3);
+    let keys = crate::dialogs::open_keys(&h.ctx);
+    assert!(keys.iter().any(|key| key == "password") && !keys.iter().any(|key| key == "reuseSlides"), "{keys:?}");
+
+    let wrong = h.state_mut().begin_reuse_with_password("/tmp/locked.pptx", false, "nope").unwrap_err();
+    assert!(wrong.contains(deckcraft_engine::cmd::file::WRONG_PASSWORD), "{wrong}");
+    assert!(!wrong.contains("nope"), "the password is never quoted");
+    h.state_mut().begin_reuse_with_password("/tmp/locked.pptx", false, "open sesame").unwrap();
+    h.run_steps(3);
+    assert!(crate::dialogs::open_keys(&h.ctx).iter().any(|key| key == "reuseSlides"));
+}
