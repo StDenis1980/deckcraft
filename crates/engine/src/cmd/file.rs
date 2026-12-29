@@ -180,7 +180,7 @@ pub struct Damage {
 fn decrypt_error(name: &str, e: &deckcraft_pptx::CryptError) -> EngineError {
     use deckcraft_pptx::CryptError;
     EngineError::Other(match e {
-        CryptError::PasswordRequired => format!("'{name}' {PASSWORD_REQUIRED}"),
+        CryptError::PasswordRequired => format!("{name} {PASSWORD_REQUIRED}"),
         CryptError::WrongPassword => format!("{WRONG_PASSWORD} Check that Caps Lock is off and try again."),
         CryptError::Unsupported(scheme) => {
             format!("'{name}' uses {scheme} encryption, which DeckCraft can't open yet. Remove the password in PowerPoint and try again.")
