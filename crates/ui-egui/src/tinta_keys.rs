@@ -347,9 +347,10 @@ mod tests {
         assert_eq!(keys(&bundle, "prefs"), REVIEWED_PREFS);
     }
 
-    const REVIEWED_UI: [&str; 27] = [
+    const REVIEWED_UI: [&str; 28] = [
         "autoPreviewTransitions",
         "brightness",
+        "followSystem",
         "formatTab",
         "grayscale",
         "gridlines",
