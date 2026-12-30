@@ -95,14 +95,15 @@ Detail in [file-format-parity.md](file-format-parity.md).
 
 ### Legacy `.ppt` import is partial
 - **Evidence:** `crates/ppt` opens PowerPoint 97–2003 files (slides, masters, text and styles, shapes,
-  pictures, notes) but leaves out transitions, animations, hyperlinks and actions, sounds and
-  video; tables arrive as grouped shapes, OLE objects and charts as their preview pictures, WordArt
+  pictures, notes) and slide transitions (effect kind, speed and automatic advance; not the direction,
+  which is left at the effect's default, and not the sound) but leaves out animations, hyperlinks
+  and actions, sounds and video; tables arrive as grouped shapes, OLE objects and charts as their preview pictures, WordArt
   as plain text; PICT pictures don't show, and embossed text is plain. Only checked against decks
   built in tests and one outside lecture deck: committed tests use files built from records (no
   PowerPoint-made files, AGENTS.md §1.1), so real decks need a corpus of files we own, kept in a
   separate repository.
 - **Impact:** old decks open with their text, layout and pictures, but lose their motion, links,
-  sounds and video. Tables, OLE objects, charts and WordArt come in degraded and can't be edited as
+  sounds and video, and wipes, pushes and covers start from their default direction. Tables, OLE objects, charts and WordArt come in degraded and can't be edited as
   such. PICT pictures are missing, and embossed text comes in plain.
 - **Estimate:** 10–18 h (transitions and build effects, interactive info, tables, a corpus).
 

@@ -358,8 +358,19 @@ impl<'a> Ctx<'a> {
             self.footers(&mut shapes, &hf);
         }
         let hidden = s.rec.child(rt::SLIDE_SHOW_SLIDE_INFO).and_then(|i| i.u16(10)).is_some_and(|f| f & 0x4 != 0);
+        let transition = s.rec.child(rt::SLIDE_SHOW_SLIDE_INFO).and_then(|i| transition_of(&i));
         let notes = notes_of.get(&s.slide_id).and_then(|&i| d.notes.get(i)).map(|n| self.notes(n, &styles, scheme)).unwrap_or_default();
-        Some(Slide { id, layout, shapes, background, hidden, show_master_shapes: atom.follow_master_objects, notes, ..Default::default() })
+        Some(Slide {
+            id,
+            layout,
+            shapes,
+            background,
+            hidden,
+            transition,
+            show_master_shapes: atom.follow_master_objects,
+            notes,
+            ..Default::default()
+        })
     }
 
     /// The date, footer and slide number placeholders `hf` turns on, for those the slide doesn't
@@ -1105,4 +1116,41 @@ mod tests {
         let g = xfrm(&a, Map { sx: 2.0, sy: 3.0, ox: 10.0, oy: 20.0 }, 330.0, true, false);
         assert_eq!((g.rot, g.x, g.y, g.w, g.h), (30.0, 10.0, 20.0, 200.0, 150.0));
     }
+}
+
+/// The transition a `SlideShowSlideInfoAtom` names ([MS-PPT] §2.8.? effect type, speed and advance
+/// flags). Only the effect kinds PowerPoint 97–2003 files name the same way as `.pptx` are read; the
+/// direction is left at the effect's default (what the atom's direction means for each effect is not
+/// confirmed against files made by PowerPoint), and sounds are not read. None for no effect.
+fn transition_of(info: &Rec) -> Option<deckcraft_model::Transition> {
+    let flags = info.u16(10)?;
+    let auto = flags & 0x0400 != 0;
+    let kind = match info.u8(9)? {
+        // No effect: a slide that only advances by itself (or is only hidden) has no transition.
+        0 if auto => "none",
+        0 => return None,
+        2 => "blinds",
+        3 => "checker",
+        4 => "cover",
+        5 => "dissolve",
+        6 | 23 => "fade",
+        7 => "uncover",
+        8 => "randomBar",
+        10 => "wipe",
+        13 => "split",
+        20 => "push",
+        _ => return None,
+    };
+    let duration_ms = match info.u8(12)? {
+        0 => 1000,
+        1 => 750,
+        _ => 500,
+    };
+    Some(deckcraft_model::Transition {
+        kind: kind.into(),
+        duration_ms,
+        advance_on_click: flags & 0x0001 != 0 || !auto,
+        advance_after_ms: auto.then(|| info.u32(0)).flatten(),
+        ..Default::default()
+    })
 }
