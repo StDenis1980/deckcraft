@@ -1140,7 +1140,7 @@ fn links(document: &Rec) -> HashMap<u32, Link> {
         let Some(id) = h.child(rt::EX_HYPERLINK_ATOM).and_then(|a| a.u32(0)) else { continue };
         let mut link = Link::default();
         for c in h.children_of(rt::CSTRING) {
-            let text: Vec<u16> = c.data.chunks_exact(2).map(|b| u16::from_le_bytes([b[0], b[1]])).take_while(|&u| u != 0).collect();
+            let text: Vec<u16> = c.data.as_chunks::<2>().0.iter().map(|b| u16::from_le_bytes(*b)).take_while(|&u| u != 0).collect();
             match c.instance {
                 1 => link.target = String::from_utf16_lossy(&text),
                 3 => link.location = String::from_utf16_lossy(&text),
