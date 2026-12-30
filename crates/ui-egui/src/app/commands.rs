@@ -62,6 +62,12 @@ impl SlideApp {
                     let _ = self.run_ui("view.pane", &json!({"pane": "comments"}));
                 }
             }
+            // A copy of a protected presentation has no password: say so where the person looks.
+            Ok(v) if id == "file.export" && v.get("warning").and_then(Value::as_str).is_some() => {
+                if let Some(warning) = v.get("warning").and_then(Value::as_str) {
+                    self.set_status(warning);
+                }
+            }
             Ok(_) => {}
             Err(e) => self.set_status(e.clone()),
         }

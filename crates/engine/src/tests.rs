@@ -10335,6 +10335,12 @@ fn a_password_protects_the_saved_file_and_is_asked_for_on_opening() {
     t.execute("file.save", &json!({})).unwrap();
     assert!(deckcraft_pptx::is_encrypted(&std::fs::read(&path).unwrap()));
 
+    // A copy made with Export has no password, and the result says so (a plain presentation's does not).
+    let copy = dir.join("copy.pdf").to_string_lossy().to_string();
+    let r = t.execute("file.export", &json!({"path": copy})).unwrap();
+    assert_eq!(r["warning"], cmd::file::UNPROTECTED_COPY, "{r}");
+    assert!(Session::with_new().execute("file.export", &json!({"path": dir.join("plain.pdf").to_string_lossy()})).unwrap().get("warning").is_none());
+
     // Removing the password saves the file open to anyone again.
     t.execute("file.encrypt", &json!({"password": ""})).unwrap();
     t.execute("file.save", &json!({})).unwrap();
