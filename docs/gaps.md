@@ -246,7 +246,7 @@ the owner, is needed before writing it.
   `review.thesaurus` looks up the selected word (checklist row partial). AutoCorrect has
   PowerPoint's options (two initial capitals, sentence and day capitals, caps lock, fractions, an
   editable replace list), and AutoFormat superscripts ordinals (1st) and starts bulleted and
-  numbered lists (`* `, `1. `) as you type; no undo of a single correction. Automatic lists start
+  numbered lists (`* `, `1. `) as you type; Undo right after a correction takes back only that correction. Automatic lists start
   independently of Replace text as you type, and Backspace right after one puts the typed lead
   back, which PowerPoint does not.
 - **Estimate:** 1–2 h (bundle openly licensed dictionaries; under 1 h for the AutoFormat option).
@@ -272,7 +272,7 @@ Detail in [ui-parity.md](ui-parity.md).
   and texture options, 3-D). 6–10 h. **Beta blocker.**
 - **File tab depth** (#76 landed the Backstage): no online templates, cloud places, printer
   choice, video/GIF/CD exports or document protection. 4–8 h for the parts that need no cloud.
-- **Window chrome** (#71 macOS controls misaligned, #26 GNOME title bar, #41 system light/dark).
+- **Window chrome** (#71 macOS controls misaligned, #26 GNOME title bar; #41 system light/dark: Preferences has Match the system appearance, off unless chosen).
   2–4 h.
 - **Icon consistency across Craft apps** (#73, #56). 2–4 h.
 - **Dialogs**: 42 dialogs vs PowerPoint's ~60. In since the d556ff9 count of 27: Font, Paragraph

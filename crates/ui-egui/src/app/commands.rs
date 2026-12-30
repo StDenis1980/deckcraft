@@ -213,6 +213,8 @@ impl SlideApp {
             "view.dark" => {
                 let on = self.flag(p, self.ui.brightness == crate::Brightness::Dark);
                 self.ui.brightness = if on { crate::Brightness::Dark } else { crate::Brightness::Light };
+                // Asking for light or dark is a choice; the system no longer decides.
+                self.ui.follow_system = false;
             }
             "view.grayscale" => self.ui.grayscale = self.flag(p, self.ui.grayscale),
             "view.tintaLook" => self.ui.tinta_look = self.flag(p, self.ui.tinta_look),

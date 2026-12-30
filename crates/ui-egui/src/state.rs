@@ -51,6 +51,8 @@ pub enum ViewMode {
 #[serde(default, rename_all = "camelCase")]
 pub struct UiState {
     pub brightness: Brightness,
+    /// Light or dark as the system has it (checked every frame); off once the person picks one.
+    pub follow_system: bool,
     /// Tinta Office: the Tinta look on or off ([`crate::tinta_theme`]); on unless turned off.
     pub tinta_look: bool,
     pub tab: String,
@@ -100,6 +102,7 @@ impl Default for UiState {
     fn default() -> Self {
         UiState {
             brightness: Brightness::Light,
+            follow_system: false,
             tinta_look: true,
             tab: "Home".into(),
             ribbon_collapsed: false,

@@ -425,6 +425,11 @@ impl SlideApp {
                 .paste_reads_clipboard(cfg!(target_arch = "wasm32"));
             // PLAN: plan error: InterfaceScale::apply is absent; runtime::frame::set_input applies this root Scale.
             let mut root = self.root.clone().scale(Scale::new(self.ui.ui_scale));
+            if self.ui.follow_system
+                && let Some(theme) = ctx.system_theme()
+            {
+                self.ui.brightness = if theme == egui::Theme::Dark { crate::Brightness::Dark } else { crate::Brightness::Light };
+            }
             root.mode = match self.ui.brightness {
                 crate::Brightness::Light => craft::theme::ModeChoice::Light,
                 crate::Brightness::Dark => craft::theme::ModeChoice::Dark,
