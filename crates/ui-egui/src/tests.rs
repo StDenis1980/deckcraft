@@ -2100,6 +2100,26 @@ fn title_bar_appearance_button_names_current_state_and_switches() {
     assert_eq!(h.state().ui.brightness, crate::state::Brightness::Light);
 }
 
+/// Matching the system appearance follows the system's light or dark as it changes, and choosing
+/// light or dark yourself ends it (the issue was an interface that ignored the system).
+#[test]
+fn matching_the_system_appearance_follows_it_until_a_choice_is_made() {
+    use crate::state::Brightness;
+    let mut h = harness();
+    h.state_mut().ui.follow_system = true;
+    h.input_mut().system_theme = Some(egui::Theme::Dark);
+    h.run_steps(2);
+    assert_eq!(h.state().ui.brightness, Brightness::Dark);
+    h.input_mut().system_theme = Some(egui::Theme::Light);
+    h.run_steps(2);
+    assert_eq!(h.state().ui.brightness, Brightness::Light, "the system changed its mind");
+    h.state_mut().run("view.dark", serde_json::json!({"on": true})).unwrap();
+    h.input_mut().system_theme = Some(egui::Theme::Light);
+    h.run_steps(2);
+    assert!(!h.state().ui.follow_system);
+    assert_eq!(h.state().ui.brightness, Brightness::Dark, "a choice of your own stays");
+}
+
 /// A drag that starts on a status-bar control stays with it: the zoom slider slides, so the zoom changes, and the
 /// window keeps its place.
 #[test]

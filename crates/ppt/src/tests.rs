@@ -150,9 +150,12 @@ fn slide() -> Vec<u8> {
             text_box(4, "Page *", &[atom(rt::STYLE_TEXT_PROP, 0, &style), atom(rt::SLIDE_NUMBER_MC, 0, &5u32.to_le_bytes())]),
         ],
     );
-    // A hidden slide (SlideShowSlideInfoAtom fHidden).
+    // A hidden slide (SlideShowSlideInfoAtom fHidden) with a fast fade that also advances after 3 s.
     let mut info = vec![0u8; 16];
-    info[10] = 0x4;
+    info[..4].copy_from_slice(&3000u32.to_le_bytes());
+    info[9] = 6;
+    info[10..12].copy_from_slice(&(0x4u16 | 0x1 | 0x400).to_le_bytes());
+    info[12] = 2;
     container(
         rt::SLIDE,
         0,
@@ -289,6 +292,12 @@ fn imports_a_presentation() {
     assert_eq!(p.slides.len(), 1);
     let s = &p.slides[0];
     assert!(s.hidden);
+    // The slide's fade comes through, timed as the atom says; a slow one outlasts the fast one.
+    let t = s.transition.as_ref().expect("the atom's effect is a transition");
+    assert_eq!(t.kind, "fade");
+    assert_eq!(t.advance_after_ms, Some(3000));
+    assert!(t.advance_on_click);
+    assert!(t.duration_ms < deckcraft_model::Transition::default().duration_ms);
     assert_eq!(s.notes.text(), "Say hello\nThen wave");
     check_title_placeholder(s);
     check_picture(&p, s);

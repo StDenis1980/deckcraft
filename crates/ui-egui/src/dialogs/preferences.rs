@@ -28,6 +28,8 @@ use crate::state::Brightness;
 #[serde(rename_all = "camelCase")]
 pub(crate) struct PrefDraft {
     dark: bool,
+    /// Follow the system's light or dark appearance (`UiState::follow_system`).
+    match_system: bool,
     ui_scale: f64,
     auto_preview_transitions: bool,
     /// The unit shared with the automation preferences writer.
@@ -85,6 +87,7 @@ pub(crate) fn of(app: &SlideApp) -> PrefDraft {
     let prefs = &app.session.prefs;
     PrefDraft {
         dark: app.ui.brightness == Brightness::Dark,
+        match_system: app.ui.follow_system,
         ui_scale: f64::from(app.ui.ui_scale),
         auto_preview_transitions: app.ui.auto_preview_transitions,
         units: prefs.units,
@@ -107,10 +110,14 @@ pub(crate) fn of(app: &SlideApp) -> PrefDraft {
 
 /// Applies the shared preferences value; persistence belongs to the shell's settings store.
 pub(crate) fn write(app: &mut SlideApp, draft: &PrefDraft) {
-    if draft.dark != (app.ui.brightness == Brightness::Dark)
-        && let Err(error) = app.run("view.dark", json!({ "on": draft.dark }))
-    {
-        app.set_status(error);
+    // Following the system, the appearance is the system's: `dark` is only the last one it showed.
+    if draft.match_system {
+        app.ui.follow_system = true;
+    } else if draft.dark != (app.ui.brightness == Brightness::Dark) || app.ui.follow_system {
+        // An explicit choice ends following the system.
+        if let Err(error) = app.run("view.dark", json!({ "on": draft.dark })) {
+            app.set_status(error);
+        }
     }
     let scale = draft.ui_scale as f32;
     if app.ui.ui_scale != scale {
@@ -295,6 +302,7 @@ impl PreferencesModel for PreferencesDialog {
         let general = GroupSpec::new(
             Some(tl!("General")),
             vec![
+                RowSpec::new("matchSystem", tl!("Match the system appearance"), RowKind::Bool(d.match_system)),
                 RowSpec::new("dark", tl!("Dark appearance"), RowKind::Bool(d.dark)),
                 RowSpec::new("uiScale", tl!("Interface size"), RowKind::Custom),
                 RowSpec::new("language", tl!("Interface language"), RowKind::choice(language, languages)),
