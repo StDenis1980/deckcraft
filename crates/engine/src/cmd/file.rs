@@ -189,6 +189,13 @@ fn decrypt_error(name: &str, e: &deckcraft_pptx::CryptError) -> EngineError {
     })
 }
 
+/// The `.pptx` package inside a password-protected file, unlocked with `password`; the error says
+/// what is wrong (a wrong password contains [`WRONG_PASSWORD`]). For callers that read the package
+/// themselves, such as Reuse Slides.
+pub fn unlock_package(name: &str, bytes: &[u8], password: &str) -> Result<Vec<u8>> {
+    deckcraft_pptx::decrypt(bytes, Some(password)).map_err(|e| decrypt_error(name, &e))
+}
+
 impl Damage {
     pub fn is_empty(&self) -> bool {
         self.media.is_empty() && self.slides.is_empty() && self.warnings.is_empty()
