@@ -207,6 +207,9 @@ pub struct RawShape<'a> {
     pub placeholder: Option<Placeholder>,
     /// The records of the shape's text box (`OfficeArtClientTextbox`).
     pub text: Option<Rec<'a>>,
+    /// The shape's mouse actions (`InteractiveInfoAtom`): the instance (0 click, 1 mouse over)
+    /// and the atom.
+    pub interactive: Vec<(u16, Rec<'a>)>,
 }
 
 /// The top-level shapes and the background shape of a `DrawingContainer`.
@@ -273,6 +276,7 @@ fn shape<'a>(sp: &Rec<'a>) -> RawShape<'a> {
         is_group: false,
         placeholder: None,
         text: None,
+        interactive: vec![],
     };
     // Tables in specificity order: primary, then secondary and tertiary.
     let mut tables: Vec<Rec> = vec![];
@@ -317,6 +321,11 @@ fn shape<'a>(sp: &Rec<'a>) -> RawShape<'a> {
             rt::CLIENT_DATA => {
                 if let Some(p) = r.child(rt::PLACEHOLDER_ATOM) {
                     s.placeholder = Some(Placeholder { position: p.u32(0).unwrap_or(0), kind: p.u8(4).unwrap_or(0) });
+                }
+                for info in r.children_of(rt::INTERACTIVE_INFO) {
+                    if let Some(atom) = info.child(rt::INTERACTIVE_INFO_ATOM) {
+                        s.interactive.push((info.instance, atom));
+                    }
                 }
             }
             rt::CLIENT_TEXTBOX => s.text = Some(r),

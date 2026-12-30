@@ -83,6 +83,16 @@ struct Ctx<'a> {
     /// (`hspMaster`). Keyed by master too, so a shape id repeated in another master can't replace
     /// this master's shape.
     master_props: HashMap<(u32, u32), Props<'a>>,
+    /// The file's hyperlinks by id (`ExHyperlink`), for the shapes' mouse actions.
+    links: HashMap<u32, Link>,
+}
+
+/// What an `ExHyperlink` names: a target (a web address) or a location in the file
+/// (`slide id,index,title`).
+#[derive(Default)]
+struct Link {
+    target: String,
+    location: String,
 }
 
 pub fn convert<'a>(d: &Doc<'a>, pictures: &'a [u8]) -> Presentation {
@@ -104,6 +114,7 @@ pub fn convert<'a>(d: &Doc<'a>, pictures: &'a [u8]) -> Presentation {
         numbering: doc::outline_numbering(&d.document),
         defaults: draw::default_props(dgg),
         master_props: HashMap::new(),
+        links: links(&d.document),
     };
     let environment = d.document.child(rt::ENVIRONMENT);
     if let Some(hf) = doc::headers_footers(&d.document) {
@@ -144,12 +155,20 @@ pub fn convert<'a>(d: &Doc<'a>, pictures: &'a [u8]) -> Presentation {
             notes_of.entry(id).or_insert(i);
         }
     }
+    let mut persisted: HashMap<u32, SlideId> = HashMap::new();
     for s in &d.slides {
         if s.rec.kind != rt::SLIDE {
             continue;
         }
         if let Some(slide) = cx.slide(d, s, &masters, &notes_of) {
+            persisted.insert(s.slide_id, slide.id);
             cx.p.slides.push(Arc::new(slide));
+        }
+    }
+    // A shape's jump to a slide named the slide by its file id until all slides had theirs.
+    for slide in &mut cx.p.slides {
+        if let Some(slide) = Arc::get_mut(slide) {
+            point_at_slides(&mut slide.shapes, &persisted);
         }
     }
     cx.p
@@ -465,7 +484,10 @@ impl<'a> Ctx<'a> {
         let props = self.props_of(raw, scope, ph.is_some() || text_box || picture_frame);
         let rot = props.fixed(prop::ROTATION).unwrap_or(0.0);
         let anchor = raw.anchor?;
+        let (click, hover) = if scope.master { (None, None) } else { (self.action_of(raw, 0), self.action_of(raw, 1)) };
         let mut s = Shape {
+            click,
+            hover,
             id: ShapeId(self.alloc()?),
             name: props.string(prop::NAME).unwrap_or_else(|| default_name(raw)),
             xfrm: Some(xfrm(&anchor, map, rot, raw.flip_h, raw.flip_v)),
@@ -515,6 +537,48 @@ impl<'a> Ctx<'a> {
             s.text = Some(TextBody::default());
         }
         Some(s)
+    }
+
+    /// The shape's mouse action for `event` (0 click, 1 mouse over). A jump to a slide holds that
+    /// slide's file id for now ([`point_at_slides`]).
+    fn action_of(&self, raw: &RawShape<'a>, event: u16) -> Option<deckcraft_model::text::Hyperlink> {
+        use deckcraft_model::text::{Action, Hyperlink};
+        let (_, info) = raw.interactive.iter().find(|(i, _)| *i == event)?;
+        let link = || self.links.get(&info.u32(4)?);
+        let action = match info.u8(8)? {
+            // Jump: next, previous, first, last, last viewed, end show.
+            3 => match info.u8(10)? {
+                1 => Action::NextSlide,
+                2 => Action::PreviousSlide,
+                3 => Action::FirstSlide,
+                4 => Action::LastSlide,
+                5 => Action::LastViewed,
+                6 => Action::EndShow,
+                _ => return None,
+            },
+            4 => match info.u8(12)? {
+                0 => Action::NextSlide,
+                1 => Action::PreviousSlide,
+                2 => Action::FirstSlide,
+                3 => Action::LastSlide,
+                // A slide of the file.
+                7 => {
+                    let id: u32 = link()?.location.split(',').next()?.trim().parse().ok()?;
+                    Action::Slide { slide: SlideId(id) }
+                }
+                // A web address.
+                8 => {
+                    let url = link()?.target.clone();
+                    if !deckcraft_model::text::safe_url(&url) {
+                        return None;
+                    }
+                    Action::Url { url }
+                }
+                _ => return None,
+            },
+            _ => return None,
+        };
+        Some(Hyperlink { action, tooltip: String::new(), highlight_click: false, sound: None, stop_sound: false, zoom_return: None })
     }
 
     /// The picture a `pib` or `fillBlip` property names: a blip store entry (1-based), or a blip
@@ -1068,6 +1132,48 @@ fn layout_kind(geom: u32) -> LayoutType {
 /// flags). Only the effect kinds PowerPoint 97–2003 files name the same way as `.pptx` are read; the
 /// direction is left at the effect's default (what the atom's direction means for each effect is not
 /// confirmed against files made by PowerPoint), and sounds are not read. None for no effect.
+/// The file's hyperlinks (`ExHyperlink` in the `ExObjList`) by their id.
+fn links(document: &Rec) -> HashMap<u32, Link> {
+    let mut out = HashMap::new();
+    let Some(list) = document.child(rt::EX_OBJ_LIST) else { return out };
+    for h in list.children_of(rt::EX_HYPERLINK) {
+        let Some(id) = h.child(rt::EX_HYPERLINK_ATOM).and_then(|a| a.u32(0)) else { continue };
+        let mut link = Link::default();
+        for c in h.children_of(rt::CSTRING) {
+            let text: Vec<u16> = c.data.chunks_exact(2).map(|b| u16::from_le_bytes([b[0], b[1]])).take_while(|&u| u != 0).collect();
+            match c.instance {
+                1 => link.target = String::from_utf16_lossy(&text),
+                3 => link.location = String::from_utf16_lossy(&text),
+                _ => {}
+            }
+        }
+        out.insert(id, link);
+    }
+    out
+}
+
+/// Replace the file ids [`Ctx::action_of`] left in jumps to a slide with the slides' ids; a jump
+/// to a slide that didn't come through is dropped.
+fn point_at_slides(shapes: &mut [Shape], slides: &HashMap<u32, SlideId>) {
+    use deckcraft_model::text::Action;
+    for s in shapes {
+        for link in [&mut s.click, &mut s.hover] {
+            let Some(Action::Slide { slide }) = link.as_ref().map(|h| &h.action) else { continue };
+            match slides.get(&slide.0) {
+                Some(&id) => {
+                    if let Some(h) = link {
+                        h.action = Action::Slide { slide: id };
+                    }
+                }
+                None => *link = None,
+            }
+        }
+        if let ShapeKind::Group { children, .. } = &mut s.kind {
+            point_at_slides(children, slides);
+        }
+    }
+}
+
 fn transition_of(info: &Rec) -> Option<deckcraft_model::Transition> {
     let flags = info.u16(10)?;
     let auto = flags & 0x0400 != 0;
