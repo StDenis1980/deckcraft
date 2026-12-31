@@ -66,6 +66,7 @@ pub mod tinta_keys;
 mod tinta_reports_ui;
 pub mod tinta_share;
 pub mod tinta_theme;
+pub mod tinta_updates;
 pub mod tinta_whats_new;
 
 use std::collections::HashMap;
