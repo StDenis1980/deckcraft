@@ -443,6 +443,25 @@ pub struct TextBlock {
     pub outline_ref: Option<u32>,
     /// The slide list's outline block this text was read from.
     pub outline_index: Option<usize>,
+    /// Mouse actions on stretches of the text: (first character, one past the last, the action).
+    pub links: Vec<(u32, u32, Interactive)>,
+}
+
+/// What an `InteractiveInfoAtom` says: which hyperlink, the action, the jump and the kind of link.
+#[derive(Clone, Copy, Debug)]
+pub struct Interactive {
+    /// 0 for a click, 1 for mouse over.
+    pub event: u16,
+    pub link: u32,
+    pub action: u8,
+    pub jump: u8,
+    pub kind: u8,
+}
+
+impl Interactive {
+    pub fn of(instance: u16, atom: &Rec) -> Option<Interactive> {
+        Some(Interactive { event: instance, link: atom.u32(4)?, action: atom.u8(8)?, jump: atom.u8(10)?, kind: atom.u8(12)? })
+    }
 }
 
 /// Read a text block from a run of records starting at its `TextHeaderAtom` (inside a client text
@@ -453,8 +472,16 @@ pub fn read_block<'a>(records: impl Iterator<Item = Rec<'a>>) -> Option<TextBloc
     let mut b = TextBlock::default();
     let mut started = false;
     let mut style: Option<Rec> = None;
+    // The action an `InteractiveInfo` names, until the atom that gives the characters it covers.
+    let mut action: Option<Interactive> = None;
     for r in records {
         match r.kind {
+            rt::INTERACTIVE_INFO => action = r.child(rt::INTERACTIVE_INFO_ATOM).and_then(|a| Interactive::of(r.instance, &a)),
+            rt::TEXT_INTERACTIVE_INFO_ATOM => {
+                if let (Some(a), Some(from), Some(to)) = (action.take(), r.u32(0), r.u32(4)) {
+                    b.links.push((from, to, a));
+                }
+            }
             rt::TEXT_HEADER if started => break,
             rt::SLIDE_PERSIST_ATOM => break,
             rt::TEXT_HEADER => {
