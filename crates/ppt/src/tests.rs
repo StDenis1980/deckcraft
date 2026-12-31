@@ -1032,3 +1032,34 @@ fn a_shapes_mouse_actions_come_through() {
         assert!(by_name(n).click.is_none(), "shape {n}");
     }
 }
+
+#[test]
+fn a_link_on_part_of_the_text_covers_only_those_characters() {
+    use deckcraft_model::text::Action;
+    let mut bytes = [0u8; 16];
+    bytes[4..8].copy_from_slice(&1u32.to_le_bytes());
+    bytes[8] = 4;
+    bytes[12] = 8;
+    let info = container(rt::INTERACTIVE_INFO, 0, &[atom(rt::INTERACTIVE_INFO_ATOM, 0, &bytes)]);
+    // "Visit the site now": characters 6 to 14 are the link.
+    let range = atom(rt::TEXT_INTERACTIVE_INFO_ATOM, 0, &le32(&[6, 14]));
+    let link =
+        container(rt::SP_CONTAINER, 0, &[fsp(202, 2000, 0xA00), anchor(100, 100, 1000, 500), text_box(4, "Visit the site now", &[info, range])]);
+    let ex = container(
+        rt::EX_OBJ_LIST,
+        0,
+        &[container(
+            rt::EX_HYPERLINK,
+            0,
+            &[atom(rt::EX_HYPERLINK_ATOM, 0, &1u32.to_le_bytes()), atom(rt::CSTRING, 1, &utf16("https://example.org/t"))],
+        )],
+    );
+    let slide = container(rt::SLIDE, 0, &[slide_atom(1, MASTER_ID, 0x7), drawing(None, &[link])]);
+    let p = open_streams(streams_with_document(0xE391_C05F, 1, master(), slide, None, &[], &[ex]));
+    let body = p.slides[0].shapes[0].text.as_ref().expect("the text box has text");
+    let runs = &body.paragraphs[0].runs;
+    let linked: String = runs.iter().filter(|r| r.props.link.is_some()).map(|r| r.text.as_str()).collect();
+    assert_eq!(linked, "the site");
+    assert!(runs.iter().filter(|r| r.props.link.is_none()).all(|r| !r.text.contains("site")));
+    assert!(runs.iter().any(|r| matches!(r.props.link.as_ref().map(|h| &h.action), Some(Action::Url { .. }))));
+}

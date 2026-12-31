@@ -542,12 +542,17 @@ impl<'a> Ctx<'a> {
     /// The shape's mouse action for `event` (0 click, 1 mouse over). A jump to a slide holds that
     /// slide's file id for now ([`point_at_slides`]).
     fn action_of(&self, raw: &RawShape<'a>, event: u16) -> Option<deckcraft_model::text::Hyperlink> {
-        use deckcraft_model::text::{Action, Hyperlink};
         let (_, info) = raw.interactive.iter().find(|(i, _)| *i == event)?;
-        let link = || self.links.get(&info.u32(4)?);
-        let action = match info.u8(8)? {
+        self.hyperlink_of(crate::text::Interactive::of(event, info)?)
+    }
+
+    /// The hyperlink an `InteractiveInfoAtom` makes, if it names an action this reads.
+    fn hyperlink_of(&self, info: crate::text::Interactive) -> Option<deckcraft_model::text::Hyperlink> {
+        use deckcraft_model::text::{Action, Hyperlink};
+        let link = || self.links.get(&info.link);
+        let action = match info.action {
             // Jump: next, previous, first, last, last viewed, end show.
-            3 => match info.u8(10)? {
+            3 => match info.jump {
                 1 => Action::NextSlide,
                 2 => Action::PreviousSlide,
                 3 => Action::FirstSlide,
@@ -556,7 +561,7 @@ impl<'a> Ctx<'a> {
                 6 => Action::EndShow,
                 _ => return None,
             },
-            4 => match info.u8(12)? {
+            4 => match info.kind {
                 0 => Action::NextSlide,
                 1 => Action::PreviousSlide,
                 2 => Action::FirstSlide,
@@ -818,6 +823,7 @@ impl<'a> Ctx<'a> {
         // run, break and field made text with many runs quadratic: 1M one-character runs, about 10 MB
         // of file, took minutes.
         let run_at = |starts: &[usize], i: usize| starts.partition_point(|&s| s <= i).checked_sub(1);
+        let links = &block.links;
         let mut out = vec![];
         let mut start = 0usize;
         loop {
@@ -881,7 +887,21 @@ impl<'a> Ctx<'a> {
                     continue;
                 }
                 // A text run: up to the next format change, field, break or the paragraph's end.
-                let next_change = char_starts.get(char_starts.partition_point(|&s| s <= i)).copied().unwrap_or(end).min(end);
+                let mut next_change = char_starts.get(char_starts.partition_point(|&s| s <= i)).copied().unwrap_or(end).min(end);
+                // A mouse action's stretch starts and ends a run too.
+                let mut props = props;
+                for (from, to, a) in links {
+                    let (from, to) = (*from as usize, *to as usize);
+                    if from > i {
+                        next_change = next_change.min(from);
+                    } else if i < to {
+                        next_change = next_change.min(to);
+                        match a.event {
+                            0 => props.link = props.link.or_else(|| self.hyperlink_of(*a)),
+                            _ => props.hover = props.hover.or_else(|| self.hyperlink_of(*a)),
+                        }
+                    }
+                }
                 let mut j = i;
                 while j < next_change && !fields.contains_key(&j) && chars.get(j) != Some(&0x0B) {
                     j += 1;
@@ -1166,6 +1186,21 @@ fn point_at_slides(shapes: &mut [Shape], slides: &HashMap<u32, SlideId>) {
                     }
                 }
                 None => *link = None,
+            }
+        }
+        for p in s.text.iter_mut().flat_map(|t| t.paragraphs.iter_mut()) {
+            for run in &mut p.runs {
+                for link in [&mut run.props.link, &mut run.props.hover] {
+                    let Some(Action::Slide { slide }) = link.as_ref().map(|h| &h.action) else { continue };
+                    match slides.get(&slide.0) {
+                        Some(&id) => {
+                            if let Some(h) = link {
+                                h.action = Action::Slide { slide: id };
+                            }
+                        }
+                        None => *link = None,
+                    }
+                }
             }
         }
         if let ShapeKind::Group { children, .. } = &mut s.kind {
