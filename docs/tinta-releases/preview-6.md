@@ -23,6 +23,8 @@ Novedades:
 
 Limitaciones conocidas: Lo que ocurre después de una animación no se conserva en los archivos .pptx; las macros de los archivos .pptm no se conservan.
 
+**Actualizar en Linux:** si la vista previa 5 le ofrece esta versión con los botones «Actualizar y reiniciar» (o «Update and Restart») y «Descargar», elija «Descargar» e instale el paquete como la primera vez.
+
 ## Українська
 
 **Tinta Presenta — попередня версія 6.** Тестова версія: працюйте з копіями презентацій.
@@ -42,6 +44,8 @@ Limitaciones conocidas: Lo que ocurre después de una animación no se conserva 
 
 Відомі обмеження: Дія після анімації не зберігається у файлах .pptx; макроси з файлів .pptm не зберігаються.
 
+**Оновлення в Linux:** якщо попередня версія 5 пропонує цю версію з кнопками «Оновити й перезапустити» (або «Update and Restart») та «Завантажити», виберіть «Завантажити» і встановіть пакет так само, як уперше.
+
 ## English
 
 **Tinta Presenta — Preview 6.** A test version: work on copies of your presentations.
@@ -60,3 +64,5 @@ What's new:
 - **Cleaner look:** Buttons without outlines, more room between controls and new app icons.
 
 Known limitations: After-animation settings are not kept in .pptx files; macros in .pptm files are not kept.
+
+**Updating on Linux:** if Preview 5 offers this version with the buttons “Update and Restart” and “Download”, choose “Download” and install the package as you did the first time.
