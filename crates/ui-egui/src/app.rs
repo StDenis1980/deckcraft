@@ -572,7 +572,10 @@ impl SlideApp {
         if let Some(said) = self.tinta_share.take(ctx, code) {
             self.notify(said);
         }
-        crate::tinta_whats_new::show(ctx, code);
+        // One window at a time at the first start: the list waits for the answer about error reports.
+        if !crate::tinta_reports_ui::asking(self) {
+            crate::tinta_whats_new::show(ctx, code);
+        }
         crate::tinta_convert::show(self, ui);
     }
 
