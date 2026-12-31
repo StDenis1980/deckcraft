@@ -47,6 +47,7 @@ pub mod rt {
     pub const EX_HYPERLINK_ATOM: u16 = 0x0FD3;
     pub const INTERACTIVE_INFO: u16 = 0x0FF2;
     pub const INTERACTIVE_INFO_ATOM: u16 = 0x0FF3;
+    pub const TEXT_INTERACTIVE_INFO_ATOM: u16 = 0x0FDF;
     pub const SLIDE_NUMBER_MC: u16 = 0x0FD8;
     pub const HEADERS_FOOTERS: u16 = 0x0FD9;
     pub const HEADERS_FOOTERS_ATOM: u16 = 0x0FDA;
