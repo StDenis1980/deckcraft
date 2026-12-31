@@ -671,12 +671,17 @@ mod tests {
         let content_types = plist.matches("<key>LSItemContentTypes</key>").count();
         assert!(names > 0 && names == content_types, "{names} document types, {content_types} with LSItemContentTypes");
 
-        let mut win: Vec<String> = wxs
-            .lines()
-            .filter(|l| l.contains("SupportedTypes\" Name=\"."))
-            .filter_map(|l| l.split("Name=\".").nth(1)?.split('"').next().map(str::to_string))
-            .collect();
-        win.sort();
+        let win_types = |key: &str| {
+            let mut types: Vec<String> = wxs
+                .lines()
+                .filter(|l| l.contains(&format!("{key}\" Name=\".")))
+                .filter_map(|l| l.split("Name=\".").nth(1)?.split('"').next().map(str::to_string))
+                .collect();
+            types.sort();
+            types
+        };
+        let win = win_types("SupportedTypes");
+        assert_eq!(win_types("\\Capabilities\\FileAssociations"), win, "Default apps and Open with offer different file types");
 
         // One MIME type covers all three PowerPoint 97-2003 extensions.
         let mime_exts = |m: &str| -> Option<&[&str]> {
