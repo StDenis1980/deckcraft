@@ -256,15 +256,21 @@ impl AgentsPart {
     /// ArtCraft Launcher's switch decides; the page has none of its own); without it, a line that
     /// says so, as DeckCraft had no agent settings before the switch. Returns whether the draft changed.
     fn show(&mut self, ui: &mut Ui) -> bool {
-        if !self.mcp_flag {
+        let changed = if self.mcp_flag {
+            craft::automation::ui::agents::AgentsPage::new(crate::agents::PAGE, &mut self.draft, &self.status).mcp_flag(true).show(ui).changed
+        } else {
             craft::ui::display::Text::new(tl!(
                 "Agents use DeckCraft without a window. The ArtCraft Launcher's Settings › AI agents switch lets them into the open window once the suite's AI-MCP flag is on."
             ))
             .shade(craft::ui::display::Shade::Muted)
             .show(ui);
-            return false;
-        }
-        craft::automation::ui::agents::AgentsPage::new(crate::agents::PAGE, &mut self.draft, &self.status).mcp_flag(true).show(ui).changed
+            false
+        };
+        // Tinta Office: add this app's MCP server to Claude's or Cursor's settings.
+        let default = craft::control::agents::default_folder(crate::agents::APP_NAME);
+        let folders = self.edited().folders_with(default.as_deref());
+        super::connect::section(ui, &folders, super::connect::cli_beside_app().as_deref());
+        changed
     }
 }
 
