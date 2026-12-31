@@ -1422,3 +1422,18 @@ animation	Stop	Зупинка
 	Require a password to open this presentation. No recovery copy is kept of a protected presentation.	Вимагати пароль для відкриття цієї презентації. Для захищеної презентації копія для відновлення не зберігається.
 	This copy was saved without the password. Anyone can open it.	Цю копію збережено без пароля. Її може відкрити будь-хто.
 	Match the system appearance	За виглядом системи
+	Password required	Потрібен пароль
+	“{name}” is protected. Enter a password to open it.	«{name}» захищено. Введіть пароль, щоб відкрити файл.
+	Insert slides from {name} after the current slide:	Вставити слайди з {name} після поточного слайда:
+	End	Кінець
+	Type Password	Введіть пароль
+	Re-type Password	Повторіть пароль
+	Show password	Показати пароль
+	Hide password	Приховати пароль
+	Password strength	Надійність пароля
+	Strength: {strength}	Надійність: {strength}
+	Weak	Низька
+	Strong	Висока
+	That password is not correct.	Пароль неправильний.
+	Set Password	Встановити пароль
+	Leave both fields empty to remove the password.	Залиште обидва поля порожніми, щоб прибрати пароль.

@@ -993,3 +993,18 @@
 	No themes or templates match “{query}”.	Cap tema ni plantilla coincideix amb «{query}».
 	Open from	Obre des de
 	Print in Grayscale	Imprimeix en escala de grisos
+	Password required	Cal una contrasenya
+	“{name}” is protected. Enter a password to open it.	«{name}» està protegit. Escriviu la contrasenya per obrir-lo.
+	Insert slides from {name} after the current slide:	Insereix les diapositives de {name} després de l'actual:
+	End	Final
+	Type Password	Escriviu la contrasenya
+	Re-type Password	Repetiu la contrasenya
+	Show password	Mostra la contrasenya
+	Hide password	Amaga la contrasenya
+	Password strength	Seguretat de la contrasenya
+	Strength: {strength}	Seguretat: {strength}
+	Weak	Baixa
+	Strong	Alta
+	That password is not correct.	La contrasenya no és correcta.
+	Set Password	Defineix la contrasenya
+	Leave both fields empty to remove the password.	Deixeu els dos camps buits per treure la contrasenya.

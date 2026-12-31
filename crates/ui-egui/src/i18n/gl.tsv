@@ -993,3 +993,18 @@
 	No themes or templates match “{query}”.	Ningún tema nin modelo coincide con «{query}».
 	Open from	Abrir desde
 	Print in Grayscale	Imprimir en escala de grises
+	Password required	Precísase un contrasinal
+	“{name}” is protected. Enter a password to open it.	«{name}» está protexido. Escriba o contrasinal para abrilo.
+	Insert slides from {name} after the current slide:	Inserir as diapositivas de {name} despois da actual:
+	End	Fin
+	Type Password	Escriba o contrasinal
+	Re-type Password	Repita o contrasinal
+	Show password	Amosar o contrasinal
+	Hide password	Agochar o contrasinal
+	Password strength	Seguridade do contrasinal
+	Strength: {strength}	Seguridade: {strength}
+	Weak	Baixa
+	Strong	Alta
+	That password is not correct.	O contrasinal non é correcto.
+	Set Password	Establecer o contrasinal
+	Leave both fields empty to remove the password.	Deixe os dous campos baleiros para quitar o contrasinal.

@@ -1418,3 +1418,18 @@ animation	Stop	Detener
 	Require a password to open this presentation. No recovery copy is kept of a protected presentation.	Exigir una contraseña para abrir esta presentación. De una presentación protegida no se guarda copia de recuperación.
 	This copy was saved without the password. Anyone can open it.	Esta copia se ha guardado sin la contraseña. Cualquiera puede abrirla.
 	Match the system appearance	Usar la apariencia del sistema
+	Password required	Se necesita contraseña
+	“{name}” is protected. Enter a password to open it.	«{name}» está protegido. Escriba la contraseña para abrirlo.
+	Insert slides from {name} after the current slide:	Insertar las diapositivas de {name} después de la actual:
+	End	Fin
+	Type Password	Escriba la contraseña
+	Re-type Password	Repita la contraseña
+	Show password	Mostrar la contraseña
+	Hide password	Ocultar la contraseña
+	Password strength	Seguridad de la contraseña
+	Strength: {strength}	Seguridad: {strength}
+	Weak	Baja
+	Strong	Alta
+	That password is not correct.	La contraseña no es correcta.
+	Set Password	Establecer contraseña
+	Leave both fields empty to remove the password.	Deje los dos campos vacíos para quitar la contraseña.
