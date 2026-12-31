@@ -150,9 +150,12 @@ fn slide() -> Vec<u8> {
             text_box(4, "Page *", &[atom(rt::STYLE_TEXT_PROP, 0, &style), atom(rt::SLIDE_NUMBER_MC, 0, &5u32.to_le_bytes())]),
         ],
     );
-    // A hidden slide (SlideShowSlideInfoAtom fHidden).
+    // A hidden slide (SlideShowSlideInfoAtom fHidden) with a fast fade that also advances after 3 s.
     let mut info = vec![0u8; 16];
-    info[10] = 0x4;
+    info[..4].copy_from_slice(&3000u32.to_le_bytes());
+    info[9] = 6;
+    info[10..12].copy_from_slice(&(0x4u16 | 0x1 | 0x400).to_le_bytes());
+    info[12] = 2;
     container(
         rt::SLIDE,
         0,
@@ -289,6 +292,12 @@ fn imports_a_presentation() {
     assert_eq!(p.slides.len(), 1);
     let s = &p.slides[0];
     assert!(s.hidden);
+    // The slide's fade comes through, timed as the atom says; a slow one outlasts the fast one.
+    let t = s.transition.as_ref().expect("the atom's effect is a transition");
+    assert_eq!(t.kind, "fade");
+    assert_eq!(t.advance_after_ms, Some(3000));
+    assert!(t.advance_on_click);
+    assert!(t.duration_ms < deckcraft_model::Transition::default().duration_ms);
     assert_eq!(s.notes.text(), "Say hello\nThen wave");
     check_title_placeholder(s);
     check_picture(&p, s);
@@ -958,4 +967,68 @@ fn outline_numbering_from_the_ppt9_tag() {
     let paras = &p.slides[0].shapes[0].text.as_ref().unwrap().paragraphs;
     assert!(matches!(paras[0].props.bullet, Some(Bullet::Char { .. })), "{:?}", paras[0].props.bullet);
     assert_eq!(paras[1].props.bullet, Some(Bullet::AutoNum { scheme: "arabicPeriod".into(), start_at: 4 }));
+}
+
+#[test]
+fn a_shapes_mouse_actions_come_through() {
+    use deckcraft_model::text::Action;
+    let info = |instance: u16, bytes: [u8; 16]| {
+        container(rt::CLIENT_DATA, 0, &[container(rt::INTERACTIVE_INFO, instance, &[atom(rt::INTERACTIVE_INFO_ATOM, 0, &bytes)])])
+    };
+    // soundIdRef, exHyperlinkIdRef, action, oleVerb, jump, flags, hyperlinkType.
+    let bytes = |link: u32, action: u8, jump: u8, kind: u8| {
+        let mut b = [0u8; 16];
+        b[4..8].copy_from_slice(&link.to_le_bytes());
+        b[8] = action;
+        b[10] = jump;
+        b[12] = kind;
+        b
+    };
+    let shape = |spid: u32, data: Vec<u8>| container(rt::SP_CONTAINER, 0, &[fsp(1, spid, 0xA00), anchor(100, 100, 1000, 500), data]);
+    let cstring = |instance: u16, s: &str| atom(rt::CSTRING, instance, &utf16(s));
+    let hyperlink = |id: u32, strings: Vec<Vec<u8>>| {
+        let mut kids = vec![atom(rt::EX_HYPERLINK_ATOM, 0, &id.to_le_bytes())];
+        kids.extend(strings);
+        container(rt::EX_HYPERLINK, 0, &kids)
+    };
+    let list = container(
+        rt::EX_OBJ_LIST,
+        0,
+        &[
+            hyperlink(1, vec![cstring(1, "https://example.org/a\0")]),
+            hyperlink(2, vec![cstring(3, &format!("{SLIDE_ID},1,First"))]),
+            hyperlink(3, vec![cstring(1, "javascript:alert(1)")]),
+            hyperlink(4, vec![cstring(3, "999,9,Nowhere")]),
+        ],
+    );
+    let slide = container(
+        rt::SLIDE,
+        0,
+        &[
+            slide_atom(1, MASTER_ID, 0x7),
+            drawing(
+                None,
+                &[
+                    shape(2000, info(0, bytes(0, 3, 1, 0))),
+                    shape(2001, info(0, bytes(1, 4, 0, 8))),
+                    shape(2002, info(1, bytes(2, 4, 0, 7))),
+                    shape(2003, info(0, bytes(3, 4, 0, 8))),
+                    shape(2004, info(0, bytes(4, 4, 0, 7))),
+                    shape(2005, info(0, bytes(0, 0, 0, 0))),
+                ],
+            ),
+        ],
+    );
+    let p = open_streams(streams_with_document(0xE391_C05F, 1, master(), slide, None, &[], &[list]));
+    let s = &p.slides[0];
+    let by_name = |n: usize| s.shapes.get(n).unwrap_or_else(|| panic!("shape {n}"));
+    assert!(matches!(by_name(0).click.as_ref().map(|h| &h.action), Some(Action::NextSlide)));
+    assert!(matches!(by_name(1).click.as_ref().map(|h| &h.action), Some(Action::Url { url }) if url == "https://example.org/a"));
+    // A jump to a slide of the file lands on that slide's id, on mouse over here.
+    assert!(matches!(by_name(2).hover.as_ref().map(|h| &h.action), Some(Action::Slide { slide }) if *slide == s.id));
+    assert!(by_name(2).click.is_none());
+    // An unsafe address, a slide the file doesn't have and no action leave the shape without one.
+    for n in 3..6 {
+        assert!(by_name(n).click.is_none(), "shape {n}");
+    }
 }

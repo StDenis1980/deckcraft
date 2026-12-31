@@ -7,6 +7,15 @@ request frames are limited to 16 MiB including the newline; oversized frames rec
 error and are drained so the next request can still be handled. Invalid UTF-8 frames receive a
 parse error.
 
+## Connect Claude or Cursor from the app
+
+Preferences › AI Integrations › **Connect an AI assistant** lists the assistants found on this
+computer. **Connect…** shows which file changes and what is added, saves a copy of the file beside
+it (`<name>.tinta-backup`, once), and writes the `tinta-presenta` entry with the agent folders as
+its roots. Restart the assistant afterwards. **Copy settings** and **Copy command for Claude Code**
+give the same entry as text. A click an agent sends does nothing here. Not offered in a Flatpak or
+without `deckcraft-cli` beside the app.
+
 ## Agents in the open window
 
 One switch serves every Craft app: *ArtCraft Launcher › Settings › AI agents*. With the suite's

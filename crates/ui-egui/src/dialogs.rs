@@ -19,6 +19,9 @@ mod chart_data;
 mod choice_forms;
 mod closing;
 mod columns;
+/// Preferences drafts and their nested AutoCorrect transaction.
+#[cfg(not(target_arch = "wasm32"))]
+mod connect;
 mod custom_shows;
 mod date_time;
 mod download_fonts;
@@ -34,7 +37,6 @@ mod language;
 mod paragraph;
 mod password;
 mod photo_album;
-/// Preferences drafts and their nested AutoCorrect transaction.
 pub(crate) mod preferences;
 mod protocol_fields;
 mod replace_fonts;
