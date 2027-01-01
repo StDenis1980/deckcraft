@@ -993,3 +993,18 @@
 	No themes or templates match “{query}”.	Ez dago «{query}» bilaketarekin bat datorren gai edo txantiloirik.
 	Open from	Ireki hemendik
 	Print in Grayscale	Inprimatu grisen eskalan
+	Password required	Pasahitza behar da
+	“{name}” is protected. Enter a password to open it.	«{name}» babestuta dago. Idatzi pasahitza irekitzeko.
+	Insert slides from {name} after the current slide:	Txertatu {name} fitxategiko diapositibak unekoaren ondoren:
+	End	Amaiera
+	Type Password	Idatzi pasahitza
+	Re-type Password	Errepikatu pasahitza
+	Show password	Erakutsi pasahitza
+	Hide password	Ezkutatu pasahitza
+	Password strength	Pasahitzaren sendotasuna
+	Strength: {strength}	Sendotasuna: {strength}
+	Weak	Ahula
+	Strong	Sendoa
+	That password is not correct.	Pasahitza ez da zuzena.
+	Set Password	Ezarri pasahitza
+	Leave both fields empty to remove the password.	Utzi bi eremuak hutsik pasahitza kentzeko.

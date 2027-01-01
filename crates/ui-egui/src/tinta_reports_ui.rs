@@ -36,10 +36,15 @@ fn set(app: &mut SlideApp, params: serde_json::Value) {
     }
 }
 
+/// Whether the question still waits for its answer.
+pub(crate) fn asking(app: &SlideApp) -> bool {
+    available(app) && app.session.prefs.tinta_reports.consent.is_none()
+}
+
 /// The question, over everything, until it is answered once. It is a framework modal layer, so the
 /// window below takes no keys or shortcuts while it is up, as under any dialog.
 pub(crate) fn first_start(app: &mut SlideApp, ui: &mut Ui) {
-    if !available(app) || app.session.prefs.tinta_reports.consent.is_some() {
+    if !asking(app) {
         return;
     }
     // The framework's modal layer holds the card, so the window below takes no keys or

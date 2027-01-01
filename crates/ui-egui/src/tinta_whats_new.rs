@@ -1,4 +1,4 @@
-//! Tinta Office: the "What's new in Preview 5" window. The desktop app turns it on with its
+//! Tinta Office: the "What's new in Preview 6" window. The desktop app turns it on with its
 //! settings folder ([`enable`]); it then opens by itself once, the first time this release starts
 //! (a small file in that folder remembers it, [`SEEN_FILE`]), and again whenever the What's new
 //! command asks ([`request`]). Close, Esc or a click outside closes it. Without [`enable`]
@@ -17,7 +17,7 @@ use std::sync::atomic::{AtomicBool, Ordering};
 use egui::{Align, Color32, CornerRadius, FontId, Frame, Id, Layout, Margin, RichText, Sense, Stroke, pos2, vec2};
 
 /// The release this list describes. A later release's list opens by itself once again.
-pub const RELEASE: &str = "preview-5";
+pub const RELEASE: &str = "preview-6";
 /// In the settings folder: the release whose list already opened by itself.
 pub const SEEN_FILE: &str = "tinta-whats-new.txt";
 /// The app the list is about.
@@ -329,12 +329,29 @@ fn base(lang: &str) -> String {
 const EN: List = List {
     intro: "A test version: work on copies of your presentations.",
     items: &[
-        ("New interface", "The ribbon, dialogs, panes and File tab now run on the original project's new shared interface framework."),
-        ("Charts", "Legends show each pie slice's own colour, and a line for line charts."),
-        ("Text", "Hanging indents and tab stops past the right margin line up correctly."),
-        ("Slide show", "An audio icon set to hide during the show stays hidden while it plays."),
-        (".pptx files", "Presentations are read and saved through the original project's shared library, with notes and handout masters kept."),
-        ("Pictures", "Old WMF pictures made of several parts are placed correctly."),
+        ("Passwords", "Open password-protected presentations and protect your own in File › Info. A forgotten password cannot be recovered."),
+        (
+            "Animations",
+            "Change the settings of the picked effect in the Animation Pane: start, duration, repeat, direction and what happens afterwards.",
+        ),
+        ("Charts", "Paste data from a spreadsheet into Chart Data, swap rows and columns, and set titles, axes and labels."),
+        ("PDF export", "Text, shapes, tables and gradients stay sharp at any zoom in the exported PDF."),
+        (
+            "Fonts",
+            "About twenty more free font families, and an offer to download the ones a presentation lacks from Google Fonts, only when you agree.",
+        ),
+        ("Diagrams", "Diagrams from .pptx files are drawn even when the file carries no shapes for them."),
+        ("Old .ppt files", "Slide transitions, automatic timing and what shapes and linked text do on a click are read from old .ppt files."),
+        ("Claude and Cursor", "Connect Claude or Cursor to Tinta Presenta with a button in the settings, without editing files by hand."),
+        (
+            "New versions",
+            "Tinta tells you when a new version is out, at most once a day, and opens the download page if you want it. Nothing installs by itself; you can turn this off in the settings.",
+        ),
+        (
+            "Keyboard shortcuts and settings",
+            "Change any keyboard shortcut in the settings, and save all your settings to a file to bring them back after a reinstall or on another computer.",
+        ),
+        ("Cleaner look", "Buttons without outlines, more room between controls and new app icons."),
     ],
 };
 
@@ -343,17 +360,37 @@ const ES: List = List {
     intro: "Versión de prueba: úsela con copias de sus presentaciones.",
     items: &[
         (
-            "Nueva interfaz",
-            "La cinta de opciones, los cuadros de diálogo, los paneles y la pestaña Archivo funcionan ahora sobre el nuevo marco de interfaz compartido del proyecto original.",
+            "Contraseñas",
+            "Abra presentaciones protegidas con contraseña y proteja las suyas en Archivo › Información. Una contraseña olvidada no se puede recuperar.",
         ),
-        ("Gráficos", "Las leyendas muestran el color propio de cada sector circular, y una línea en los gráficos de líneas."),
-        ("Texto", "Las sangrías francesas y las tabulaciones más allá del margen derecho se alinean bien."),
-        ("Presentación", "Un icono de audio que se oculta durante la presentación sigue oculto mientras suena."),
         (
-            "Archivos .pptx",
-            "Las presentaciones se leen y se guardan con la biblioteca compartida del proyecto original, y se conservan los patrones de notas y de documentos.",
+            "Animaciones",
+            "Cambie los ajustes del efecto elegido en el panel de animación: inicio, duración, repetición, dirección y qué ocurre después.",
         ),
-        ("Imágenes", "Las imágenes WMF antiguas formadas por varias partes se colocan bien."),
+        (
+            "Gráficos",
+            "Pegue datos de una hoja de cálculo en los datos del gráfico, intercambie filas y columnas, y ajuste títulos, ejes y etiquetas.",
+        ),
+        ("Exportar a PDF", "El texto, las formas, las tablas y los degradados se ven nítidos con cualquier ampliación en el PDF exportado."),
+        (
+            "Fuentes",
+            "Una veintena de familias tipográficas libres más y, solo si usted acepta, la descarga desde Google Fonts de las que le falten a una presentación.",
+        ),
+        ("Diagramas", "Los diagramas de los archivos .pptx se dibujan aunque el archivo no traiga sus formas."),
+        (
+            "Archivos .ppt antiguos",
+            "De los archivos .ppt antiguos se leen las transiciones, el avance automático y lo que hacen las formas y los enlaces del texto al pulsarlos.",
+        ),
+        ("Claude y Cursor", "Conecte Claude o Cursor a Tinta Presenta con un botón en los ajustes, sin editar archivos a mano."),
+        (
+            "Versiones nuevas",
+            "Tinta le avisa cuando hay una versión nueva, como mucho una vez al día, y abre la página de descarga si la quiere. Nada se instala solo; puede desactivarlo en los ajustes.",
+        ),
+        (
+            "Atajos de teclado y ajustes",
+            "Cambie cualquier atajo de teclado en los ajustes y guarde toda su configuración en un archivo para recuperarla tras reinstalar o en otro equipo.",
+        ),
+        ("Aspecto más limpio", "Botones sin contorno, más espacio entre los controles y nuevos iconos de la aplicación."),
     ],
 };
 
@@ -361,22 +398,33 @@ const ES: List = List {
 const UK: List = List {
     intro: "Тестова версія: працюйте з копіями презентацій.",
     items: &[
+        ("Паролі", "Відкривайте презентації, захищені паролем, і захищайте власні в меню «Файл» › «Відомості». Забутий пароль відновити неможливо."),
+        ("Анімація", "Змінюйте параметри вибраного ефекту в області анімації: початок, тривалість, повтор, напрямок і що буде після нього."),
+        ("Діаграми", "Вставляйте дані з таблиці в дані діаграми, міняйте місцями рядки й стовпці та налаштовуйте заголовки, осі й підписи."),
+        ("Експорт у PDF", "Текст, фігури, таблиці й градієнти в експортованому PDF лишаються чіткими за будь-якого збільшення."),
         (
-            "Новий інтерфейс",
-            "Стрічка, діалоги, панелі й вкладка «Файл» тепер працюють на новому спільному інтерфейсному каркасі оригінального проєкту.",
+            "Шрифти",
+            "Ще близько двадцяти вільних шрифтових родин і пропозиція завантажити з Google Fonts ті, яких бракує презентації, лише з вашої згоди.",
         ),
-        ("Діаграми", "Легенди показують власний колір кожного сектора кругової діаграми й лінію для лінійних діаграм."),
-        ("Текст", "Виступи й позиції табуляції за правим полем вирівнюються правильно."),
-        ("Показ слайдів", "Значок звуку, прихований під час показу, лишається прихованим, поки звук грає."),
+        ("Схеми", "Схеми з файлів .pptx малюються, навіть якщо у файлі немає їхніх фігур."),
         (
-            "Файли .pptx",
-            "Презентації читаються й зберігаються спільною бібліотекою оригінального проєкту, зі зразками нотаток і роздаткових матеріалів.",
+            "Старі файли .ppt",
+            "Зі старих файлів .ppt читаються переходи між слайдами, автоматичний показ і дії фігур та посилань у тексті після клацання.",
         ),
-        ("Малюнки", "Старі малюнки WMF із кількох частин розташовуються правильно."),
+        ("Claude і Cursor", "Під'єднуйте Claude чи Cursor до Tinta Presenta кнопкою в налаштуваннях, не редагуючи файлів вручну."),
+        (
+            "Нові версії",
+            "Tinta повідомляє, коли виходить нова версія, щонайбільше раз на день, і за вашим бажанням відкриває сторінку завантаження. Саме нічого не встановлюється; це можна вимкнути в налаштуваннях.",
+        ),
+        (
+            "Клавіші й налаштування",
+            "Змінюйте будь-яку комбінацію клавіш у налаштуваннях і зберігайте всі налаштування у файл, щоб повернути їх після перевстановлення чи на іншому комп'ютері.",
+        ),
+        ("Чистіший вигляд", "Кнопки без обведення, більше простору між елементами й нові значки застосунку."),
     ],
 };
 
-pub const TITLE: &str = "What's new in Preview 5";
+pub const TITLE: &str = "What's new in Preview 6";
 pub const CLOSE: &str = "Close";
 /// The command's name in menus and on buttons.
 pub const MENU: &str = "What's new";
@@ -402,20 +450,20 @@ pub fn tr(lang: &str, text: &'static str) -> &'static str {
 
 /// Each language's translations, in the order of [`STRINGS`].
 const TRANSLATIONS: &[(&str, [&str; 3])] = &[
-    ("es", ["Novedades de la vista previa 5", "Cerrar", "Novedades"]),
-    ("ca", ["Novetats de la vista prèvia 5", "Tanca", "Novetats"]),
-    ("gl", ["Novidades da vista previa 5", "Pechar", "Novidades"]),
-    ("eu", ["5. aurrebistako berrikuntzak", "Itxi", "Berrikuntzak"]),
-    ("uk", ["Що нового в попередній версії 5", "Закрити", "Що нового"]),
-    ("it", ["Novità dell'anteprima 5", "Chiudi", "Novità"]),
-    ("fr", ["Nouveautés de la préversion 5", "Fermer", "Nouveautés"]),
-    ("de", ["Neu in Vorschau 5", "Schließen", "Neuigkeiten"]),
-    ("pl", ["Co nowego w wersji zapoznawczej 5", "Zamknij", "Co nowego"]),
-    ("ro", ["Noutăți în versiunea de previzualizare 5", "Închide", "Noutăți"]),
-    ("cs", ["Novinky v náhledové verzi 5", "Zavřít", "Novinky"]),
-    ("lt", ["Kas naujo 5-ojoje peržiūros versijoje", "Uždaryti", "Kas naujo"]),
-    ("pt-pt", ["Novidades da versão de antevisão 5", "Fechar", "Novidades"]),
-    ("pt-br", ["Novidades da versão prévia 5", "Fechar", "Novidades"]),
+    ("es", ["Novedades de la vista previa 6", "Cerrar", "Novedades"]),
+    ("ca", ["Novetats de la vista prèvia 6", "Tanca", "Novetats"]),
+    ("gl", ["Novidades da vista previa 6", "Pechar", "Novidades"]),
+    ("eu", ["6. aurrebistako berrikuntzak", "Itxi", "Berrikuntzak"]),
+    ("uk", ["Що нового в попередній версії 6", "Закрити", "Що нового"]),
+    ("it", ["Novità dell'anteprima 6", "Chiudi", "Novità"]),
+    ("fr", ["Nouveautés de la préversion 6", "Fermer", "Nouveautés"]),
+    ("de", ["Neu in Vorschau 6", "Schließen", "Neuigkeiten"]),
+    ("pl", ["Co nowego w wersji zapoznawczej 6", "Zamknij", "Co nowego"]),
+    ("ro", ["Noutăți în versiunea de previzualizare 6", "Închide", "Noutăți"]),
+    ("cs", ["Novinky v náhledové verzi 6", "Zavřít", "Novinky"]),
+    ("lt", ["Kas naujo 6-ojoje peržiūros versijoje", "Uždaryti", "Kas naujo"]),
+    ("pt-pt", ["Novidades da versão de antevisão 6", "Fechar", "Novidades"]),
+    ("pt-br", ["Novidades da versão prévia 6", "Fechar", "Novidades"]),
 ];
 
 #[cfg(test)]
@@ -449,7 +497,7 @@ mod tests {
         assert!(remember(&dir));
         assert!(seen(&dir));
         // An older release's mark: the new list is due again.
-        assert!(std::fs::write(dir.join(SEEN_FILE), "preview-4").is_ok());
+        assert!(std::fs::write(dir.join(SEEN_FILE), "preview-5").is_ok());
         assert!(!seen(&dir));
         let _ = std::fs::remove_dir_all(&dir);
     }
