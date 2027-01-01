@@ -56,7 +56,7 @@ include!(concat!(env!("OUT_DIR"), "/craft_i18n.rs"));
 /// The embedded catalogs, offering exactly the languages in [`LANGUAGES`]. Built on first use;
 /// a locale is parsed on its first lookup.
 static I18N: LazyLock<Arc<I18n>> = LazyLock::new(|| {
-    let (i18n, problems) = I18n::new(CRAFT_I18N, &LANGUAGES);
+    let (i18n, problems) = I18n::new(crate::tinta_updates::with_words(CRAFT_I18N), &LANGUAGES);
     problems.iter().for_each(|p| log::warn!("interface catalogs: {p}"));
     Arc::new(i18n)
 });

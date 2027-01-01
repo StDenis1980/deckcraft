@@ -4,7 +4,7 @@
 use craft::ui::dialog::{DialogHost, DialogResult};
 use craft::ui::runtime::windows::{WindowAction, WindowHost};
 
-use craft::update::stack_dialogs::{CheckChoice, UpdateCheckDialog};
+use craft::update::stack_dialogs::{CheckChoice, UpdateCheckDialog, UpdatePromptDialog};
 use craft::update::updater::{self, Action, Status, Updater};
 
 use crate::SlideApp;
@@ -23,7 +23,14 @@ pub fn update_app() -> &'static craft::update::app::App {
         }
         // A rebranded build without a GitHub repository has no releases to check: the empty repo
         // makes every check fail, so nothing is ever downloaded from the release's.
-        craft::update::app::App { name: brand::NAME, repo: brand::github_repo().unwrap_or(""), former_ids: &[], former_names: &[], ..release }
+        craft::update::app::App {
+            name: brand::NAME,
+            repo: brand::github_repo().unwrap_or(""),
+            former_ids: &[],
+            former_names: &[],
+            developer: brand::PUBLISHER.unwrap_or(release.developer),
+            ..release
+        }
     })
 }
 
@@ -37,6 +44,10 @@ pub(crate) struct Runtime {
     /// The desktop host turns the check at start on; tests and the web build leave it off.
     enabled: bool,
     check_requested: bool,
+    /// The prompt was on screen since the start.
+    offered: bool,
+    /// See [`crate::tinta_updates::download_only`].
+    download_only: bool,
 }
 
 impl Default for Runtime {
@@ -53,10 +64,16 @@ impl Runtime {
         } else if !stable_services {
             Err(NIGHTLY_UPDATES)
         } else {
-            Ok(Updater::new(update_app(), VERSION))
+            Ok(crate::tinta_updates::with_check(Updater::new(update_app(), VERSION)))
         };
-        Self { updater, enabled: false, check_requested: false }
+        Self { updater, enabled: false, check_requested: false, offered: false, download_only: false }
     }
+}
+
+/// Tinta Office: whether the app looks for a new version at start, for Preferences; `None` in a
+/// managed install, which never looks.
+pub(crate) fn at_start(app: &SlideApp) -> Option<bool> {
+    app.updates_rt.updater.as_ref().ok().map(|_| app.session.prefs.tinta_updates.at_start)
 }
 
 pub(crate) fn enable(app: &mut SlideApp) {
@@ -85,8 +102,13 @@ pub(crate) fn tick(app: &mut SlideApp, ctx: &egui::Context) {
     let Ok(updater) = &mut rt.updater else { return };
     if std::mem::take(&mut rt.check_requested) {
         updater.check_now();
-    } else if rt.enabled {
-        updater.check_at_start();
+        rt.enabled = false;
+    } else if std::mem::take(&mut rt.enabled) {
+        if app.session.prefs.tinta_updates.due(craft::update::now()) {
+            updater.check_at_start();
+        } else {
+            updater.read_last_update();
+        }
     }
     updater.tick(ctx);
 }
@@ -97,6 +119,7 @@ pub(crate) fn run(app: &mut SlideApp, ctx: &egui::Context, host: &mut DialogHost
     // Installation and closing wait until every document is saved.
     let clean = !app.session.documents().iter().any(|document| document.is_dirty());
     let action = updater.run(host, clean);
+    crate::tinta_updates::download_only(host, updater, &mut app.updates_rt.download_only);
     apply_action(app, ctx, action);
     let Ok(updater) = &mut app.updates_rt.updater else { return };
 
@@ -117,11 +140,15 @@ pub(crate) fn run(app: &mut SlideApp, ctx: &egui::Context, host: &mut DialogHost
         Some(_) => updater.dismiss_status(),
         None => {}
     }
+    // Offered now: the next offer by itself comes a day later.
+    if host.is_open::<UpdatePromptDialog>() && !std::mem::replace(&mut app.updates_rt.offered, true) {
+        app.session.prefs.tinta_updates.last_offer = craft::update::now();
+    }
     let Ok(updater) = &app.updates_rt.updater else { return };
     let reports = !matches!(updater.status(), Status::Idle);
     let open = host.is_open::<UpdateCheckDialog>();
     if reports && !open {
-        let _ = host.open_unless_open(UpdateCheckDialog::new(VERSION));
+        let _ = host.open_unless_open(crate::tinta_updates::check_dialog());
     } else if !reports && open {
         host.cancel::<UpdateCheckDialog>(ctx);
     }
@@ -134,7 +161,7 @@ pub(crate) fn run(app: &mut SlideApp, ctx: &egui::Context, host: &mut DialogHost
 
 fn apply_action(app: &mut SlideApp, ctx: &egui::Context, action: Action) {
     match action {
-        Action::OpenUrl(url) => app.open_url(&url),
+        Action::OpenUrl(url) => app.open_url(&crate::tinta_updates::download_url(url, crate::i18n::current().code())),
         // The close path asks about unsaved work; the exit starts the restart helper.
         Action::Close => {
             WindowHost::of(ctx).act(egui::ViewportId::ROOT, WindowAction::Close);
