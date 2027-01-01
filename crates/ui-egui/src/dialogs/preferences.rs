@@ -5,6 +5,7 @@ use craft::ui::buttons::Button;
 use craft::ui::choice::Checkbox;
 use craft::ui::contract::{Bind, CollectionEvent, ColumnSpec, Entry, Props as _, Show as _, ShowCollection as _, ShowContainer as _};
 use craft::ui::dialog::{DialogHost, DialogId, DialogResult, DialogStack, FieldRefusal, StackDialog, dialog_id, serde_fields, set_serde_field};
+use craft::ui::display::{Shade, Text};
 use craft::ui::form::{FieldDecimals, SliderField, SliderFieldLayout};
 use craft::ui::layout_components::Row;
 use craft::ui::list::{ListRow, RowEvent, TrailingFace, TrailingPart};
@@ -13,6 +14,7 @@ use craft::ui::patterns::preferences::{
     Closed, GroupSpec, PageSpec, PrefValue, PreferencesDraft, PreferencesLayout, PreferencesMode, PreferencesModel, PreferencesState,
     PreferencesWindow, RowKind, RowSpec,
 };
+use craft::ui::style::TypeRole;
 use craft::ui::table::Table;
 use craft::ui::text::TextField;
 use deckcraft_geom::Unit;
@@ -295,6 +297,9 @@ struct PreferencesDialog {
     agents: Option<AgentsPart>,
     /// Tinta Office: the error-report settings, in builds that can send reports.
     tinta_reports: Option<crate::tinta_reports_ui::PrefsRow>,
+    /// Tinta Office: the check for a new version at start, in copies that check.
+    #[cfg(not(target_arch = "wasm32"))]
+    tinta_updates: Option<bool>,
 }
 
 impl PreferencesModel for PreferencesDialog {
@@ -355,6 +360,12 @@ impl PreferencesModel for PreferencesDialog {
             let label = crate::i18n::t(crate::tinta_reports_ui::SECTION);
             page.groups.push(GroupSpec::new(Some(label), vec![RowSpec::new("tintaReports", label, RowKind::CustomRows)]));
         }
+        // Tinta Office: the check for a new version at start.
+        #[cfg(not(target_arch = "wasm32"))]
+        if self.tinta_updates.is_some() {
+            let label = crate::tinta_updates::tr(crate::i18n::current().code(), crate::tinta_updates::SECTION);
+            page.groups.push(GroupSpec::new(Some(label), vec![RowSpec::new("tintaUpdates", label, RowKind::CustomRows)]));
+        }
         page.groups.push(GroupSpec::new(
             Some(tl!("Keyboard and settings")),
             vec![RowSpec::new("tintaKeys", tl!("Keyboard and settings"), RowKind::CustomRows)],
@@ -409,6 +420,17 @@ impl PreferencesModel for PreferencesDialog {
             }
             "tintaKeys" => {
                 crate::tinta_keys::prefs_ui(ui, &mut self.actions);
+                false
+            }
+            #[cfg(not(target_arch = "wasm32"))]
+            "tintaUpdates" => {
+                let lang = crate::i18n::current().code();
+                let label = crate::tinta_updates::tr(lang, crate::tinta_updates::AT_START);
+                let out = Checkbox::new(Bind::given(self.tinta_updates == Some(true))).label(label).show(ui);
+                if let Some(on) = out.value() {
+                    self.actions.push(json!({"tintaUpdates": {"value": *on}}));
+                }
+                Text::new(crate::tinta_updates::tr(lang, crate::tinta_updates::NOTE)).role(TypeRole::Caption).shade(Shade::Faint).show(ui);
                 false
             }
             "tintaReports" => {
@@ -590,6 +612,8 @@ pub(crate) fn open(app: &mut SlideApp, ctx: &Context, host: &mut DialogHost, _pa
             #[cfg(not(target_arch = "wasm32"))]
             agents: crate::agents::page_state(app).map(|(settings, status, mcp_flag)| AgentsPart::new(settings, status, mcp_flag)),
             tinta_reports: crate::tinta_reports_ui::prefs_row(app),
+            #[cfg(not(target_arch = "wasm32"))]
+            tinta_updates: super::updates_ui::at_start(app),
         });
     }
     Ok(Some(dialog_id("preferences")))
@@ -613,6 +637,12 @@ pub(crate) fn pump(app: &mut SlideApp, _ctx: &Context, host: &mut DialogHost) {
         if crate::tinta_reports_ui::prefs_action(app, &action) || crate::tinta_keys::prefs_action(app, &action) {
             continue;
         }
+        if let Some(params) = action.get("tintaUpdates") {
+            if let Err(error) = app.run("file.updateCheck", params.clone()) {
+                app.set_status(error);
+            }
+            continue;
+        }
         match app.run("text.autocorrect", action) {
             Ok(reply) => {
                 if let Some(form) = host.get_mut::<PreferencesDialog>().and_then(|dialog| dialog.autocorrect.as_mut()) {
@@ -624,6 +654,10 @@ pub(crate) fn pump(app: &mut SlideApp, _ctx: &Context, host: &mut DialogHost) {
     }
     if let Some(dialog) = host.get_mut::<PreferencesDialog>() {
         dialog.tinta_reports = crate::tinta_reports_ui::prefs_row(app);
+        #[cfg(not(target_arch = "wasm32"))]
+        {
+            dialog.tinta_updates = super::updates_ui::at_start(app);
+        }
     }
     let applied = host.get_mut::<PreferencesDialog>().and_then(|dialog| dialog.applied.take());
     if let Some(draft) = applied {

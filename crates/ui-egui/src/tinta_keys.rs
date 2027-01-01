@@ -377,7 +377,7 @@ mod tests {
         "view",
         "zoom",
     ];
-    const REVIEWED_PREFS: [&str; 18] = [
+    const REVIEWED_PREFS: [&str; 19] = [
         "acCapsLock",
         "acDays",
         "acEntries",
@@ -394,6 +394,7 @@ mod tests {
         "smartGuides",
         "smartQuotes",
         "snapToGrid",
+        "tintaUpdates",
         "undoLimit",
         "units",
     ];

@@ -58,7 +58,7 @@ const WRITES_DISK: &[&str] = &[
 ];
 
 /// Commands that may reach the network.
-const NETWORK: &[&str] = &["file.errorReports", "font.install"];
+const NETWORK: &[&str] = &["file.errorReports", "file.updateCheck", "font.install"];
 
 /// Commands that print (Presenta prints from the window, not through a command).
 const PRINT: &[&str] = &[];
